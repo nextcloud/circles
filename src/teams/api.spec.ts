@@ -47,7 +47,7 @@ vi.mock('./team-page/services/collaborationAutocompletion.js', () => ({
 	getSuggestions: vi.fn(),
 }))
 
-const { createTeam, createTeamPage, fetchTeamPages, renameTeamPage, deleteTeamPage, fetchTeams, getTeamAppNavigations, joinTeam, resolveTeamReferences, saveNavigation, setTeamFavorite, reorderFavoriteTeams } = await import('./api.ts')
+const { createTeam, createTeamPage, fetchTeamPages, renameTeamPage, deleteTeamPage, fetchTeams, getTeamAppNavigations, joinTeam, resolveTeamReferences, saveNavigation, saveResourceFavorites, setTeamFavorite, reorderFavoriteTeams } = await import('./api.ts')
 
 describe('native team Pages', () => {
 	beforeEach(() => {
@@ -275,6 +275,14 @@ describe('Team app navigation API', () => {
 		await saveNavigation('team', order)
 
 		expect(axios.put).toHaveBeenCalledExactlyOnceWith('/ocs/apps/circles/teams/{circleId}/apps/navigation', { order })
+	})
+
+	it('saves the favorite entry IDs of the current user', async () => {
+		vi.mocked(axios.put).mockResolvedValueOnce({ data: { ocs: { data: { favorites: [] } } } })
+
+		await saveResourceFavorites('team', ['team-folder', 'deck-7'])
+
+		expect(axios.put).toHaveBeenCalledExactlyOnceWith('/ocs/apps/circles/teams/{circleId}/resource-favorites', { favorites: ['team-folder', 'deck-7'] })
 	})
 
 	it('fetches all provider navigation in one team-scoped request', async () => {

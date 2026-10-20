@@ -38,6 +38,8 @@ export interface TeamAppNavigationsResponse {
 	providers: Record<string, TeamAppNavigationResponse>
 	providerInfo: TeamOwnedResourceProvider[]
 	errors: string[]
+	/** The current user's favorite entry ids, first to last. */
+	favorites?: string[]
 }
 
 export interface TeamOwnedResourceProvider {

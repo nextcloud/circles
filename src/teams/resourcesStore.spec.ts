@@ -5,7 +5,7 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchTeamPages, fetchTeamResources, getTeamFolder, saveNavigation } from './api.ts'
+import { fetchTeamPages, fetchTeamResources, getTeamFolder, saveNavigation, saveResourceFavorites } from './api.ts'
 import { useTeamResourcesStore } from './resourcesStore.ts'
 
 vi.mock('./api.ts', () => ({
@@ -14,6 +14,7 @@ vi.mock('./api.ts', () => ({
 	fetchTeamResources: vi.fn(async () => []),
 	fetchTeamPages: vi.fn(async () => []),
 	saveNavigation: vi.fn(),
+	saveResourceFavorites: vi.fn(),
 }))
 
 describe('generic team resources', () => {
@@ -53,6 +54,19 @@ describe('generic team resources', () => {
 		store.slot('team').navigation = [{ id: 'home' }]
 		await expect(store.saveOrder('team', [{ id: 'team-folder' }])).rejects.toThrow()
 		expect(store.forTeam('team').navigation).toEqual([{ id: 'home' }])
+	})
+
+	it('optimistically saves favorites and rolls back a failed write', async () => {
+		const store = useTeamResourcesStore()
+		store.slot('team').favorites = ['team-folder']
+		vi.mocked(saveResourceFavorites).mockRejectedValueOnce(new Error('offline'))
+		await expect(store.saveFavorites('team', ['deck-7', 'team-folder'])).rejects.toThrow()
+		expect(store.forTeam('team').favorites).toEqual(['team-folder'])
+
+		vi.mocked(saveResourceFavorites).mockResolvedValueOnce(undefined)
+		await store.saveFavorites('team', ['deck-7', 'team-folder'])
+		expect(saveResourceFavorites).toHaveBeenLastCalledWith('team', ['deck-7', 'team-folder'])
+		expect(store.forTeam('team').favorites).toEqual(['deck-7', 'team-folder'])
 	})
 
 	it('optimistically saves the displayed navigation as ordered IDs', async () => {

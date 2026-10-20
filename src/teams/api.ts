@@ -608,6 +608,19 @@ export async function saveNavigation(teamId: string, order: string[]): Promise<v
 }
 
 /**
+ * Save the current user's favorite navigation entries of a team.
+ *
+ * @param teamId - The team single id
+ * @param favorites - Entry ids, first to last
+ */
+export async function saveResourceFavorites(teamId: string, favorites: string[]): Promise<void> {
+	await axios.put(
+		generateOcsUrl('apps/circles/teams/{circleId}/resource-favorites', { circleId: teamId }),
+		{ favorites },
+	)
+}
+
+/**
  * Fetch the resources shared to a team from the core teams resource
  * providers (Talk rooms, calendars, collectives, …).
  *

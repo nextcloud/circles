@@ -9,7 +9,7 @@ import type { SharedResource } from './types.ts'
 
 import { defineStore } from 'pinia'
 import { logger } from '../logger.ts'
-import { fetchTeamPages, fetchTeamResources, getTeamFolder, saveNavigation, upgradeTeamFolder } from './api.ts'
+import { fetchTeamPages, fetchTeamResources, getTeamFolder, saveNavigation, saveResourceFavorites, upgradeTeamFolder } from './api.ts'
 
 /**
  * The shared resource state of one team: its folder, shared resources and
@@ -31,6 +31,8 @@ export interface TeamResources {
 	navigationChecked: boolean
 	/** The navigation fetch failed; `navigation` is not authoritative. */
 	navigationError: boolean
+	/** The current user's favorite navigation entry ids, first to last. */
+	favorites: string[]
 }
 
 const EMPTY_SLOT = Object.freeze<TeamResources>({
@@ -46,6 +48,7 @@ const EMPTY_SLOT = Object.freeze<TeamResources>({
 	navigation: [{ id: 'home' }, { id: 'team-folder' }],
 	navigationChecked: false,
 	navigationError: false,
+	favorites: [],
 })
 
 /**
@@ -225,6 +228,25 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 			} catch (error) {
 				slot.navigation = previous
 				slot.sourceNavigation = previousSource
+				throw error
+			}
+		},
+
+		/**
+		 * Persist the current user's favorites, applying them optimistically
+		 * and rolling back on failure. Throws on failure.
+		 *
+		 * @param teamId - The team the favorites belong to
+		 * @param favorites - The favorite navigation entry ids in their new order
+		 */
+		async saveFavorites(teamId: string, favorites: string[]): Promise<void> {
+			const slot = this.slot(teamId)
+			const previous = slot.favorites
+			slot.favorites = favorites
+			try {
+				await saveResourceFavorites(teamId, favorites)
+			} catch (error) {
+				slot.favorites = previous
 				throw error
 			}
 		},

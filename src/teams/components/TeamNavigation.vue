@@ -8,7 +8,7 @@ import type { TeamPage } from '../api.ts'
 import type { NavigationEntry } from '../firstTab.ts'
 import type { TeamAppNavigationAction, TeamNavigationEntry } from '../teamAppIntegrations/types.ts'
 
-import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiCogOutline, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiRefresh, mdiShareVariant, mdiShareVariantOutline, mdiTrashCanOutline } from '@mdi/js'
+import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiCogOutline, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiRefresh, mdiShareVariant, mdiShareVariantOutline, mdiStar, mdiStarOutline, mdiTrashCanOutline } from '@mdi/js'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -34,6 +34,8 @@ import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { useTeamsStore } from '../store.ts'
 import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
+type Section = 'favorites' | 'team'
+
 const route = useRoute()
 const router = useRouter()
 const store = useStore()
@@ -51,11 +53,15 @@ const newPageName = ref('')
 const pageToDelete = ref<TeamPage | null>(null)
 const resourceToDelete = ref<NavigationEntry | null>(null)
 const dragOrder = ref<TeamNavigationEntry[] | null>(null)
+const favoriteDragOrder = ref<string[] | null>(null)
 const draggedId = ref<string | null>(null)
+const dragSection = ref<Section | null>(null)
 const teamResources = computed(() => resources.forTeam(teamId.value))
 watch(teamId, () => {
 	dragOrder.value = null
+	favoriteDragOrder.value = null
 	draggedId.value = null
+	dragSection.value = null
 	pageDialogOpen.value = false
 	pageToDelete.value = null
 	resourceToDelete.value = null
@@ -109,6 +115,72 @@ const orderedEntries = computed<NavigationEntry[]>(() => {
 		}]
 	})
 })
+// The current user's favorites are shown in their own order above the team
+// entries; favorite ids without a matching entry are skipped.
+const favoriteIds = computed(() => new Set(teamResources.value.favorites))
+const favoriteEntries = computed<NavigationEntry[]>(() => {
+	const byId = new Map(orderedEntries.value.map((entry) => [entry.id, entry]))
+	const order = (dragSection.value === 'favorites' && favoriteDragOrder.value) || teamResources.value.favorites
+	return order
+		.map((id) => byId.get(id))
+		.filter((entry): entry is NavigationEntry => entry !== undefined)
+})
+const teamEntries = computed(() => orderedEntries.value.filter((entry) => !favoriteIds.value.has(entry.id)))
+const sections = computed(() => [
+	...(favoriteEntries.value.length > 0 ? [{ id: 'favorites' as const, entries: favoriteEntries.value }] : []),
+	{ id: 'team' as const, entries: teamEntries.value },
+])
+// Favorites come with the navigation, so they are only known once it loaded.
+const canEditFavorites = computed(() => Boolean(circle.value?.isMember)
+	&& teamResources.value.navigationChecked
+	&& !teamResources.value.navigationError)
+
+/**
+ * Whether entries of a section can be dragged by the current user. The team
+ * order is shared, so only team admins can change it.
+ *
+ * @param section - The section the entry is shown in
+ */
+function canDrag(section: Section): boolean {
+	return section === 'team' ? isTeamAdmin.value : canEditFavorites.value
+}
+
+/**
+ * Whether the entry carries rename or delete actions for the current user.
+ *
+ * @param entry - The navigation entry
+ */
+function canManageEntry(entry: NavigationEntry): boolean {
+	return isTeamAdmin.value && (Boolean(entry.page) || entry.canRename === true || entry.canDelete === true)
+}
+
+/**
+ * Whether the entry can be added to or removed from the favorites.
+ *
+ * @param entry - The navigation entry
+ */
+function canFavorite(entry: NavigationEntry): boolean {
+	return canEditFavorites.value && entry.id !== 'home'
+}
+
+/**
+ * Add the entry to the end of the favorites, or remove it from them.
+ *
+ * @param entry - The navigation entry
+ */
+async function toggleFavorite(entry: NavigationEntry): Promise<void> {
+	const favorites = teamResources.value.favorites
+	const updated = favoriteIds.value.has(entry.id)
+		? favorites.filter((id) => id !== entry.id)
+		: [...favorites, entry.id]
+	try {
+		await resources.saveFavorites(teamId.value, updated)
+	} catch (error) {
+		logger.error('Could not update the favorites', { error, teamId: teamId.value })
+		showError(t('circles', 'Could not update the favorites'))
+	}
+}
+
 const createMenuEntries = computed<TeamAppNavigationAction[]>(() => {
 	const actions = [...appActions.value]
 	const creatingTeamId = teamId.value
@@ -251,15 +323,21 @@ async function onDeleteResource(): Promise<void> {
 /**
  *
  * @param entry Dragged entry
+ * @param section Section the entry is shown in
  * @param event Drag event
  */
-function onEntryDragStart(entry: NavigationEntry, event: DragEvent): void {
-	if (!isTeamAdmin.value) {
+function onEntryDragStart(entry: NavigationEntry, section: Section, event: DragEvent): void {
+	if (!canDrag(section)) {
 		return
 	}
+	dragSection.value = section
 	draggedId.value = entry.id
-	const visible = new Set(orderedEntries.value.map(({ id }) => id))
-	dragOrder.value = teamResources.value.navigation.filter(({ id }) => visible.has(id))
+	if (section === 'favorites') {
+		favoriteDragOrder.value = [...teamResources.value.favorites]
+	} else {
+		const visible = new Set(orderedEntries.value.map(({ id }) => id))
+		dragOrder.value = teamResources.value.navigation.filter(({ id }) => visible.has(id))
+	}
 	if (event.dataTransfer) {
 		event.dataTransfer.effectAllowed = 'move'
 		event.dataTransfer.setData('text/plain', entry.id)
@@ -281,21 +359,17 @@ function onListDragOver(event: DragEvent): void {
 }
 
 /**
+ * Move the dragged item next to the hovered one, depending on which half of
+ * the hovered entry the pointer is in.
  *
- * @param entry Hovered entry
+ * @param order Live order of the dragged section
+ * @param idOf Entry id of an item of the order
+ * @param hoveredId Hovered entry
  * @param event Drag event
  */
-function onEntryDragOver(entry: NavigationEntry, event: DragEvent): void {
-	const order = dragOrder.value
-	if (!order || !draggedId.value) {
-		return
-	}
-	onListDragOver(event)
-	if (entry.id === draggedId.value) {
-		return
-	}
-	const from = order.findIndex(({ id }) => id === draggedId.value)
-	const over = order.findIndex(({ id }) => id === entry.id)
+function moveDragged<T>(order: T[], idOf: (item: T) => string, hoveredId: string, event: DragEvent): void {
+	const from = order.findIndex((item) => idOf(item) === draggedId.value)
+	const over = order.findIndex((item) => idOf(item) === hoveredId)
 	if (from === -1 || over === -1) {
 		return
 	}
@@ -310,16 +384,44 @@ function onEntryDragOver(entry: NavigationEntry, event: DragEvent): void {
 	}
 }
 
-/** Persist a changed navigation order after dragging ends. */
-async function onEntryDragEnd(): Promise<void> {
-	const order = dragOrder.value
-	draggedId.value = null
-	dragOrder.value = null
-	if (!order || order.map(({ id }) => id).join('\n') === teamResources.value.navigation.map(({ id }) => id).join('\n')) {
+/**
+ *
+ * @param entry Hovered entry
+ * @param section Section the hovered entry is shown in
+ * @param event Drag event
+ */
+function onEntryDragOver(entry: NavigationEntry, section: Section, event: DragEvent): void {
+	if (!draggedId.value || section !== dragSection.value) {
 		return
 	}
+	onListDragOver(event)
+	if (entry.id === draggedId.value) {
+		return
+	}
+	if (section === 'favorites' && favoriteDragOrder.value) {
+		moveDragged(favoriteDragOrder.value, (id) => id, entry.id, event)
+	} else if (dragOrder.value) {
+		moveDragged(dragOrder.value, ({ id }) => id, entry.id, event)
+	}
+}
+
+/** Persist a changed order of the dragged section after dragging ends. */
+async function onEntryDragEnd(): Promise<void> {
+	const order = dragOrder.value
+	const favorites = favoriteDragOrder.value
+	const section = dragSection.value
+	draggedId.value = null
+	dragOrder.value = null
+	favoriteDragOrder.value = null
+	dragSection.value = null
 	try {
-		await resources.saveOrder(teamId.value, order)
+		if (section === 'favorites' && favorites) {
+			if (favorites.join('\n') !== teamResources.value.favorites.join('\n')) {
+				await resources.saveFavorites(teamId.value, favorites)
+			}
+		} else if (order && order.map(({ id }) => id).join('\n') !== teamResources.value.navigation.map(({ id }) => id).join('\n')) {
+			await resources.saveOrder(teamId.value, order)
+		}
 	} catch (error) {
 		logger.error('Could not save the navigation order', { error, teamId: teamId.value })
 		showError(t('circles', 'Could not save the navigation order'))
@@ -352,80 +454,93 @@ async function retryPages(): Promise<void> {
 			<TeamHeader v-if="circle" class="team-navigation__team-header" :circle="circle" />
 		</template>
 		<template #list>
-			<NcAppNavigationCaption
-				:name="t('circles', 'Team resources')"
-				:aria-label="t('circles', 'Manage team resources')">
-				<template v-if="isTeamAdmin" #actionsTriggerIcon>
-					<NcIconSvgWrapper :path="mdiPlus" :size="20" />
-				</template>
-				<template v-if="isTeamAdmin" #actions>
-					<NcActionButton
-						v-for="action in createMenuEntries"
-						:key="action.id"
-						closeAfterClick
-						:disabled="apps.busy"
-						@click="apps.run(action)">
-						<template #icon>
-							<span class="team-navigation__action-icon" aria-hidden="true">
-								<span
-									v-if="action.iconUrl"
-									class="team-navigation__app-icon"
-									:style="{ maskImage: `url(${JSON.stringify(action.iconUrl)})` }" />
-								<TeamAppIcon v-else :icon="action.icon" />
-							</span>
-						</template>
-						{{ action.label }}
-					</NcActionButton>
-				</template>
-			</NcAppNavigationCaption>
-			<NcAppNavigationItem
-				v-for="entry in orderedEntries"
-				:key="entry.id"
-				class="team-navigation__entry"
-				:class="{ 'team-navigation__entry--dragging': entry.id === draggedId }"
-				:name="entry.label"
-				:editable="isTeamAdmin && (Boolean(entry.page) || entry.canRename === true)"
-				:editLabel="entry.page ? t('circles', 'Rename page') : t('circles', 'Rename resource')"
-				:editPlaceholder="entry.page ? t('circles', 'Page name') : t('circles', 'Resource name')"
-				:to="entry.to"
-				:href="entry.to ? undefined : entry.href"
-				:target="entry.openInNewTab ? '_blank' : undefined"
-				:rel="entry.openInNewTab ? 'noopener noreferrer' : undefined"
-				:draggable="isTeamAdmin"
-				@update:name="entry.page ? onRenamePage(entry.page, $event) : onRenameResource(entry, $event)"
-				@dragstart="onEntryDragStart(entry, $event)"
-				@dragover="onEntryDragOver(entry, $event)"
-				@drop.prevent
-				@dragend="onEntryDragEnd">
-				<template #icon>
-					<TeamAppIcon :icon="entry.icon" :svg="entry.iconSvg" :url="entry.iconURL" />
-				</template>
-				<template v-if="entry.href && entry.openInNewTab" #counter>
-					<NcIconSvgWrapper inline :path="mdiArrowTopRight" :size="16" />
-				</template>
-				<template v-if="isTeamAdmin && (entry.page || entry.canDelete)" #actions>
-					<NcActionButton
-						v-if="entry.page"
-						closeAfterClick
-						:disabled="apps.busy"
-						@click="pageToDelete = entry.page">
-						<template #icon>
-							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
-						</template>
-						{{ t('circles', 'Delete page') }}
-					</NcActionButton>
-					<NcActionButton
-						v-if="!entry.page && entry.canDelete"
-						closeAfterClick
-						:disabled="apps.busy"
-						@click="resourceToDelete = entry">
-						<template #icon>
-							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
-						</template>
-						{{ t('circles', 'Delete resource') }}
-					</NcActionButton>
-				</template>
-			</NcAppNavigationItem>
+			<template v-for="section in sections" :key="section.id">
+				<NcAppNavigationCaption
+					v-if="section.id === 'favorites'"
+					:name="t('circles', 'Favorites')" />
+				<NcAppNavigationCaption
+					v-else
+					:name="t('circles', 'Team resources')"
+					:aria-label="t('circles', 'Manage team resources')">
+					<template v-if="isTeamAdmin" #actionsTriggerIcon>
+						<NcIconSvgWrapper :path="mdiPlus" :size="20" />
+					</template>
+					<template v-if="isTeamAdmin" #actions>
+						<NcActionButton
+							v-for="action in createMenuEntries"
+							:key="action.id"
+							closeAfterClick
+							:disabled="apps.busy"
+							@click="apps.run(action)">
+							<template #icon>
+								<span class="team-navigation__action-icon" aria-hidden="true">
+									<span
+										v-if="action.iconUrl"
+										class="team-navigation__app-icon"
+										:style="{ maskImage: `url(${JSON.stringify(action.iconUrl)})` }" />
+									<TeamAppIcon v-else :icon="action.icon" />
+								</span>
+							</template>
+							{{ action.label }}
+						</NcActionButton>
+					</template>
+				</NcAppNavigationCaption>
+				<NcAppNavigationItem
+					v-for="entry in section.entries"
+					:key="entry.id"
+					class="team-navigation__entry"
+					:class="{ 'team-navigation__entry--dragging': entry.id === draggedId }"
+					:name="entry.label"
+					:editable="canManageEntry(entry) && (Boolean(entry.page) || entry.canRename === true)"
+					:editLabel="entry.page ? t('circles', 'Rename page') : t('circles', 'Rename resource')"
+					:editPlaceholder="entry.page ? t('circles', 'Page name') : t('circles', 'Resource name')"
+					:to="entry.to"
+					:href="entry.to ? undefined : entry.href"
+					:target="entry.openInNewTab ? '_blank' : undefined"
+					:rel="entry.openInNewTab ? 'noopener noreferrer' : undefined"
+					:draggable="canDrag(section.id)"
+					:inlineActions="canFavorite(entry) && !canManageEntry(entry) ? 1 : 0"
+					@update:name="entry.page ? onRenamePage(entry.page, $event) : onRenameResource(entry, $event)"
+					@dragstart="onEntryDragStart(entry, section.id, $event)"
+					@dragover="onEntryDragOver(entry, section.id, $event)"
+					@drop.prevent
+					@dragend="onEntryDragEnd">
+					<template #icon>
+						<TeamAppIcon :icon="entry.icon" :svg="entry.iconSvg" :url="entry.iconURL" />
+					</template>
+					<template v-if="entry.href && entry.openInNewTab" #counter>
+						<NcIconSvgWrapper inline :path="mdiArrowTopRight" :size="16" />
+					</template>
+					<template v-if="canFavorite(entry) || canManageEntry(entry)" #actions>
+						<NcActionButton v-if="canFavorite(entry)" closeAfterClick @click="toggleFavorite(entry)">
+							<template #icon>
+								<NcIconSvgWrapper :path="section.id === 'favorites' ? mdiStar : mdiStarOutline" :size="20" />
+							</template>
+							{{ section.id === 'favorites' ? t('circles', 'Remove from favorites') : t('circles', 'Add to favorites') }}
+						</NcActionButton>
+						<NcActionButton
+							v-if="entry.page && isTeamAdmin"
+							closeAfterClick
+							:disabled="apps.busy"
+							@click="pageToDelete = entry.page">
+							<template #icon>
+								<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
+							</template>
+							{{ t('circles', 'Delete page') }}
+						</NcActionButton>
+						<NcActionButton
+							v-if="!entry.page && isTeamAdmin && entry.canDelete"
+							closeAfterClick
+							:disabled="apps.busy"
+							@click="resourceToDelete = entry">
+							<template #icon>
+								<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
+							</template>
+							{{ t('circles', 'Delete resource') }}
+						</NcActionButton>
+					</template>
+				</NcAppNavigationItem>
+			</template>
 			<NcAppNavigationItem
 				v-if="teamResources.pagesError"
 				:name="t('circles', 'Could not load team pages')"
@@ -515,6 +630,12 @@ async function retryPages(): Promise<void> {
 
 .team-navigation__entry--dragging {
 	opacity: 0.4;
+}
+
+// The library only hides single-wrapper actions (`.action-item`), and never on the active entry;
+// inline actions plus a menu render as `.action-items` and would always show.
+.team-navigation__entry :deep(.app-navigation-entry:not(:hover, :focus-within) .app-navigation-entry__utils:not(.app-navigation-entry__utils--display-actions) .app-navigation-entry__actions) {
+	display: none;
 }
 
 .team-navigation__provider-error {

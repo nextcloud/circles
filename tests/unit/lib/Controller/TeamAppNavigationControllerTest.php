@@ -20,6 +20,7 @@ use OCA\Circles\Service\FederatedUserService;
 use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\TeamNavigationOrder;
 use OCA\Circles\Service\TeamOwnedResourceProviderRegistry;
+use OCA\Circles\Service\TeamResourceFavorites;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -48,6 +49,8 @@ final class TeamAppNavigationControllerTest extends TestCase {
 	private ITeamManager&MockObject $teams;
 	private IUser&MockObject $user;
 	private LoggerInterface&MockObject $logger;
+	/** @var list<string> */
+	private array $storedFavorites = [];
 	/** @var array<string, ITeamOwnedResourceProvider> */
 	private array $providers;
 	/** @var list<string> */
@@ -78,9 +81,11 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$this->federatedUserService = $this->createMock(FederatedUserService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->teams->method('getTeam')->with('team', 'member')->willReturn(new Team('team', 'Server team', null));
+		$favorites = $this->createMock(TeamResourceFavorites::class);
+		$favorites->method('get')->with('member', 'team')->willReturnCallback(fn (): array => $this->storedFavorites);
 		$this->controller = new TeamAppNavigationController(
 			'circles', $this->createMock(IRequest::class), $this->circles, $this->permissions,
-			$this->session, $this->registry, $this->teams, $this->service, $this->federatedUserService, $this->logger,
+			$this->session, $this->registry, $this->teams, $this->service, $this->federatedUserService, $favorites, $this->logger,
 		);
 	}
 
@@ -316,6 +321,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 			],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'spreed', 'name' => 'spreed'], ['id' => 'text', 'name' => 'text']],
 			'errors' => [],
+			'favorites' => [],
 		], $this->controller->getNavigation('team')->getData());
 	}
 
@@ -496,6 +502,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 			'providers' => ['text' => ['entries' => [], 'createActions' => []]],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'text', 'name' => 'text']],
 			'errors' => ['whiteboard'],
+			'favorites' => [],
 		], $this->controller->getNavigation('team')->getData());
 	}
 
@@ -607,7 +614,31 @@ final class TeamAppNavigationControllerTest extends TestCase {
 			],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'text', 'name' => 'text']],
 			'errors' => [],
+			'favorites' => [],
 		], $this->controller->getNavigation('team')->getData());
+	}
+
+	public function testNavigationReturnsTheUsersFavoritesWithoutStaleEntries(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([
+			'teamsNavigation' => '["home","whiteboard-1","team-folder"]',
+		]));
+		$this->provider->method('getOwnedByTeam')->willReturn([$this->resource('1', 'Board')]);
+		$this->storedFavorites = ['whiteboard-1', 'whiteboard-gone', 'home', 'team-folder', 'page-5'];
+
+		$this->assertSame(
+			['whiteboard-1', 'team-folder', 'page-5'],
+			$this->controller->getNavigation('team')->getData()['favorites'],
+		);
+	}
+
+	public function testNavigationKeepsFavoritesOfUnavailableProviders(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([
+			'teamsNavigation' => '["whiteboard-1","team-folder"]',
+		]));
+		$this->provider->method('getOwnedByTeam')->willThrowException(new \RuntimeException('Unavailable'));
+		$this->storedFavorites = ['whiteboard-1', 'other-1'];
+
+		$this->assertSame(['whiteboard-1'], $this->controller->getNavigation('team')->getData()['favorites']);
 	}
 
 	public function testNonmembersCannotReadBatchNavigation(): void {

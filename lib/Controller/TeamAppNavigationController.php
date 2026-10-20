@@ -18,6 +18,7 @@ use OCA\Circles\Service\FederatedUserService;
 use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\TeamNavigationOrder;
 use OCA\Circles\Service\TeamOwnedResourceProviderRegistry;
+use OCA\Circles\Service\TeamResourceFavorites;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataResponse;
@@ -48,6 +49,7 @@ class TeamAppNavigationController extends OCSController {
 		private ITeamManager $teamManager,
 		private CircleService $circleService,
 		private FederatedUserService $federatedUserService,
+		private TeamResourceFavorites $favorites,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
@@ -69,7 +71,7 @@ class TeamAppNavigationController extends OCSController {
 		return new DataResponse([]);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, array{entries: list<array{id: string, providerId?: string, entryId?: string}>, providers: array<string, array{entries: list<TeamResource>, createActions: list<array{id: string, label: string}>}>, providerInfo: list<array{id: string, name: string, iconUrl?: string}>, errors: list<string>}, array{}> */
+	/** @return DataResponse<Http::STATUS_OK, array{entries: list<array{id: string, providerId?: string, entryId?: string}>, providers: array<string, array{entries: list<TeamResource>, createActions: list<array{id: string, label: string}>}>, providerInfo: list<array{id: string, name: string, iconUrl?: string}>, errors: list<string>, favorites: list<string>}, array{}> */
 	#[NoAdminRequired]
 	public function getNavigation(string $circleId): DataResponse {
 		[$user, $member] = $this->authorize($circleId, null, false);
@@ -81,7 +83,9 @@ class TeamAppNavigationController extends OCSController {
 		$providerInfo = $this->providers->load();
 		[$navigation, $errors] = $this->loadProviderNavigation($circleId, $userId, $isAdmin, $folder, $navigationIds);
 		$errors = array_values(array_unique([...$providerInfo['errors'], ...$errors]));
-		return new DataResponse(['entries' => TeamNavigationOrder::orderedEntries($navigation, $navigationIds, $errors), 'providers' => $navigation, 'providerInfo' => $providerInfo['providers'], 'errors' => $errors]);
+		$entries = TeamNavigationOrder::orderedEntries($navigation, $navigationIds, $errors);
+		$favorites = TeamResourceFavorites::prune($this->favorites->get($userId, $circleId), $entries, $errors);
+		return new DataResponse(['entries' => $entries, 'providers' => $navigation, 'providerInfo' => $providerInfo['providers'], 'errors' => $errors, 'favorites' => $favorites]);
 	}
 
 	/**

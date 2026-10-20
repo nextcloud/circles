@@ -27,6 +27,7 @@ const state = reactive<TeamResources>({
 	navigation: [{ id: 'team-folder' }, { id: 'home' }],
 	navigationChecked: true,
 	navigationError: false,
+	favorites: [],
 })
 
 vi.mock('vuex', () => ({ useStore: () => ({ getters: { getCircle: () => circle.value } }) }))

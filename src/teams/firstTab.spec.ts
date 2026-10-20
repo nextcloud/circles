@@ -24,6 +24,7 @@ function resources(overrides: Partial<TeamResources> = {}): TeamResources {
 		navigation: [{ id: 'team-folder' }, { id: 'home' }],
 		navigationChecked: true,
 		navigationError: false,
+		favorites: [],
 		...overrides,
 	}
 }

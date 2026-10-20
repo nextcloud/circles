@@ -22,7 +22,7 @@ const { providers, post, put, deleteRequest, getNavigations, resolveReferences, 
 	showError: vi.fn(),
 	saveOrder: vi.fn(),
 	loggerError: vi.fn(),
-	resourceState: { navigation: [] as TeamNavigationEntry[], navigationChecked: false, navigationError: false },
+	resourceState: { navigation: [] as TeamNavigationEntry[], navigationChecked: false, navigationError: false, favorites: [] as string[] },
 }))
 vi.mock('../api.ts', () => ({
 	getTeamAppNavigations: async (teamId: string, signal: AbortSignal) => {
@@ -89,6 +89,7 @@ describe('generic Teams app host', () => {
 		resourceState.navigation = [{ id: 'team-folder' }, { id: 'home' }]
 		resourceState.navigationChecked = false
 		resourceState.navigationError = false
+		resourceState.favorites = []
 		saveOrder.mockReset().mockResolvedValue(undefined)
 		post.mockReset().mockResolvedValue({ data: { ocs: { data: {} } } })
 		put.mockReset().mockResolvedValue({})
@@ -656,6 +657,16 @@ describe('generic Teams app host', () => {
 		expect(store.entries('team').map(({ id }) => id)).toEqual(['example-old'])
 		expect(store.errors('team')).toEqual(['example'])
 		expect(resourceState.navigation.map(({ id }) => id)).toEqual(['home', 'example-old', 'team-folder'])
+	})
+
+	it('takes the favorites from the navigation response', async () => {
+		navigation({ entries: [{ id: '42', label: 'First', url: '/first' }] })
+		getNavigations.mockResolvedValueOnce({
+			...batchResponse({ providers: { example: navigationResponse({ entries: [{ id: '42', label: 'First', url: '/first' }] }) }, errors: [] }),
+			favorites: ['example-42', 'team-folder'],
+		})
+		await useTeamAppsStore().loadTeam(scope())
+		expect(resourceState.favorites).toEqual(['example-42', 'team-folder'])
 	})
 
 	it('ignores a batch response superseded by a newer refresh', async () => {

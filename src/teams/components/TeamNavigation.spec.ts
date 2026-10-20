@@ -13,7 +13,7 @@ import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import TeamNavigation from './TeamNavigation.vue'
 
-const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, renameResource, deleteResource, ensurePages, refresh, push, saveOrder, appState } = vi.hoisted(() => ({
+const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, renameResource, deleteResource, ensurePages, refresh, push, saveOrder, saveFavorites, appState } = vi.hoisted(() => ({
 	run: vi.fn(),
 	actions: vi.fn(),
 	errors: vi.fn(),
@@ -28,10 +28,11 @@ const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTea
 	refresh: vi.fn(),
 	push: vi.fn(),
 	saveOrder: vi.fn(),
+	saveFavorites: vi.fn(),
 	appState: { busy: false, empty: false },
 }))
 
-const resourceState = reactive({ navigation: [] as TeamNavigationEntry[], folderChecked: false, folderError: false, pagesError: false, navigationError: false, pages: [] as TeamPage[], folder: null as { id: number, mountPoint?: string } | null })
+const resourceState = reactive({ navigation: [] as TeamNavigationEntry[], folderChecked: false, folderError: false, pagesError: false, navigationChecked: true, navigationError: false, favorites: [] as string[], pages: [] as TeamPage[], folder: null as { id: number, mountPoint?: string } | null })
 const permissionState = reactive({ role: 'admin' })
 const entryState = reactive({ handbook: true, calendar: true, canRename: false, canDelete: false })
 
@@ -47,7 +48,7 @@ vi.mock('vue-router', async () => {
 vi.mock('vuex', () => ({ useStore: () => ({ getters: { getCircle } }) }))
 vi.mock('../store.ts', () => ({ useTeamsStore: () => ({ getTeam: () => null }) }))
 vi.mock('../api.ts', () => ({ createTeamPage, renameTeamPage, deleteTeamPage }))
-vi.mock('../resourcesStore.ts', () => ({ useTeamResourcesStore: () => ({ forTeam: () => resourceState, createFolder, saveOrder, ensurePages }) }))
+vi.mock('../resourcesStore.ts', () => ({ useTeamResourcesStore: () => ({ forTeam: () => resourceState, createFolder, saveOrder, saveFavorites, ensurePages }) }))
 vi.mock('../composables/useTeamActions.ts', () => ({
 	useTeamActions: (getTeam: () => unknown) => {
 		getTeam()
@@ -114,7 +115,9 @@ describe('Teams navigation icons', () => {
 			{ id: 'home' },
 		]
 		resourceState.folderChecked = false
+		resourceState.navigationChecked = true
 		resourceState.navigationError = false
+		resourceState.favorites = []
 		resourceState.folder = null
 		resourceState.pages = []
 		createTeamPage.mockReset().mockResolvedValue(undefined)
@@ -126,6 +129,9 @@ describe('Teams navigation icons', () => {
 		createFolder.mockReset().mockResolvedValue(undefined)
 		refresh.mockReset().mockResolvedValue(undefined)
 		push.mockReset().mockResolvedValue(undefined)
+		saveFavorites.mockReset().mockImplementation(async (_teamId: string, favorites: string[]) => {
+			resourceState.favorites = favorites
+		})
 		saveOrder.mockReset().mockImplementation(async (_teamId: string, entries: TeamNavigationEntry[]) => {
 			resourceState.navigation = entries
 		})
@@ -136,7 +142,7 @@ describe('Teams navigation icons', () => {
 			global: {
 				stubs: {
 					NcAppNavigation: { template: '<nav><slot name="search" /><slot name="list" /><slot name="footer" /></nav>' },
-					NcAppNavigationCaption: { template: '<div><span v-if="$slots.actionsTriggerIcon" class="actions-trigger"><slot name="actionsTriggerIcon" /></span><slot name="actions" /></div>' },
+					NcAppNavigationCaption: { props: ['name'], template: '<div :data-name="name"><span v-if="$slots.actionsTriggerIcon" class="actions-trigger"><slot name="actionsTriggerIcon" /></span><slot name="actions" /></div>' },
 					NcAppNavigationItem: {
 						name: 'NcAppNavigationItem',
 						props: ['name', 'href', 'to', 'target', 'rel', 'editable'],
@@ -151,6 +157,11 @@ describe('Teams navigation icons', () => {
 				},
 			},
 		})
+	}
+
+	// The favorite toggles are not resource actions
+	function createButtons(wrapper: ReturnType<typeof mountNavigation>) {
+		return wrapper.findAll('nav button').filter((button) => !button.text().includes('favorites'))
 	}
 
 	it('shows reload guidance when navigation fails before providers are known', () => {
@@ -201,7 +212,7 @@ describe('Teams navigation icons', () => {
 		useRoute().name = 'team-page'
 		useRoute().params.fileId = '42'
 		const wrapper = mountNavigation()
-		await wrapper.get('section[aria-label="Handbook"] button').trigger('click')
+		await wrapper.findAll('section[aria-label="Handbook"] button').find((button) => button.text() === 'Delete page')!.trigger('click')
 		expect(deleteTeamPage).not.toHaveBeenCalled()
 		await wrapper.get('.dialog button').trigger('click')
 		await flushPromises()
@@ -224,7 +235,7 @@ describe('Teams navigation icons', () => {
 		await flushPromises()
 		expect(renameResource).toHaveBeenCalledWith('team', 'text', '7', 'Guide')
 		expect(renameTeamPage).not.toHaveBeenCalled()
-		await wrapper.get('section[aria-label="Handbook"] button').trigger('click')
+		await wrapper.findAll('section[aria-label="Handbook"] button').find((button) => button.text() === 'Delete resource')!.trigger('click')
 		expect(deleteResource).not.toHaveBeenCalled()
 		await wrapper.get('.dialog button').trigger('click')
 		await flushPromises()
@@ -238,13 +249,13 @@ describe('Teams navigation icons', () => {
 		const wrapper = mountNavigation()
 		const item = () => wrapper.findAllComponents({ name: 'NcAppNavigationItem' }).find((item) => item.props('name') === 'Handbook')!
 		expect(item().props('editable')).toBe(false)
-		expect(wrapper.find('section[aria-label="Handbook"] button').exists()).toBe(false)
+		expect(wrapper.findAll('section[aria-label="Handbook"] button').some((button) => button.text().includes('Delete'))).toBe(false)
 		entryState.canRename = true
 		entryState.canDelete = true
 		permissionState.role = 'member'
 		await flushPromises()
 		expect(item().props('editable')).toBe(false)
-		expect(wrapper.find('section[aria-label="Handbook"] button').exists()).toBe(false)
+		expect(wrapper.findAll('section[aria-label="Handbook"] button').some((button) => button.text().includes('Delete'))).toBe(false)
 		wrapper.unmount()
 	})
 
@@ -259,7 +270,7 @@ describe('Teams navigation icons', () => {
 			}
 		})
 		const wrapper = mountNavigation()
-		await wrapper.get('section[aria-label="Handbook"] button').trigger('click')
+		await wrapper.findAll('section[aria-label="Handbook"] button').find((button) => button.text() === 'Delete resource')!.trigger('click')
 		await wrapper.get('.dialog button').trigger('click')
 		await flushPromises()
 		expect(wrapper.find('.dialog').exists()).toBe(true)
@@ -522,7 +533,7 @@ describe('Teams navigation icons', () => {
 	it.each(['member', 'moderator'])('hides the entire resource action group from a %s', (role) => {
 		permissionState.role = role
 		const wrapper = mountNavigation()
-		expect(wrapper.findAll('nav button')).toHaveLength(0)
+		expect(createButtons(wrapper)).toHaveLength(0)
 		expect(wrapper.find('.actions-trigger').exists()).toBe(false)
 		expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
 		wrapper.unmount()
@@ -534,7 +545,7 @@ describe('Teams navigation icons', () => {
 		actions.mockReturnValue([])
 		const wrapper = mountNavigation()
 		expect(wrapper.find('.actions-trigger').exists()).toBe(true)
-		expect(wrapper.findAll('nav button')).toHaveLength(0)
+		expect(createButtons(wrapper)).toHaveLength(0)
 		wrapper.unmount()
 	})
 
@@ -548,5 +559,77 @@ describe('Teams navigation icons', () => {
 		expect(create).toHaveBeenCalledOnce()
 		expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
 		wrapper.unmount()
+	})
+
+	describe('favorites', () => {
+		function sectionLabels(wrapper: ReturnType<typeof mountNavigation>): string[] {
+			return wrapper.findAll('.team-navigation__entry').map((entry) => entry.attributes('aria-label')!)
+		}
+
+		it('shows favorites in their own order above the remaining team entries', () => {
+			resourceState.favorites = ['calendar-1', 'team-folder']
+			const wrapper = mountNavigation()
+			expect(sectionLabels(wrapper)).toEqual(['Calendar', 'Team folder', 'Handbook', 'Shared with the team'])
+			expect(wrapper.find('[data-name="Favorites"]').exists()).toBe(true)
+			wrapper.unmount()
+		})
+
+		it('shows no favorites section without favorites or for unknown entries', () => {
+			resourceState.favorites = ['deck-404']
+			const wrapper = mountNavigation()
+			expect(sectionLabels(wrapper)).toEqual(['Team folder', 'Handbook', 'Calendar', 'Shared with the team'])
+			expect(wrapper.find('[data-name="Favorites"]').exists()).toBe(false)
+			wrapper.unmount()
+		})
+
+		it('adds the team folder and apps to the end of the favorites but not the shared home', async () => {
+			resourceState.favorites = ['text-7']
+			const wrapper = mountNavigation()
+			const star = (label: string) => wrapper.findAll(`section[aria-label="${label}"] button`).find((button) => button.text() === 'Add to favorites')
+			expect(star('Shared with the team')).toBeUndefined()
+			await star('Team folder')!.trigger('click')
+			await flushPromises()
+			expect(saveFavorites).toHaveBeenCalledWith('team', ['text-7', 'team-folder'])
+			wrapper.unmount()
+		})
+
+		it('removes an entry from the favorites', async () => {
+			resourceState.favorites = ['text-7', 'calendar-1']
+			const wrapper = mountNavigation()
+			await wrapper.findAll('section[aria-label="Handbook"] button').find((button) => button.text() === 'Remove from favorites')!.trigger('click')
+			await flushPromises()
+			expect(saveFavorites).toHaveBeenCalledWith('team', ['calendar-1'])
+			wrapper.unmount()
+		})
+
+		it('reports a failed favorite update', async () => {
+			saveFavorites.mockRejectedValue(new Error('failed'))
+			const wrapper = mountNavigation()
+			await wrapper.findAll('section[aria-label="Handbook"] button').find((button) => button.text() === 'Add to favorites')!.trigger('click')
+			await flushPromises()
+			expect(showError).toHaveBeenCalledWith('Could not update the favorites')
+			wrapper.unmount()
+		})
+
+		it('does not offer favorites before the navigation is known', () => {
+			resourceState.navigationChecked = false
+			const wrapper = mountNavigation()
+			expect(wrapper.findAll('nav button').some((button) => button.text().includes('favorites'))).toBe(false)
+			wrapper.unmount()
+		})
+
+		it('lets members reorder their favorites without changing the team order', async () => {
+			permissionState.role = 'member'
+			resourceState.favorites = ['text-7', 'calendar-1']
+			const wrapper = mountNavigation()
+			const dragged = wrapper.get('section[aria-label="Handbook"]')
+			await dragged.trigger('dragstart', { dataTransfer: { setData: vi.fn() } })
+			await wrapper.get('section[aria-label="Calendar"]').trigger('dragover', { clientY: 1, dataTransfer: {} })
+			await dragged.trigger('dragend')
+			await flushPromises()
+			expect(saveFavorites).toHaveBeenCalledWith('team', ['calendar-1', 'text-7'])
+			expect(saveOrder).not.toHaveBeenCalled()
+			wrapper.unmount()
+		})
 	})
 })

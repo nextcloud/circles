@@ -157,6 +157,7 @@ export const useTeamAppsStore = defineStore('teamApps', {
 			resources.applyNavigation(teamId, result.entries)
 			resourceState.navigationChecked = true
 			resourceState.navigationError = false
+			resourceState.favorites = result.favorites ?? []
 
 			const providers = { ...team.providers }
 			const errors: string[] = [...result.errors]
