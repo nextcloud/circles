@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { NcReferenceWidget } from '@nextcloud/vue/components/NcRichText'
+import type { RouteLocationRaw } from 'vue-router'
+
 /** Permission level inside a team, derived from the circles member level. */
 export type TeamRole = 'owner' | 'admin' | 'moderator' | 'member'
 
@@ -34,16 +37,10 @@ export interface Resource {
 	url: string
 }
 
-/** The app/provider a shared resource originates from (Talk, Calendar, …). */
-export interface SharedResourceProvider {
-	id: string
-	name: string
-}
-
 /**
  * A resource shared to a team, as returned by the core
  * `/teams/{teamId}/resources` OCS endpoint. Distinct from {@link Resource},
- * which is the dashboard-widget preview shape.
+ * which is the dashboard-widget preview shape. Displayed on the team home page.
  */
 export interface SharedResource {
 	id: string | number
@@ -54,7 +51,13 @@ export interface SharedResource {
 	iconSvg?: string
 	/** Icon image URL, used when no inline SVG is provided. */
 	iconURL?: string
-	provider: SharedResourceProvider
+	provider: {
+		id: string
+		name: string
+		icon?: string
+	}
+	referenceUrl?: string | null
+	iconEmoji?: string
 }
 
 export interface Team {
@@ -104,4 +107,100 @@ export interface MemberCandidate {
 	subname: string
 	/** Whether this candidate is a real Nextcloud user (controls avatar rendering). */
 	isUser: boolean
+}
+
+export interface TeamFolder {
+	id: number
+	mountPoint: string
+	quota: number | null
+}
+
+/**
+ * A team page: a markdown file stored in the team folder's hidden pages
+ * subfolder, surfaced as a tab on the team.
+ */
+export interface TeamPage {
+	fileId: number
+	/** Page title: the file name without the .md extension. */
+	title: string
+	/** Path relative to the user's files root, as the Text editor expects. */
+	filePath: string
+}
+
+/** A displayed sidebar entry, including built-in tabs, pages and app entries. */
+export interface NavigationEntry {
+	id: string
+	label: string
+	icon?: string
+	iconSvg?: string
+	iconURL?: string
+	to?: RouteLocationRaw
+	href?: string
+	openInNewTab?: boolean
+	page?: TeamPage
+	providerId?: string
+	entryId?: string
+	canRename?: boolean
+	canDelete?: boolean
+}
+
+export type TeamReference = InstanceType<typeof NcReferenceWidget>['$props']['reference']
+
+type NavigationResource = SharedResource & { id: string, canRename?: boolean, canDelete?: boolean }
+
+export interface TeamAppNavigationDescriptor {
+	entries: NavigationResource[]
+	createActions: Array<{
+		id: string
+		label: string
+	}>
+}
+
+export interface TeamAppNavigationAction {
+	id: string
+	label: string
+	icon?: string
+	iconUrl?: string
+	run: () => void | Promise<void>
+}
+
+export type TeamNavigationEntryRef = { id: 'team-folder' | 'home' | `page-${number}` } | { id: string, providerId: string, entryId: string }
+
+export interface TeamAppNavigationsResponse {
+	/** Saved navigation IDs, without automatically added entries. */
+	order: string[]
+	/** Ordered navigation entry references; app details come from providers. */
+	entries: TeamNavigationEntryRef[]
+	providers: Record<string, TeamAppNavigationDescriptor>
+	providerInfo: TeamOwnedResourceProvider[]
+	errors: string[]
+}
+
+export interface TeamOwnedResourceProvider {
+	id: string
+	name: string
+	iconUrl?: string
+}
+
+/** A provider-owned sidebar entry resolved by the app store, before display routing is added. */
+export interface AppNavigationEntry extends NavigationEntry {
+	href: string
+	referenceUrl?: string | null
+	reference?: TeamReference
+	providerId: string
+	entryId: string
+}
+
+export interface TeamAppScope {
+	teamId: string
+	isAdmin: boolean
+	refresh: () => Promise<void>
+	open: (providerId: string, entryId: string) => void
+}
+
+export interface TeamNavigationState extends Pick<TeamAppNavigationsResponse, 'providers' | 'providerInfo' | 'errors'> {
+	scope: TeamAppScope
+	controller: AbortController
+	references: Record<string, TeamReference | null>
+	loading: boolean
 }

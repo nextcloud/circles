@@ -16,6 +16,7 @@ use OCA\Circles\Service\TeamFolderPolicy;
 use OCP\AppFramework\Http\NotFoundResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -85,6 +86,11 @@ final class PageControllerTest extends TestCase {
 	}
 
 	public function testIndexProvidesTeamFolderStateWithProvider(): void {
+		$events = [];
+		$this->eventDispatcher->expects($this->exactly(class_exists(\OCA\Text\Event\LoadEditor::class) ? 2 : 1))
+			->method('dispatchTyped')->willReturnCallback(static function ($event) use (&$events): void {
+				$events[] = $event;
+			});
 		$this->configService->expects($this->once())
 			->method('getAppValueBool')
 			->with(ConfigService::FRONTEND_ENABLED)
@@ -111,6 +117,10 @@ final class PageControllerTest extends TestCase {
 
 		$result = $this->pageController->index();
 
+		$this->assertInstanceOf(RenderReferenceEvent::class, $events[0]);
+		if (class_exists(\OCA\Text\Event\LoadEditor::class)) {
+			$this->assertInstanceOf(\OCA\Text\Event\LoadEditor::class, $events[1]);
+		}
 		$this->assertInstanceOf(TemplateResponse::class, $result);
 		$this->assertSame(Application::APP_ID, $result->getApp());
 		$this->assertSame('main', $result->getTemplateName());
@@ -161,6 +171,7 @@ final class PageControllerTest extends TestCase {
 	 * Frontend disabled: no initial state is provided and a 404 is returned.
 	 */
 	public function testIndexReturnsNotFoundWhenFrontendDisabled(): void {
+		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 		$this->configService->expects($this->once())
 			->method('getAppValueBool')
 			->with(ConfigService::FRONTEND_ENABLED)

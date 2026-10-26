@@ -3,12 +3,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { TeamBoard, TeamFolder, TeamPage } from './api.ts'
-import type { SharedResource } from './types.ts'
+import type { OcsResponse, TeamFolder, TeamPage } from './api.ts'
+import type { AppNavigationEntry, SharedResource, TeamAppNavigationAction, TeamAppNavigationsResponse, TeamAppScope, TeamNavigationEntryRef, TeamNavigationState } from './types.ts'
 
+import { mdiPlus } from '@mdi/js'
+import axios, { isAxiosError } from '@nextcloud/axios'
+import { showError } from '@nextcloud/dialogs'
+import { t } from '@nextcloud/l10n'
+import { generateOcsUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
+import { markRaw, reactive } from 'vue'
 import { logger } from '../logger.ts'
-import { fetchTabOrder, fetchTeamDeckBoards, fetchTeamPages, fetchTeamResources, getTeamFolder, saveTabOrder, upgradeTeamFolder } from './api.ts'
+import { fetchTabOrder, fetchTeamPages, fetchTeamResources, getTeamFolder, resolveTeamReferences, saveTabOrder, upgradeTeamFolder } from './api.ts'
+import { filterNavigation, sortTeamOwnedResourceProviders } from './teamAppIntegrations/teamAppNavigation.ts'
 
 /**
  * The shared resource state of one team: its team folder, the resources
@@ -22,36 +29,31 @@ export interface TeamResources {
 	folderError: boolean
 	resources: SharedResource[]
 	resourcesChecked: boolean
-	/** Deck boards attached to the team itself, shown as navigation entries. */
-	boards: TeamBoard[]
-	boardsChecked: boolean
 	pages: TeamPage[]
 	pagesChecked: boolean
 	pagesError: boolean
-	tabOrder: string[]
+	tabOrder: TeamNavigationEntryRef[]
 	orderChecked: boolean
 	/** The order fetch failed; `tabOrder` is unknown, not empty. */
 	orderError: boolean
 }
 
-const EMPTY_SLOT: TeamResources = Object.freeze({
+const EMPTY_SLOT = Object.freeze<TeamResources>({
 	folder: null,
 	folderChecked: false,
 	folderError: false,
 	resources: [],
 	resourcesChecked: false,
-	boards: [],
-	boardsChecked: false,
 	pages: [],
 	pagesChecked: false,
 	pagesError: false,
-	tabOrder: [],
+	tabOrder: [{ id: 'team-folder' }, { id: 'home' }],
 	orderChecked: false,
 	orderError: false,
 })
 
 /**
- * Store holding the per-team resource state, keyed by team id. Writes always
+ * Store holding per-team resources and app navigation, keyed by team id. Writes always
  * land in the slot of the team they were requested for, so late responses
  * from a previous team can never corrupt the currently shown team.
  *
@@ -59,13 +61,14 @@ const EMPTY_SLOT: TeamResources = Object.freeze({
  * team scope); the sidebar and the views only read the store. The ensure*
  * actions are also called for targeted refreshes after mutations.
  *
- * The ensure* actions never throw: consumers read the error flags off the
- * slot. The mutating actions (createFolder, saveOrder) throw so the calling
- * component can toast.
+ * The ensure* actions report errors through the slot. The createFolder and
+ * saveOrder actions throw so the calling component can toast.
  */
 export const useTeamResourcesStore = defineStore('teamResources', {
 	state: () => ({
-		slots: {} as Record<string, TeamResources>,
+		slots: {} as Record<string, TeamResources & { sourceNavigation?: Pick<TeamAppNavigationsResponse, 'entries' | 'order'> }>,
+		teams: {} as Record<string, TeamNavigationState>,
+		busy: false,
 	}),
 
 	getters: {
@@ -77,15 +80,60 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 		forTeam(state) {
 			return (teamId: string): TeamResources => state.slots[teamId] ?? EMPTY_SLOT
 		},
+		entries: (state) => (teamId: string): AppNavigationEntry[] => (state.slots[teamId] ?? EMPTY_SLOT).tabOrder.flatMap((item) => {
+			if (!('providerId' in item)) {
+				return []
+			}
+			const team = state.teams[teamId]
+			const entry = team?.providers[item.providerId]?.entries.find((entry) => entry.id === item.entryId)
+			return entry
+				? [{
+						...item,
+						label: entry.label,
+						href: entry.url,
+						referenceUrl: entry.referenceUrl,
+						icon: entry.iconEmoji || undefined,
+						iconSvg: entry.iconSvg || (!entry.iconURL ? entry.provider.icon : undefined) || undefined,
+						iconURL: entry.iconURL || undefined,
+						canRename: entry.canRename === true,
+						canDelete: entry.canDelete === true,
+						reference: entry.referenceUrl
+							? team.references[new URL(entry.referenceUrl, window.location.href).href] ?? undefined
+							: undefined,
+					}]
+				: []
+		}),
+		allProvidersSettled: (state) => (teamId: string): boolean => state.teams[teamId]?.loading === false,
+		providerReady: (state) => (teamId: string, providerId: string): boolean => !!state.teams[teamId]?.providers[providerId],
+		errors: (state) => (teamId: string): string[] => state.teams[teamId]?.errors ?? [],
 	},
 
 	actions: {
+		actions(teamId: string): TeamAppNavigationAction[] {
+			const team = this.teams[teamId]
+			if (!team?.scope.isAdmin || team.loading) {
+				return []
+			}
+			return sortTeamOwnedResourceProviders(team.providerInfo).flatMap((provider) => {
+				const navigation = team.providers[provider.id]
+				if (team.errors.includes(provider.id) || !navigation) {
+					return []
+				}
+				return navigation.createActions.map((action) => ({
+					id: `add-action-${JSON.stringify([provider.id, action.id])}`,
+					label: action.label,
+					iconUrl: provider.iconUrl,
+					icon: mdiPlus,
+					run: () => this.createResource(provider.id, team.scope, team.controller.signal, action.id),
+				}))
+			})
+		},
 		/**
 		 * The mutable slot of a team, created on first access.
 		 *
 		 * @param teamId - The team the slot belongs to
 		 */
-		slot(teamId: string): TeamResources {
+		slot(teamId: string) {
 			if (!this.slots[teamId]) {
 				this.slots[teamId] = { ...EMPTY_SLOT }
 			}
@@ -93,18 +141,16 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 		},
 
 		/**
-		 * Load everything the team-scoped pages need.
+		 * Load the team folder and shared resources. Navigation order is loaded
+		 * together with app navigation by loadAppNavigation.
 		 *
 		 * @param teamId - The team to load
 		 * @param refresh - Refetch data already in the cache
 		 */
 		async loadTeam(teamId: string, refresh = false): Promise<void> {
 			await Promise.all([
-				// Pages live in the folder, so they load once it is known;
-				// boards are found among the resources, same dependency.
 				this.ensureFolder(teamId, refresh).then(() => this.ensurePages(teamId, refresh)),
-				this.ensureResources(teamId, refresh).then(() => this.ensureBoards(teamId, refresh)),
-				this.ensureOrder(teamId, refresh),
+				this.ensureResources(teamId, refresh),
 			])
 		},
 
@@ -149,31 +195,6 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 		},
 
 		/**
-		 * Find the deck boards attached to the team itself among the shared
-		 * resources. Marked checked even on failure: consumers only use the
-		 * boards to pin tabs and to filter the shared list, and the boards
-		 * stay reachable there.
-		 *
-		 * @param teamId - The team to load boards for
-		 * @param refresh - Refetch even when cached
-		 */
-		async ensureBoards(teamId: string, refresh = false): Promise<void> {
-			const slot = this.slot(teamId)
-			if (slot.boardsChecked && !refresh) {
-				return
-			}
-			await this.ensureResources(teamId)
-			const candidates = slot.resources.filter((resource) => resource.provider.id === 'deck')
-			try {
-				slot.boards = await fetchTeamDeckBoards(teamId, candidates)
-			} catch (error) {
-				logger.error('Could not load the team boards', { error, teamId })
-				slot.boards = []
-			}
-			slot.boardsChecked = true
-		},
-
-		/**
 		 * Load the team pages unless already known. Probes the folder first
 		 * when needed — pages are the markdown files in the team folder.
 		 *
@@ -190,6 +211,7 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 				slot.pages = []
 				slot.pagesChecked = slot.folderChecked
 				slot.pagesError = slot.folderError
+				this.applyNavigation(teamId)
 				return
 			}
 			try {
@@ -201,27 +223,31 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 				slot.pages = []
 				slot.pagesError = true
 			}
+			this.applyNavigation(teamId)
 		},
 
 		/**
-		 * Load the team-level navigation order unless already known.
+		 * Merge native pages into provider navigation, preserving saved order.
 		 *
-		 * @param teamId - The team to load the order for
-		 * @param refresh - Refetch even when cached
+		 * @param teamId - The team owning the navigation
+		 * @param entries - The server's ordered navigation
+		 * @param order - The saved navigation IDs
 		 */
-		async ensureOrder(teamId: string, refresh = false): Promise<void> {
+		applyNavigation(teamId: string, entries?: TeamNavigationEntryRef[], order: string[] = []): void {
 			const slot = this.slot(teamId)
-			if (slot.orderChecked && !refresh) {
-				return
+			if (entries) {
+				slot.sourceNavigation = { entries, order }
 			}
-			try {
-				slot.tabOrder = await fetchTabOrder(teamId)
-				slot.orderChecked = true
-				slot.orderError = false
-			} catch (error) {
-				logger.error('Could not load the navigation order', { error, teamId })
-				slot.orderError = true
+			const source = slot.sourceNavigation ??= { entries: slot.tabOrder, order: [] }
+			const byId = new Map(source.entries.map((entry) => [entry.id, entry]))
+			for (const page of slot.pages) {
+				const id = `page-${page.fileId}` as const
+				byId.set(id, { id })
 			}
+			// Saved positions win. Unlisted pages follow apps, before the shared resources tab.
+			const remaining = [...byId.keys()].filter((id) => id !== 'home')
+			const ids = new Set([...source.order, 'team-folder', ...remaining, 'home'])
+			slot.tabOrder = [...ids].flatMap((id) => byId.get(id) ?? [])
 		},
 
 		/**
@@ -239,6 +265,7 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 			slot.pages = []
 			slot.pagesChecked = true
 			slot.pagesError = false
+			this.applyNavigation(teamId)
 			return folder
 		},
 
@@ -247,17 +274,163 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 		 * rolling back on failure. Throws on failure.
 		 *
 		 * @param teamId - The team the order belongs to
-		 * @param order - The entry ids in their new order
+		 * @param order - The entries in their new order
 		 */
-		async saveOrder(teamId: string, order: string[]): Promise<void> {
+		async saveOrder(teamId: string, order: TeamNavigationEntryRef[]): Promise<void> {
 			const slot = this.slot(teamId)
 			const previous = slot.tabOrder
+			const previousSource = slot.sourceNavigation
+			slot.sourceNavigation = { entries: order, order: order.map(({ id }) => id) }
 			slot.tabOrder = order
 			try {
-				await saveTabOrder(teamId, order)
+				await saveTabOrder(teamId, slot.sourceNavigation.order)
 			} catch (error) {
 				slot.tabOrder = previous
+				slot.sourceNavigation = previousSource
 				throw error
+			}
+		},
+		async loadAppNavigation(scope: TeamAppScope): Promise<void> {
+			const { teamId } = scope
+			const previous = this.teams[teamId]
+			const team = reactive<TeamNavigationState>({
+				scope,
+				controller: previous?.controller ?? markRaw(new AbortController()),
+				providers: previous?.providers ?? {},
+				providerInfo: previous?.providerInfo ?? [],
+				references: previous?.references ?? {},
+				loading: true,
+				errors: [],
+			})
+			this.teams[teamId] = team
+			const signal = team.controller.signal
+			const resourceState = this.slot(teamId)
+			let result: TeamAppNavigationsResponse
+			try {
+				result = await fetchTabOrder(teamId, signal)
+			} catch (error) {
+				if (this.teams[teamId] === team) {
+					resourceState.orderError = true
+					team.errors = team.providerInfo.map(({ id }) => id)
+					team.loading = false
+					logger.error('Could not load Teams navigation', { teamId, error })
+				}
+				return
+			}
+			if (this.teams[teamId] !== team) {
+				return
+			}
+			this.applyNavigation(teamId, result.entries, result.order)
+			resourceState.orderChecked = true
+			resourceState.orderError = false
+
+			const providers = { ...team.providers }
+			const errors: string[] = [...result.errors]
+			const providerInfo = [
+				...result.providerInfo,
+				...team.providerInfo.filter(({ id }) => errors.includes(id) && !result.providerInfo.some((provider) => provider.id === id)),
+			]
+			for (const { id } of result.providerInfo) {
+				try {
+					const navigation = result.providers[id]
+					if (result.errors.includes(id) || !navigation) {
+						throw new Error('Teams app provider navigation is unavailable')
+					}
+					providers[id] = filterNavigation(id, teamId, navigation)
+				} catch (error) {
+					if (!errors.includes(id)) {
+						errors.push(id)
+					}
+					logger.error('Could not load Teams app navigation', { provider: id, teamId, error })
+				}
+			}
+			const references: TeamNavigationState['references'] = {}
+			const urls = result.entries.flatMap((item) => {
+				if (!('providerId' in item)) {
+					return []
+				}
+				const url = providers[item.providerId]?.entries.find(({ id }) => id === item.entryId)?.referenceUrl
+				if (!url) {
+					return []
+				}
+				if (errors.includes(item.providerId)) {
+					const href = new URL(url, window.location.href).href
+					references[href] = team.references[href] ?? null
+					return []
+				}
+				return [url]
+			})
+			if (urls.length) {
+				try {
+					Object.assign(references, await resolveTeamReferences(urls, signal))
+				} catch (error) {
+					if (this.teams[teamId] === team) {
+						logger.warn('Could not resolve Teams navigation references; opening resources as links', { teamId, error })
+					}
+				}
+			}
+			if (this.teams[teamId] === team) {
+				Object.assign(team, { providers, providerInfo, references, errors, loading: false })
+			}
+		},
+		async refresh(teamId: string): Promise<void> {
+			await this.teams[teamId]?.scope.refresh()
+		},
+		async createResource(providerId: string, scope: TeamAppScope, signal: AbortSignal, actionId: string): Promise<void> {
+			signal.throwIfAborted()
+			const { teamId } = scope
+			const order = this.forTeam(teamId).tabOrder.map(({ id }) => id)
+			const url = generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources', { teamId, providerId })
+			let resourceId: string
+			try {
+				const { data } = await axios.post<OcsResponse<string>>(url, { order, actionId }, { signal })
+				resourceId = data.ocs.data
+			} catch (error) {
+				let message: unknown
+				if (isAxiosError<{ ocs?: { meta?: { message?: unknown } } }>(error)
+					&& (error.response?.status === 400 || error.response?.status === 403)) {
+					message = error.response.data?.ocs?.meta?.message
+				}
+				logger.error('Could not create Teams resource', { providerId, teamId, error })
+				showError(typeof message === 'string' && message.trim() !== '' ? message : t('circles', 'Could not complete the action'))
+				return
+			}
+			signal.throwIfAborted()
+			await scope.refresh()
+			signal.throwIfAborted()
+			if (this.entries(teamId).some((entry) => entry.providerId === providerId && entry.entryId === resourceId && entry.href)) {
+				scope.open(providerId, resourceId)
+			}
+		},
+		async renameResource(teamId: string, providerId: string, entryId: string, name: string): Promise<void> {
+			await axios.put(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources/{resourceId}', { teamId, providerId, resourceId: entryId }), { name })
+			await this.refreshResource(teamId, providerId)
+		},
+		async deleteResource(teamId: string, providerId: string, entryId: string): Promise<void> {
+			await axios.delete(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources/{resourceId}', { teamId, providerId, resourceId: entryId }))
+		},
+		async refreshResource(teamId: string, providerId: string): Promise<void> {
+			await this.refresh(teamId)
+			if (this.forTeam(teamId).orderError || this.errors(teamId).includes(providerId)) {
+				throw new Error('Could not refresh resource navigation')
+			}
+		},
+		unloadTeam(teamId: string): void {
+			this.teams[teamId]?.controller.abort()
+			delete this.teams[teamId]
+		},
+		async run(action: TeamAppNavigationAction): Promise<void> {
+			if (this.busy) {
+				return
+			}
+			this.busy = true
+			try {
+				await action.run()
+			} catch (error) {
+				logger.error('Teams app action failed', { action: action.id, error })
+				showError(t('circles', 'Could not complete the action'))
+			} finally {
+				this.busy = false
 			}
 		},
 	},
