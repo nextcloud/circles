@@ -102,6 +102,21 @@ class CircleService {
 		$this->setup('app', Application::APP_ID);
 	}
 
+	public function isResourceInTeamNavigation(string $teamId, string $providerId, string $resourceId): bool {
+		$navigationId = $providerId . '-' . $resourceId;
+		if ($providerId === '' || $resourceId === '' || TeamNavigationOrder::sanitizeIds([$navigationId]) === []) {
+			throw new \InvalidArgumentException('Invalid team resource identifier');
+		}
+
+		try {
+			$circle = $this->getCircle($teamId);
+		} catch (CircleNotFoundException) {
+			return false;
+		}
+
+		return in_array($navigationId, TeamNavigationOrder::fromSettings($circle->getSettings()), true);
+	}
+
 	/**
 	 * @param string $name
 	 * @param FederatedUser|null $owner
