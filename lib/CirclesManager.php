@@ -71,6 +71,11 @@ class CirclesManager {
 	) {
 	}
 
+	/** @return list<string> */
+	public function getTeamIdsWithResourceInNavigation(string $providerId, string $resourceId): array {
+		return $this->circleService->getTeamIdsWithResourceInNavigation($providerId, $resourceId);
+	}
+
 	/**
 	 * @param string $federatedId
 	 * @param int $type

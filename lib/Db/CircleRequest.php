@@ -23,6 +23,7 @@ use OCA\Circles\Model\Probes\CircleProbe;
 use OCA\Circles\Model\Probes\DataProbe;
 use OCA\Circles\Repository\TeamFavoriteRepository;
 use OCA\Circles\Service\ConfigService;
+use OCA\Circles\Service\TeamNavigationOrder;
 use OCA\Circles\Service\TimezoneService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 
@@ -142,6 +143,39 @@ class CircleRequest extends CircleRequestBuilder {
 		$qb->limitToUniqueId($circle->getSingleId());
 
 		$qb->executeStatement();
+	}
+
+	/** @return list<string> */
+	public function getTeamIdsWithResourceInNavigation(string $providerId, string $resourceId): array {
+		$navigationId = $providerId . '-' . $resourceId;
+		if ($providerId === '' || $resourceId === '' || TeamNavigationOrder::sanitizeIds([$navigationId]) === []) {
+			throw new \InvalidArgumentException('Invalid team resource identifier');
+		}
+
+		$qb = $this->getQueryBuilder();
+		$qb->select('unique_id', 'settings')
+			->from(self::TABLE_CIRCLE)
+			->where($qb->expr()->like('settings', $qb->createNamedParameter('%' . TeamNavigationOrder::SETTING . '%')));
+		$result = $qb->executeQuery();
+		$teamIds = [];
+		try {
+			foreach ($result->iterateAssociative() as $row) {
+				try {
+					$settings = json_decode($row['settings'], true, 512, JSON_THROW_ON_ERROR);
+				} catch (\JsonException $e) {
+					throw new \UnexpectedValueException('Invalid settings for team ' . $row['unique_id'], 0, $e);
+				}
+				if (!is_array($settings)) {
+					throw new \UnexpectedValueException('Invalid settings for team ' . $row['unique_id']);
+				}
+				if (in_array($navigationId, TeamNavigationOrder::fromSettings($settings), true)) {
+					$teamIds[] = $row['unique_id'];
+				}
+			}
+		} finally {
+			$result->closeCursor();
+		}
+		return $teamIds;
 	}
 
 	/**
