@@ -19,6 +19,20 @@ The *Teams* app is installed and enabled by default.
 # Documentation
 You can use the `\Psr\Container\ContainerInterface`, see [dependency injection](https://docs.nextcloud.com/server/stable/developer_manual/basics/dependency_injection.html), to get the `\OCA\Circles\CirclesManager` class, see our [API documentation](https://nextcloud.github.io/circles/) for its interface.
 
+## Team Folder Storage Pools
+
+Storage pools require a compatible Nextcloud server and Team Folders provider implementing `OCP\Teams\ITeamFolderPoolProvider`. Administrators configure them under **Administration settings > Teams > Default quotas**. Default folder quotas remain separate from pool limits: changing a default does not change existing folder quotas.
+
+- A pool accounts for the sum of assigned team folder quotas, not the size of stored files. A finite pool cannot contain a folder with unlimited quota.
+- Pool limits use `0` for no capacity and **Unlimited** for no limit. Folder quotas retain their existing `0` = unlimited meaning.
+- Both Nextcloud groups and local teams can have a storage pool. Team rows expose an independent **Total storage** limit, just like group rows.
+- A new local team is assigned automatically to a pool among the creator's actual groups and membership teams with a configured pool. The largest pool that can still accommodate the new folder's quota is used; if none can, the largest pool is used and the folder is not created. Unlimited pools take precedence; equal limits are resolved by the typed pool ID. If no source qualifies, the team uses the configurable default pool for everyone else. The creation wizard warns in advance when the folder will not fit.
+- **Allocated storage** under **Default quotas** shows reserved folder quotas per pool. The team-folder list shows each team's storage pool and the **Used storage** of its folder from cached file sizes; unknown cache sizes remain **Unknown**, not zero. Usage reads do not scan files, and actual file usage does not replace quota-based enforcement.
+- Assignment remains stable when membership, ownership or pool limits change. It does not grant group membership or access to files. Administrators can move a team under **Team folders**; the destination must accommodate its current folder quota.
+- Existing teams are not automatically assigned during migration. Administrators explicitly assign unassigned teams; their existing folder quotas are then included in the destination pool.
+- If automatic folder creation exceeds a pool limit, the team remains available and the creation wizard reports the folder failure. Creating, linking or increasing a folder quota cannot bypass the pool limit, including for administrators.
+- A deleted financing group remains accounted for. Move its teams to another pool before increasing their allocation. Removing a pool from **Default quotas** or deleting its financing team moves all teams it finances to Everyone else, even if that exceeds the Everyone else limit; afterwards only quota decreases are possible there until capacity is available. Retaining a pooled folder while unlinking it is restricted to server administrators; the retained ordinary folder is outside the team pool.
+
 # Testing
 Front-end tests (Vitest for unit/component, Playwright for end-to-end) are documented in [TESTING.md](TESTING.md).
 

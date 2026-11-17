@@ -16,6 +16,7 @@ use OCA\Circles\Settings\AdminTeamFolders;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use OCP\Teams\ITeamManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -24,6 +25,7 @@ final class AdminTeamFoldersTest extends TestCase {
 	private IL10N&MockObject $l10n;
 	private IInitialState&MockObject $initialState;
 	private TeamFolderPolicy&MockObject $teamFolderPolicy;
+	private ITeamManager&MockObject $teamManager;
 	private AdminTeamFolders $settings;
 
 	#[\Override]
@@ -34,11 +36,13 @@ final class AdminTeamFoldersTest extends TestCase {
 		$this->l10n = $this->createMock(IL10N::class);
 		$this->initialState = $this->createMock(IInitialState::class);
 		$this->teamFolderPolicy = $this->createMock(TeamFolderPolicy::class);
+		$this->teamManager = $this->createMock(ITeamManager::class);
 		$this->settings = new AdminTeamFolders(
 			$this->appConfig,
 			$this->l10n,
 			$this->initialState,
 			$this->teamFolderPolicy,
+			$this->teamManager,
 		);
 	}
 
@@ -50,9 +54,10 @@ final class AdminTeamFoldersTest extends TestCase {
 		$this->teamFolderPolicy->expects($this->once())
 			->method('isTeamFolderProvisioningEnabled')
 			->willReturn(false);
+		$this->teamManager->method('getTeamFolderProvider')->willReturn(null);
 
 		$provided = [];
-		$this->initialState->expects($this->exactly(2))
+		$this->initialState->expects($this->exactly(3))
 			->method('provideInitialState')
 			->willReturnCallback(function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -62,5 +67,6 @@ final class AdminTeamFoldersTest extends TestCase {
 
 		$this->assertSame(104857600, $provided['teamFolderDefaultQuota']);
 		$this->assertFalse($provided['teamFolderProvisioningEnabled']);
+		$this->assertFalse($provided['teamFolderProviderAvailable']);
 	}
 }
