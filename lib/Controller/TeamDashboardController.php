@@ -64,7 +64,7 @@ class TeamDashboardController extends OCSController {
 		return new DataResponse([
 			'widgetIds' => is_array($ids) && array_is_list($ids) ? TeamSettingsService::sanitizeIdList($ids) : null,
 			'canEdit' => $canEdit,
-			'available' => $this->appManager->isEnabledForUser('dashboard'),
+			'available' => TeamSettingsService::isDashboardAvailable($this->appManager),
 		]);
 	}
 

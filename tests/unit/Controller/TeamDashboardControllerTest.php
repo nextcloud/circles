@@ -19,6 +19,7 @@ use OCA\Circles\Service\FederatedUserService;
 use OCA\Circles\Service\PermissionService;
 use OCP\App\IAppManager;
 use OCP\AppFramework\OCS\OCSException;
+use OCP\Dashboard\ITeamWidget;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -64,7 +65,11 @@ class TeamDashboardControllerTest extends TestCase {
 		$circle->setSettings($settings);
 		$this->circles->method('getCircle')->with('team')->willReturn($circle);
 		$this->apps->method('isEnabledForUser')->with('dashboard')->willReturn(true);
-		$this->assertSame(['widgetIds' => $expected, 'canEdit' => true, 'available' => true], $this->controller->getLayout('team')->getData());
+		$this->assertSame([
+			'widgetIds' => $expected,
+			'canEdit' => true,
+			'available' => interface_exists(ITeamWidget::class),
+		], $this->controller->getLayout('team')->getData());
 	}
 
 	public function testMemberCannotEditAndDashboardIsUnavailable(): void {

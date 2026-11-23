@@ -9,10 +9,17 @@ declare(strict_types=1);
 
 namespace OCA\Circles\Service;
 
+use OCP\App\IAppManager;
+use OCP\Dashboard\ITeamWidget;
+
 class TeamSettingsService {
 	// Bound user-supplied settings to prevent oversized IDs and lists.
 	private const MAX_ID_LENGTH = 64;
 	private const MAX_ENTRIES = 100;
+
+	public static function isDashboardAvailable(IAppManager $appManager): bool {
+		return interface_exists(ITeamWidget::class) && $appManager->isEnabledForUser('dashboard');
+	}
 
 	/** @return list<string> */
 	public static function sanitizeIdList(array $ids): array {
