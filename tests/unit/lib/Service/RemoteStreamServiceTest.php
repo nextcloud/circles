@@ -12,13 +12,22 @@ namespace OCA\Circles\Tests\Service;
 use OCA\Circles\AuditLog\Operation;
 use OCA\Circles\Db\RemoteRequest;
 use OCA\Circles\Exceptions\RemoteAlreadyExistsException;
+use OCA\Circles\Exceptions\RemoteResourceNotFoundException;
+use OCA\Circles\Model\Circle;
+use OCA\Circles\Model\Federated\FederatedEvent;
 use OCA\Circles\Model\Federated\RemoteInstance;
 use OCA\Circles\Service\AuditLogService;
 use OCA\Circles\Service\ConfigService;
 use OCA\Circles\Service\InterfaceService;
 use OCA\Circles\Service\RemoteStreamService;
+use OCA\Circles\Tools\Model\Request;
+use OCP\Http\Client\IResponse;
+use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IURLGenerator;
+use OCP\OCM\IOCMDiscoveryService;
+use OCP\OCM\IOCMProvider;
+use OCP\OCM\OCMCapabilities;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -26,6 +35,8 @@ class RemoteStreamServiceTest extends TestCase {
 	private RemoteRequest&MockObject $remoteRequest;
 	private ConfigService&MockObject $configService;
 	private AuditLogService&MockObject $auditLogService;
+	private InterfaceService&MockObject $interfaceService;
+	private IOCMDiscoveryService&MockObject $ocmDiscoveryService;
 	private RemoteStreamService $service;
 
 	protected function setUp(): void {
@@ -34,14 +45,18 @@ class RemoteStreamServiceTest extends TestCase {
 		$this->remoteRequest = $this->createMock(RemoteRequest::class);
 		$this->configService = $this->createMock(ConfigService::class);
 		$this->auditLogService = $this->createMock(AuditLogService::class);
+		$this->interfaceService = $this->createMock(InterfaceService::class);
+		$this->ocmDiscoveryService = $this->createMock(IOCMDiscoveryService::class);
 
 		$this->service = new RemoteStreamService(
 			$this->createMock(IConfig::class),
 			$this->createMock(IURLGenerator::class),
 			$this->remoteRequest,
-			$this->createMock(InterfaceService::class),
+			$this->interfaceService,
 			$this->configService,
 			$this->auditLogService,
+			$this->createMock(IAppConfig::class),
+			$this->ocmDiscoveryService,
 		);
 	}
 
@@ -138,5 +153,61 @@ class RemoteStreamServiceTest extends TestCase {
 			->method('log');
 
 		$this->service->update($this->createRemoteInstance(), RemoteStreamService::UPDATE_ITEM);
+	}
+
+	/**
+	 * @param list<string> $capabilities
+	 */
+	private function mockRemoteOcmProvider(array $capabilities): FederatedEvent {
+		$this->remoteRequest->method('getFromInstance')
+			->with('remote.example.com')
+			->willReturn($this->createRemoteInstance()->setRoot('https://remote.example.com'));
+
+		$provider = $this->createMock(IOCMProvider::class);
+		$provider->method('isEnabled')->willReturn(true);
+		$provider->method('getCapabilities')->willReturn(new OCMCapabilities($capabilities));
+		$this->ocmDiscoveryService->method('discover')
+			->with('https://remote.example.com')
+			->willReturn($provider);
+
+		$circle = $this->createMock(Circle::class);
+		$circle->method('getSingleId')->willReturn('circleId');
+		$event = new FederatedEvent();
+		$event->setCircle($circle);
+
+		return $event;
+	}
+
+	public function testSendsEventOverOcm(): void {
+		$event = $this->mockRemoteOcmProvider(['http-sig', 'circles']);
+		$this->interfaceService->method('getLocalInstance')->willReturn('cloud.example.com');
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(200);
+		$response->method('getBody')->willReturn('{"key":"value"}');
+		$this->ocmDiscoveryService->expects($this->once())
+			->method('requestRemoteOcmEndpoint')
+			->with(
+				'circles',
+				'https://remote.example.com',
+				'/circles/incoming',
+				$this->callback(fn (array $payload): bool => $payload['sender'] === 'circleId@cloud.example.com'),
+				'post',
+			)
+			->willReturn($response);
+
+		$this->assertSame(
+			['key' => 'value'],
+			$this->service->resultRequestRemoteInstance('remote.example.com', RemoteInstance::INCOMING, Request::TYPE_POST, $event)
+		);
+	}
+
+	public function testFallsBackWhenRemoteDoesNotSupportOcm(): void {
+		$event = $this->mockRemoteOcmProvider(['http-sig']);
+		$this->ocmDiscoveryService->expects($this->never())
+			->method('requestRemoteOcmEndpoint');
+
+		$this->expectException(RemoteResourceNotFoundException::class);
+		$this->service->resultRequestRemoteInstance('remote.example.com', RemoteInstance::INCOMING, Request::TYPE_POST, $event);
 	}
 }
