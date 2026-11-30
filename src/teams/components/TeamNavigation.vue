@@ -7,9 +7,10 @@
 import type { RouteLocationRaw } from 'vue-router'
 import type { TeamPage } from '../api.ts'
 
-import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiBookOpenPageVariantOutline, mdiCogOutline, mdiFileDocument, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiShareVariant, mdiShareVariantOutline, mdiTextBoxPlusOutline, mdiTrashCanOutline, mdiViewDashboardOutline } from '@mdi/js'
+import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiBookOpenPageVariantOutline, mdiCalendarBlankOutline, mdiCalendarPlusOutline, mdiCogOutline, mdiFileDocument, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiShareVariant, mdiShareVariantOutline, mdiTextBoxPlusOutline, mdiTrashCanOutline, mdiViewDashboardOutline } from '@mdi/js'
 import { showConfirmation, showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import { computed, nextTick, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
@@ -30,7 +31,7 @@ import { logger } from '../../logger.ts'
 import { createCollective, createDeckBoard, createTeamPage, deleteTeamPage, renameTeamPage } from '../api.ts'
 import collectivesIcon from '../assets/collectives.svg?raw'
 import deckIcon from '../assets/deck.svg?raw'
-import { canCreateTeamFolder, useTeamActions } from '../composables/useTeamActions.ts'
+import { canCreateTeamCalendar, canCreateTeamFolder, useTeamActions } from '../composables/useTeamActions.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { useTeamsStore } from '../store.ts'
 
@@ -77,6 +78,8 @@ const teamResources = computed(() => resourcesStore.forTeam(teamId.value))
 // resource is confirmed to be missing (or, for pages, to exist).
 const teamFolder = computed(() => teamResources.value.folder)
 const teamFolderChecked = computed(() => teamResources.value.folderChecked)
+const teamCalendar = computed(() => teamResources.value.calendar)
+const teamCalendarChecked = computed(() => teamResources.value.calendarChecked)
 const collective = computed(() => teamResources.value.resources.find((resource) => resource.provider.id === 'collectives') ?? null)
 const resourcesChecked = computed(() => teamResources.value.resourcesChecked)
 const creating = ref(false)
@@ -111,6 +114,16 @@ const entries = computed<NavigationEntry[]>(() => {
 			to: { name: 'team-folder', params: { teamId: teamId.value } },
 		},
 	]
+	// The team calendar opens in the Calendar app, where it is listed with
+	// the member's own calendars.
+	if (teamCalendar.value && enabledApps.calendar !== undefined) {
+		items.push({
+			id: 'team-calendar',
+			label: t('circles', 'Team calendar'),
+			icon: mdiCalendarBlankOutline,
+			href: generateUrl('/apps/calendar/'),
+		})
+	}
 	if (collective.value) {
 		items.push({
 			id: 'collective',
@@ -166,6 +179,9 @@ const canReorder = computed(() => isTeamAdmin.value)
 
 const showTeamFolderOption = computed(() => teamFolderChecked.value
 	&& teamFolder.value === null && canCreateTeamFolder(circle.value))
+const showTeamCalendarOption = computed(() => enabledApps.calendar !== undefined
+	&& teamCalendarChecked.value
+	&& teamCalendar.value === null && canCreateTeamCalendar(circle.value))
 const showCollectiveOption = computed(() => enabledApps.collectives !== undefined
 	&& isTeamAdmin.value
 	&& resourcesChecked.value && collective.value === null)
@@ -191,6 +207,9 @@ const createMenuEntries = computed<CreateMenuEntry[]>(() => {
 	const items: CreateMenuEntry[] = []
 	if (showTeamFolderOption.value) {
 		items.push({ id: 'folder', icon: mdiFolderPlusOutline, label: t('circles', 'Create team folder'), action: onCreateTeamFolder })
+	}
+	if (showTeamCalendarOption.value) {
+		items.push({ id: 'calendar', icon: mdiCalendarPlusOutline, label: t('circles', 'Create team calendar'), action: onCreateTeamCalendar })
 	}
 	if (showCollectiveOption.value) {
 		items.push({ id: 'collective', icon: mdiBookOpenPageVariantOutline, label: t('circles', 'Create collective'), action: onCreateCollective })
@@ -218,6 +237,20 @@ async function onCreateTeamFolder(): Promise<void> {
 	} catch (error) {
 		logger.error('Could not create the team folder', { error, teamId: teamId.value })
 		showError(t('circles', 'Could not create the team folder'))
+	} finally {
+		creating.value = false
+	}
+}
+
+/** Create the team calendar, which makes its navigation entry appear. */
+async function onCreateTeamCalendar(): Promise<void> {
+	creating.value = true
+	try {
+		await resourcesStore.createCalendar(teamId.value)
+		showSuccess(t('circles', 'Team calendar created'))
+	} catch (error) {
+		logger.error('Could not create the team calendar', { error, teamId: teamId.value })
+		showError(t('circles', 'Could not create the team calendar'))
 	} finally {
 		creating.value = false
 	}

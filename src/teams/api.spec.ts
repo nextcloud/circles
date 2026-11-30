@@ -32,7 +32,7 @@ vi.mock('./team-page/services/collaborationAutocompletion.js', () => ({
 	getSuggestions: vi.fn(),
 }))
 
-const { createTeam, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams } = await import('./api.ts')
+const { createTeam, createTeamCalendar, fetchTeams, getTeamCalendar, joinTeam, setTeamFavorite, reorderFavoriteTeams } = await import('./api.ts')
 
 describe('fetchTeams', () => {
 	it('splits active members from discoverable teams', async () => {
@@ -182,5 +182,40 @@ describe('favorite teams API', () => {
 			.mockRejectedValueOnce(new Error('favorites unavailable'))
 		const overview = await fetchTeams()
 		expect(overview.teams.map((team) => [team.id, team.isFavorite])).toEqual([['A', false]])
+	})
+})
+
+describe('team calendar API', () => {
+	const calendar = { circleId: 'team1', uri: 'app-generated--circles--team1', displayName: 'Design' }
+
+	beforeEach(() => {
+		vi.clearAllMocks()
+	})
+
+	it('fetches the team calendar', async () => {
+		vi.mocked(axios.get).mockResolvedValue({ data: { ocs: { data: calendar } } })
+
+		await expect(getTeamCalendar('team1')).resolves.toEqual(calendar)
+		expect(axios.get).toHaveBeenCalledWith('/ocs/apps/circles/teams/{circleId}/calendar')
+	})
+
+	it('returns null when the team has no calendar', async () => {
+		vi.mocked(axios.get).mockRejectedValue({ response: { status: 404 } })
+
+		await expect(getTeamCalendar('team1')).resolves.toBeNull()
+	})
+
+	it('rethrows other errors', async () => {
+		const error = { response: { status: 500 } }
+		vi.mocked(axios.get).mockRejectedValue(error)
+
+		await expect(getTeamCalendar('team1')).rejects.toBe(error)
+	})
+
+	it('creates the team calendar', async () => {
+		vi.mocked(axios.post).mockResolvedValue({ data: { ocs: { data: calendar } } })
+
+		await expect(createTeamCalendar('team1')).resolves.toEqual(calendar)
+		expect(axios.post).toHaveBeenCalledWith('/ocs/apps/circles/teams/{circleId}/calendar')
 	})
 })

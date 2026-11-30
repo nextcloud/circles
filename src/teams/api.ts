@@ -327,6 +327,17 @@ export async function deleteTeam(teamId: string): Promise<void> {
 }
 
 /**
+ * Whether a request failed with HTTP 404.
+ *
+ * @param error - The error thrown by axios
+ */
+function isNotFoundError(error: unknown): boolean {
+	return Boolean(error && typeof error === 'object'
+		&& 'response' in error
+		&& (error.response as { status?: number })?.status === 404)
+}
+
+/**
  * The team folder linked to a team.
  */
 export interface TeamFolder {
@@ -379,9 +390,7 @@ export async function getTeamFolder(teamId: string): Promise<TeamFolder | null> 
 		const { data } = await axios.get<OcsResponse<TeamFolder>>(generateOcsUrl('apps/circles/teams/{circleId}/folder', { circleId: teamId }))
 		return data.ocs.data
 	} catch (error) {
-		if (error && typeof error === 'object'
-			&& 'response' in error
-			&& (error.response as { status?: number })?.status === 404) {
+		if (isNotFoundError(error)) {
 			return null
 		}
 		throw error
@@ -404,6 +413,45 @@ export async function upgradeTeamFolder(teamId: string, name?: string): Promise<
 		{ name },
 	)
 	return data.ocs.data.folder
+}
+
+/**
+ * The calendar owned by a team. `uri` is the calendar's name in each
+ * member's calendar home.
+ */
+export interface TeamCalendar {
+	circleId: string
+	uri: string
+	displayName: string
+}
+
+/**
+ * Fetch the calendar of a team.
+ *
+ * @param teamId - The team single id
+ * @return The team calendar, or null if the team has none.
+ */
+export async function getTeamCalendar(teamId: string): Promise<TeamCalendar | null> {
+	try {
+		const { data } = await axios.get<OcsResponse<TeamCalendar>>(generateOcsUrl('apps/circles/teams/{circleId}/calendar', { circleId: teamId }))
+		return data.ocs.data
+	} catch (error) {
+		if (isNotFoundError(error)) {
+			return null
+		}
+		throw error
+	}
+}
+
+/**
+ * Create the calendar of a team. Idempotent: an existing team calendar is
+ * returned. Requires team owner privileges.
+ *
+ * @param teamId - The team single id
+ */
+export async function createTeamCalendar(teamId: string): Promise<TeamCalendar> {
+	const { data } = await axios.post<OcsResponse<TeamCalendar>>(generateOcsUrl('apps/circles/teams/{circleId}/calendar', { circleId: teamId }))
+	return data.ocs.data
 }
 
 /**

@@ -29,6 +29,16 @@ export function canCreateTeamFolder(circle: Circle | null | undefined): boolean 
 }
 
 /**
+ * Whether the user may create the team calendar. The server applies the same
+ * rules as for the team folder.
+ *
+ * @param circle - The team's circle model (may be undefined while loading)
+ */
+export function canCreateTeamCalendar(circle: Circle | null | undefined): boolean {
+	return canCreateTeamFolder(circle)
+}
+
+/**
  * Team-level actions (copy link/leave/delete) shared by the team header and
  * the settings dialog.
  *

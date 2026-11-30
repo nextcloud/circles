@@ -3,16 +3,16 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { TeamBoard, TeamFolder, TeamPage } from './api.ts'
+import type { TeamBoard, TeamCalendar, TeamFolder, TeamPage } from './api.ts'
 import type { SharedResource } from './types.ts'
 
 import { defineStore } from 'pinia'
 import { logger } from '../logger.ts'
-import { fetchTabOrder, fetchTeamDeckBoards, fetchTeamPages, fetchTeamResources, getTeamFolder, saveTabOrder, upgradeTeamFolder } from './api.ts'
+import { createTeamCalendar, fetchTabOrder, fetchTeamDeckBoards, fetchTeamPages, fetchTeamResources, getTeamCalendar, getTeamFolder, saveTabOrder, upgradeTeamFolder } from './api.ts'
 
 /**
- * The shared resource state of one team: its team folder, the resources
- * shared to it, its pages and the navigation tab order.
+ * The shared resource state of one team: its team folder and calendar, the
+ * resources shared to it, its pages and the navigation tab order.
  */
 export interface TeamResources {
 	folder: TeamFolder | null
@@ -20,6 +20,11 @@ export interface TeamResources {
 	folderChecked: boolean
 	/** The folder probe failed; `folder` is unknown, not absent. */
 	folderError: boolean
+	calendar: TeamCalendar | null
+	/** The calendar probe finished; `calendar` is authoritative (may be null). */
+	calendarChecked: boolean
+	/** The calendar probe failed; `calendar` is unknown, not absent. */
+	calendarError: boolean
 	resources: SharedResource[]
 	resourcesChecked: boolean
 	/** Deck boards attached to the team itself, shown as navigation entries. */
@@ -38,6 +43,9 @@ const EMPTY_SLOT: TeamResources = Object.freeze({
 	folder: null,
 	folderChecked: false,
 	folderError: false,
+	calendar: null,
+	calendarChecked: false,
+	calendarError: false,
 	resources: [],
 	resourcesChecked: false,
 	boards: [],
@@ -60,7 +68,7 @@ const EMPTY_SLOT: TeamResources = Object.freeze({
  * actions are also called for targeted refreshes after mutations.
  *
  * The ensure* actions never throw: consumers read the error flags off the
- * slot. The mutating actions (createFolder, saveOrder) throw so the calling
+ * slot. The mutating actions (createFolder, createCalendar, saveOrder) throw so the calling
  * component can toast.
  */
 export const useTeamResourcesStore = defineStore('teamResources', {
@@ -104,6 +112,7 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 				// boards are found among the resources, same dependency.
 				this.ensureFolder(teamId, refresh).then(() => this.ensurePages(teamId, refresh)),
 				this.ensureResources(teamId, refresh).then(() => this.ensureBoards(teamId, refresh)),
+				this.ensureCalendar(teamId, refresh),
 				this.ensureOrder(teamId, refresh),
 			])
 		},
@@ -126,6 +135,27 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 			} catch (error) {
 				logger.error('Could not load the team folder', { error, teamId })
 				slot.folderError = true
+			}
+		},
+
+		/**
+		 * Probe for the team calendar unless already known.
+		 *
+		 * @param teamId - The team to probe
+		 * @param refresh - Refetch even when cached
+		 */
+		async ensureCalendar(teamId: string, refresh = false): Promise<void> {
+			const slot = this.slot(teamId)
+			if (slot.calendarChecked && !refresh) {
+				return
+			}
+			try {
+				slot.calendar = await getTeamCalendar(teamId)
+				slot.calendarChecked = true
+				slot.calendarError = false
+			} catch (error) {
+				logger.error('Could not load the team calendar', { error, teamId })
+				slot.calendarError = true
 			}
 		},
 
@@ -240,6 +270,20 @@ export const useTeamResourcesStore = defineStore('teamResources', {
 			slot.pagesChecked = true
 			slot.pagesError = false
 			return folder
+		},
+
+		/**
+		 * Create the team calendar and record it. Throws on failure.
+		 *
+		 * @param teamId - The team to create the calendar for
+		 */
+		async createCalendar(teamId: string): Promise<TeamCalendar> {
+			const calendar = await createTeamCalendar(teamId)
+			const slot = this.slot(teamId)
+			slot.calendar = calendar
+			slot.calendarChecked = true
+			slot.calendarError = false
+			return calendar
 		},
 
 		/**
