@@ -139,6 +139,12 @@ class CircleLeave implements
 			$newOwner->setLevel(Member::LEVEL_OWNER);
 			$this->memberRequest->updateLevel($newOwner);
 			$this->membershipService->onUpdate($newOwner->getSingleId());
+
+			$levelEvent = new FederatedEvent(MemberLevel::class);
+			$levelEvent->setCircle($event->getCircle());
+			$levelEvent->setMember($newOwner);
+			$levelEvent->getData()->sInt('level', Member::LEVEL_OWNER);
+			$this->eventService->memberLevelEditing($levelEvent);
 		}
 
 		$this->memberRequest->delete($member);

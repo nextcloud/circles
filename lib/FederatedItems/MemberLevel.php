@@ -122,6 +122,14 @@ class MemberLevel implements
 
 		$this->eventService->memberLevelEditing($event);
 
+		if ($oldOwner !== null && $oldOwner->getId() !== $member->getId()) {
+			$oldOwnerEvent = new FederatedEvent(MemberLevel::class);
+			$oldOwnerEvent->setCircle($event->getCircle());
+			$oldOwnerEvent->setMember($oldOwner);
+			$oldOwnerEvent->getData()->sInt('level', Member::LEVEL_ADMIN);
+			$this->eventService->memberLevelEditing($oldOwnerEvent);
+		}
+
 		$circle = $event->getCircle();
 		$this->logLevelChange($circle, $member, $event->getMember()->getLevel());
 		if ($oldOwner !== null && $oldOwner->getId() !== $member->getId()) {
