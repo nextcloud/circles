@@ -206,7 +206,7 @@ OC.L10N.register(
     "Add initial members" : "Eerste leden toevoegen",
     "Search people, groups, teams…" : "Zoek naar personen, groepen, teams…",
     "Cancel search" : "Zoekopdracht annuleren",
-    "Remove {name}" : "Verwijder {naam}",
+    "Remove {name}" : "Verwijder {name}",
     "Search for people to add" : "Zoek naar personen om toe te voegen",
     "You can always add or remove members later from the team page." : "Je kunt op de teampagina altijd nog leden toevoegen of verwijderen.",
     "Could not load folder contents" : "De inhoud van de map kon niet worden geladen",
