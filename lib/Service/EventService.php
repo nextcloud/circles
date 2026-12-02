@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Circles\Service;
 
 use OCA\Circles\Events\AddingCircleMemberEvent;
+use OCA\Circles\Events\ChangingCircleOwnerEvent;
 use OCA\Circles\Events\CircleCreatedEvent;
 use OCA\Circles\Events\CircleDestroyedEvent;
 use OCA\Circles\Events\CircleEditedEvent;
@@ -31,6 +32,7 @@ use OCA\Circles\Events\PreparingCircleMemberEvent;
 use OCA\Circles\Events\RemovingCircleMemberEvent;
 use OCA\Circles\Events\RequestingCircleMemberEvent;
 use OCA\Circles\Model\Federated\FederatedEvent;
+use OCA\Circles\Model\Member;
 use OCA\Circles\Model\Membership;
 use OCA\Circles\Model\Mount;
 use OCA\Circles\Model\ShareWrapper;
@@ -204,6 +206,11 @@ class EventService {
 		$event = new CircleMemberEditedEvent($federatedEvent, $results);
 		$event->setNewLevel($federatedEvent->getData()->gInt('level'));
 		$event->setType(CircleGenericEvent::LEVEL);
+		$this->eventDispatcher->dispatchTyped($event);
+	}
+
+	public function circleOwnerChanging(FederatedEvent $federatedEvent, Member $previousOwner, Member $newOwner): void {
+		$event = new ChangingCircleOwnerEvent($federatedEvent, $previousOwner, $newOwner);
 		$this->eventDispatcher->dispatchTyped($event);
 	}
 

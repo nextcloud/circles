@@ -139,6 +139,7 @@ class CircleLeave implements
 			$newOwner->setLevel(Member::LEVEL_OWNER);
 			$this->memberRequest->updateLevel($newOwner);
 			$this->membershipService->onUpdate($newOwner->getSingleId());
+			$this->eventService->circleOwnerChanging($event, $member, $newOwner);
 		}
 
 		$this->memberRequest->delete($member);
