@@ -334,6 +334,33 @@ class ShareWrapperRequest extends ShareWrapperRequestBuilder {
 	}
 
 	/**
+	 * returns the file_target of the child shares a member created on given shares,
+	 * indexed by parent share id
+	 *
+	 * @param int[] $parentIds
+	 *
+	 * @return array<int, string>
+	 */
+	public function getChildFileTargets(string $singleId, array $parentIds): array {
+		$targets = [];
+		foreach (array_chunk(array_values(array_unique($parentIds)), 1000) as $chunk) {
+			$qb = $this->getQueryBuilder();
+			$qb->select('parent', 'file_target')
+				->from(self::TABLE_SHARE)
+				->where($qb->expr()->in('parent', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->andWhere($qb->expr()->eq('share_with', $qb->createNamedParameter($singleId)));
+
+			$result = $qb->executeQuery();
+			while ($row = $result->fetch()) {
+				$targets[(int)$row['parent']] = (string)$row['file_target'];
+			}
+			$result->closeCursor();
+		}
+
+		return $targets;
+	}
+
+	/**
 	 * @param FederatedUser $federatedUser
 	 * @param int $nodeId
 	 * @param int $offset
