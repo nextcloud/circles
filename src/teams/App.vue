@@ -28,6 +28,8 @@ onMounted(() => store.loadTeams())
 			</div>
 		</NcAppContent>
 
+		<div data-files-sidebar-host style="display: contents" />
+
 		<TeamCreationWizard
 			v-if="canCreateTeam && createWizardOpen"
 			@close="createWizardOpen = false" />

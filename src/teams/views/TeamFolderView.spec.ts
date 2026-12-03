@@ -10,6 +10,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import TeamFolderView from './TeamFolderView.vue'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
+import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
 /**
  * The component reads these at construction time, so the mock values must be
@@ -24,6 +25,9 @@ const busEmit = vi.hoisted(() => vi.fn())
 const getCircle = vi.hoisted(() => vi.fn())
 
 vi.mock('@nextcloud/initial-state', () => ({ loadState }))
+vi.mock('@nextcloud/vue/components/NcRichText', () => ({
+	NcReferenceWidget: { name: 'NcReferenceWidget', props: ['reference', 'interactive'], template: '<div />' },
+}))
 vi.mock('@nextcloud/auth', () => ({
 	getCurrentUser: () => ({ uid: 'owner-1', isAdmin: false }),
 }))
@@ -34,6 +38,7 @@ vi.mock('@nextcloud/event-bus', () => ({
 	unsubscribe: vi.fn(),
 }))
 vi.mock('@nextcloud/l10n', () => ({
+	getLanguage: () => 'en',
 	t: (app: string, text: string, vars?: Record<string, unknown>) => {
 		if (vars) {
 			return text.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? `{${key}}`))
@@ -70,6 +75,7 @@ const MEMBER_CIRCLE = { isOwner: false, isAdmin: false, isPersonal: false }
 function mountView(flags: {
 	circle?: Record<string, unknown> | null
 	providerAvailable?: boolean
+	embeddingAvailable?: boolean
 	folder?: TeamFolder | null
 } = {}) {
 	loadState.mockImplementation((app: string, key: string, fallback: unknown) => {
@@ -78,6 +84,9 @@ function mountView(flags: {
 		}
 		if (key === 'teamFolderProviderAvailable') {
 			return flags.providerAvailable ?? true
+		}
+		if (key === 'teamFolderEmbeddingAvailable') {
+			return flags.embeddingAvailable ?? false
 		}
 		return fallback
 	})
@@ -159,6 +168,27 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 
 		expect(wrapper.findComponent({ name: 'TeamFolderWidget' }).exists()).toBe(true)
 		expect(wrapper.html()).not.toContain('No team folder yet')
+	})
+
+	it('waits for the Files reference and renders it when available', async () => {
+		const wrapper = mountView({ embeddingAvailable: true, folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+		await flushPromises()
+		expect(wrapper.findComponent({ name: 'NcLoadingIcon' }).exists()).toBe(true)
+
+		useTeamAppsStore().providerStates['team-1'] = {
+			files: {
+				navigation: { canAddResource: false, entries: [{ id: 'team-folder', label: 'Files', url: '/folder', provider: { id: 'files', name: 'Files' } }] },
+				references: { [new URL('/folder', window.location.href).href]: { accessible: true, richObjectType: 'team-folder', richObject: {}, openGraphObject: { id: '42', name: 'Folder', description: null, thumb: null, link: '/folder' } } },
+				ready: true,
+				loading: false,
+				error: false,
+			},
+		}
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await flushPromises()
+		expect(wrapper.findComponent({ name: 'NcReferenceWidget' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'TeamFolderWidget' }).exists()).toBe(false)
+		wrapper.unmount()
 	})
 
 	it('shows neither widget nor empty state while loading', () => {

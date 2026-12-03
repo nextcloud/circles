@@ -14,11 +14,14 @@ use OCA\Circles\Service\ConfigService;
 use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\TeamFolderPolicy;
 use OCA\Circles\Service\TeamOwnedResourceProviderRegistry;
+use OCA\Files\Event\LoadFilesApp;
+use OCA\Files\Teams\TeamFolderResourceProvider;
 use OCA\Text\Event\LoadEditor;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\NotFoundResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -27,6 +30,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Teams\ITeamManager;
+use OCP\Teams\ITeamFolderNodeProvider;
 use OCP\Util;
 
 /**
@@ -57,8 +61,12 @@ class PageController extends Controller {
 			return new NotFoundResponse();
 		}
 
-		$providerAvailable = $this->teamManager->getTeamFolderProvider() !== null;
-		$this->initialState->provideInitialState('teamFolderProviderAvailable', $providerAvailable);
+		$folderProvider = $this->teamManager->getTeamFolderProvider();
+		$this->initialState->provideInitialState('teamFolderProviderAvailable', $folderProvider !== null);
+		$embeddingAvailable = $folderProvider instanceof ITeamFolderNodeProvider
+			&& ($this->ownedResourceProviders->getProviders()['files'] ?? null) instanceof TeamFolderResourceProvider
+			&& class_exists(LoadFilesApp::class);
+		$this->initialState->provideInitialState('teamFolderEmbeddingAvailable', $embeddingAvailable);
 		$this->initialState->provideInitialState(
 			'teamFolderProvisioningEnabled',
 			$this->teamFolderPolicy->isTeamFolderProvisioningEnabled(),
@@ -70,6 +78,9 @@ class PageController extends Controller {
 			),
 		);
 
+		if ($embeddingAvailable) {
+			$this->eventDispatcher->dispatchTyped(new LoadFilesApp());
+		}
 		Util::addScript(Application::APP_ID, 'teams-main');
 		Util::addStyle(Application::APP_ID, 'teams-main');
 
@@ -79,7 +90,14 @@ class PageController extends Controller {
 			$this->eventDispatcher->dispatchTyped(new LoadEditor());
 		}
 
-		return new TemplateResponse(Application::APP_ID, 'main');
+		$response = new TemplateResponse(Application::APP_ID, 'main');
+		if ($embeddingAvailable) {
+			$policy = new ContentSecurityPolicy();
+			$policy->addAllowedFrameDomain('\'self\'');
+			$policy->addAllowedWorkerSrcDomain('\'self\'');
+			$response->setContentSecurityPolicy($policy);
+		}
+		return $response;
 	}
 
 	/**

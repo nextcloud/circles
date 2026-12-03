@@ -14,6 +14,8 @@ use OCA\Circles\Service\ConfigService;
 use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\TeamFolderPolicy;
 use OCA\Circles\Service\TeamOwnedResourceProviderRegistry;
+use OCA\Files\Event\LoadFilesApp;
+use OCA\Files\Teams\TeamFolderResourceProvider;
 use OCP\AppFramework\Http\NotFoundResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
@@ -23,9 +25,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Teams\ITeamFolderProvider;
+use OCP\Teams\ITeamFolderNodeProvider;
 use OCP\Teams\ITeamManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
+
+interface NodeFolderProvider extends ITeamFolderProvider, ITeamFolderNodeProvider {
+}
 
 final class PageControllerTest extends TestCase {
 	private IRequest&MockObject $request;
@@ -100,7 +106,7 @@ final class PageControllerTest extends TestCase {
 			->willReturn(true);
 
 		$provided = [];
-		$this->initialState->expects($this->exactly(4))
+		$this->initialState->expects($this->exactly(5))
 			->method('provideInitialState')
 			->willReturnCallback(function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -116,6 +122,7 @@ final class PageControllerTest extends TestCase {
 		$this->assertSame(Application::APP_ID, $result->getApp());
 		$this->assertSame('main', $result->getTemplateName());
 		$this->assertTrue($provided['teamFolderProviderAvailable']);
+		$this->assertFalse($provided['teamFolderEmbeddingAvailable']);
 		$this->assertTrue($provided['teamFolderProvisioningEnabled']);
 		$this->assertTrue($provided['canCreateTeam']);
 		$this->assertSame(['providers' => [], 'errors' => []], $provided['teamAppProviders']);
@@ -145,7 +152,7 @@ final class PageControllerTest extends TestCase {
 			->willReturn(false);
 
 		$provided = [];
-		$this->initialState->expects($this->exactly(4))
+		$this->initialState->expects($this->exactly(5))
 			->method('provideInitialState')
 			->willReturnCallback(function (string $key, mixed $value) use (&$provided): void {
 				$provided[$key] = $value;
@@ -155,9 +162,29 @@ final class PageControllerTest extends TestCase {
 
 		$this->assertInstanceOf(TemplateResponse::class, $result);
 		$this->assertFalse($provided['teamFolderProviderAvailable']);
+		$this->assertFalse($provided['teamFolderEmbeddingAvailable']);
 		$this->assertFalse($provided['teamFolderProvisioningEnabled']);
 		$this->assertFalse($provided['canCreateTeam']);
 		$this->assertSame(['providers' => [], 'errors' => []], $provided['teamAppProviders']);
+	}
+
+	public function testIndexLoadsFilesForCompatibleProviders(): void {
+		$this->configService->method('getAppValueBool')->willReturn(true);
+		$this->teamManager->method('getTeamFolderProvider')->willReturn($this->createMock(NodeFolderProvider::class));
+		$this->ownedResourceProviders->method('getProviders')->willReturn(['files' => $this->createMock(TeamFolderResourceProvider::class)]);
+		$provided = [];
+		$this->initialState->method('provideInitialState')->willReturnCallback(static function (string $key, mixed $value) use (&$provided): void {
+			$provided[$key] = $value;
+		});
+		$events = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event) use (&$events): void {
+			$events[] = $event;
+		});
+
+		$this->pageController->index();
+
+		$this->assertTrue($provided['teamFolderEmbeddingAvailable']);
+		$this->assertInstanceOf(LoadFilesApp::class, $events[0]);
 	}
 
 	/**

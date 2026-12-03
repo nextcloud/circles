@@ -168,6 +168,9 @@ class TeamAppNavigationController extends OCSController {
 		}
 		foreach ($navigation as $providerId => $providerNavigation) {
 			foreach ($providerNavigation['entries'] as $entry) {
+				if ($providerId === 'files' && $entry->getId() === 'team-folder') {
+					continue;
+				}
 				$id = $providerId . '-' . $entry->getId();
 				$entries[$id] = ['id' => $id, 'providerId' => $providerId, 'entryId' => $entry->getId()];
 			}
@@ -204,6 +207,9 @@ class TeamAppNavigationController extends OCSController {
 		$defaults = ['team-folder'];
 		foreach (array_unique(['collectives', 'deck', 'files', ...array_keys($navigation)]) as $providerId) {
 			foreach ($navigation[$providerId]['entries'] ?? [] as $entry) {
+				if ($providerId === 'files' && $entry->getId() === 'team-folder') {
+					continue;
+				}
 				$defaults[] = $providerId . '-' . $entry->getId();
 			}
 		}

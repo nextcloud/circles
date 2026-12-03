@@ -6,12 +6,13 @@
 <script setup lang="ts">
 import { mdiOpenInNew } from '@mdi/js'
 import { t } from '@nextcloud/l10n'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { NcReferenceWidget } from '@nextcloud/vue/components/NcRichText'
+import { useReferenceScripts } from '../composables/useReferenceScripts.ts'
 import { isReferenceEntry } from '../firstTab.ts'
 import { getTeamOwnedResourceProvider } from '../teamAppIntegrations/providerRegistry.ts'
 import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
@@ -25,19 +26,7 @@ const reference = computed(() => entry.value && isReferenceEntry(entry.value)
 	? entry.value.reference
 	: undefined)
 const referenceKey = computed(() => JSON.stringify([props.teamId, props.providerId, props.entryId, entry.value?.href, entry.value?.referenceUrl, reference.value?.richObjectType]))
-const scriptsReady = ref(document.readyState === 'complete')
-const listeners = new AbortController()
-/** Mark deferred reference scripts ready before mounting the widget. */
-function onScriptsReady() {
-	scriptsReady.value = true
-	listeners.abort()
-}
-if (!scriptsReady.value) {
-	const options = { signal: listeners.signal, once: true }
-	document.addEventListener('DOMContentLoaded', onScriptsReady, options)
-	window.addEventListener('load', onScriptsReady, options)
-}
-onBeforeUnmount(() => listeners.abort())
+const scriptsReady = useReferenceScripts()
 </script>
 
 <template>

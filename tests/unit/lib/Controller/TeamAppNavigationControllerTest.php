@@ -80,6 +80,20 @@ final class TeamAppNavigationControllerTest extends TestCase {
 
 	private bool $canCreateResource = true;
 
+	public function testTeamFolderResourceIsNotDuplicatedInNavigation(): void {
+		$this->providers = ['files' => $this->provider];
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->provider->method('getOwnedByTeam')->willReturn([
+			$this->resource('team-folder', 'Files'),
+			$this->resource('42', 'Page'),
+		]);
+
+		$result = $this->controller->getNavigation('team')->getData();
+
+		$this->assertSame(['team-folder', 'files-42', 'home'], array_column($result['entries'], 'id'));
+		$this->assertCount(2, $result['providers']['files']['entries']);
+	}
+
 	#[DataProvider('tabOrderMigrationData')]
 	public function testNavigationResponseIncludesMigratedTabOrder(array $order, array $resources, array $expected): void {
 		$this->member->setLevel(Member::LEVEL_MEMBER);

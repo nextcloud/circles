@@ -69,6 +69,14 @@ export const useTeamAppsStore = defineStore('teamApps', {
 		busy: false,
 	}),
 	getters: {
+		teamFolderReference: (state) => (teamId: string): TeamReference | undefined => {
+			const provider = state.providerStates[teamId]?.files
+			const entry = provider?.navigation.entries.find((item) => item.id === 'team-folder')
+			if (!provider?.ready || !entry) {
+				return undefined
+			}
+			return provider.references[new URL(entry.referenceUrl ?? entry.url, window.location.href).href] ?? undefined
+		},
 		entries: (state) => (teamId: string): AppNavigationEntry[] => useTeamResourcesStore().forTeam(teamId).navigation.flatMap((item) => {
 			if (!('providerId' in item)) {
 				return []
@@ -192,6 +200,11 @@ export const useTeamAppsStore = defineStore('teamApps', {
 					const url = entry?.referenceUrl ?? entry?.url
 					return typeof url === 'string' && url ? [url] : []
 				})
+				const folderEntry = result.providers.files?.entries.find((entry) => entry.id === 'team-folder')
+				const folderUrl = folderEntry?.referenceUrl ?? folderEntry?.url
+				if (typeof folderUrl === 'string' && folderUrl && !result.errors.includes('files')) {
+					urls.push(folderUrl)
+				}
 				try {
 					return await resolveTeamReferences(urls, signal)
 				} catch (error) {

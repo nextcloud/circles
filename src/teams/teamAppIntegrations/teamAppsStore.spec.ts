@@ -89,6 +89,24 @@ describe('generic Teams app host', () => {
 		expect(navigationId('whiteboard', 'draft-7')).toBe('whiteboard-draft-7')
 	})
 
+	it('resolves the team folder without adding an app navigation entry', async () => {
+		providers.push({ id: 'files', name: 'Files' })
+		const reference = { accessible: true, richObjectType: 'team-folder', richObject: {}, openGraphObject: { id: 'folder', name: 'Folder', description: null, thumb: null, link: '/folder' } }
+		getNavigations.mockResolvedValueOnce({
+			entries: [{ id: 'team-folder' }, { id: 'home' }],
+			providers: { files: navigationResponse({ entries: [{ id: 'team-folder', label: 'Files', url: '/folder', referenceUrl: '/folder-ref' }] }, 'files') },
+			errors: [],
+		})
+		resolveReferences.mockResolvedValueOnce({ [new URL('/folder-ref', window.location.href).href]: reference })
+		const store = useTeamAppsStore()
+
+		await store.loadTeam(scope())
+
+		expect(resolveReferences).toHaveBeenCalledWith(['/folder-ref'], expect.any(AbortSignal))
+		expect(store.teamFolderReference('team')).toEqual(reference)
+		expect(store.entries('team')).toEqual([])
+	})
+
 	it('shows all provider entries in global order', async () => {
 		navigation({ entries: [
 			{ id: '42', label: 'First', url: '/first' },
