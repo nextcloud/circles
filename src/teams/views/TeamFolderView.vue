@@ -14,10 +14,13 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import { NcReferenceWidget } from '@nextcloud/vue/components/NcRichText'
 import TeamFolderWidget from '../components/TeamFolderWidget.vue'
 import { logger } from '../../logger.ts'
+import { useReferenceScripts } from '../composables/useReferenceScripts.ts'
 import { canCreateTeamFolder } from '../composables/useTeamActions.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
+import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
 const props = defineProps<{
 	teamId: string
@@ -29,6 +32,7 @@ const circle = computed(() => store.getters.getCircle(props.teamId))
 // The folder state comes from the per-team resources store, loaded by the
 // team page; this view only reads it (and writes back on folder creation).
 const resourcesStore = useTeamResourcesStore()
+const apps = useTeamAppsStore()
 const teamResources = computed(() => resourcesStore.forTeam(props.teamId))
 
 const loading = computed(() => !teamResources.value.folderChecked && !teamResources.value.folderError)
@@ -40,6 +44,9 @@ const creating = ref(false)
 // Provided by the server: whether a team folder backend (the Team Folders
 // app) is available at all.
 const teamFolderProviderAvailable = Boolean(loadState('circles', 'teamFolderProviderAvailable', true))
+const embeddingAvailable = Boolean(loadState('circles', 'teamFolderEmbeddingAvailable', false))
+const reference = computed(() => apps.teamFolderReference(props.teamId))
+const scriptsReady = useReferenceScripts()
 
 const canCreate = computed(() => canCreateTeamFolder(circle.value))
 
@@ -59,6 +66,7 @@ async function createTeamFolder(): Promise<void> {
 	try {
 		// The store update also refreshes the sidebar's create menu and entries.
 		await resourcesStore.createFolder(props.teamId)
+		await apps.refresh(props.teamId)
 	} catch (error) {
 		logger.error('Could not create team folder', { error, teamId: props.teamId })
 		showError(t('circles', 'Could not create the team folder'))
@@ -76,6 +84,21 @@ async function createTeamFolder(): Promise<void> {
 
 		<NcEmptyContent
 			v-else-if="loadError"
+			:name="t('circles', 'Team folder unavailable')"
+			:description="t('circles', 'Could not load the team folder. Please try again later.')" />
+
+		<NcLoadingIcon
+			v-else-if="mountPoint && folderId && embeddingAvailable && (!scriptsReady || (!apps.providerReady(teamId, 'files') && !apps.errors(teamId).includes('files')))"
+			:size="44" />
+
+		<NcReferenceWidget
+			v-else-if="mountPoint && folderId && embeddingAvailable && reference?.accessible && reference.richObjectType === 'team-folder'"
+			:key="`${teamId}-${folderId}`"
+			:reference="reference"
+			interactive />
+
+		<NcEmptyContent
+			v-else-if="mountPoint && folderId && embeddingAvailable"
 			:name="t('circles', 'Team folder unavailable')"
 			:description="t('circles', 'Could not load the team folder. Please try again later.')" />
 

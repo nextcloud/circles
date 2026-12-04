@@ -50,6 +50,7 @@ use OCA\Circles\Notification\Notifier;
 use OCA\Circles\Search\UnifiedSearchProvider;
 use OCA\Circles\Service\ConfigService;
 use OCA\Circles\ShareByCircleProvider;
+use OCA\Files\Teams\TeamFolderResourceProvider;
 use OCP\Accounts\UserUpdatedEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -143,7 +144,9 @@ class Application extends App implements IBootstrap {
 		$context->registerWellKnownHandler(WebfingerHandler::class);
 
 		$context->registerDashboardWidget(TeamDashboardWidget::class);
-		$context->registerTeamResourceProvider(FileSharingTeamResourceProvider::class);
+		if (!class_exists(TeamFolderResourceProvider::class)) {
+			$context->registerTeamResourceProvider(FileSharingTeamResourceProvider::class);
+		}
 
 		$context->registerConfigLexicon(ConfigLexicon::class);
 	}
