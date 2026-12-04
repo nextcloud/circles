@@ -29,8 +29,8 @@ use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCP\Teams\ITeamManager;
 use OCP\Teams\ITeamFolderNodeProvider;
+use OCP\Teams\ITeamManager;
 use OCP\Util;
 
 /**

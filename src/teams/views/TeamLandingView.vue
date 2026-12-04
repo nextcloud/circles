@@ -8,8 +8,8 @@ import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { firstTabRoute, firstTabSettled } from '../firstTab.ts'
-import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
+import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
 const props = defineProps<{
 	teamId: string

@@ -15,9 +15,9 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { logger } from '../../logger.ts'
-import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { joinCircle } from '../team-page/services/circles.ts'
+import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
 const props = defineProps<{
 	teamId: string

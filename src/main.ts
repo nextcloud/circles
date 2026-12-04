@@ -7,10 +7,10 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 import App from './teams/App.vue'
 import { logger } from './logger.ts'
-import { initializeTeamApps } from './teams/teamAppIntegrations/providerRegistry.ts'
 import { router } from './teams/router.ts'
 import LegacyGlobalMixin from './teams/team-page/mixins/LegacyGlobalMixin.js'
 import store from './teams/team-page/store/index.ts'
+import { initializeTeamApps } from './teams/teamAppIntegrations/providerRegistry.ts'
 
 logger.debug('Mounting Teams app')
 
