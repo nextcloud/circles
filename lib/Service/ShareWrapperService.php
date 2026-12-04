@@ -259,10 +259,20 @@ class ShareWrapperService {
 				|| !$fileCaches[$share->getFileSource()]->isAccessible()) {
 				continue;
 			}
+			$share->setFileCache($fileCaches[$share->getFileSource()]);
 			$accessible[] = $share;
 		}
 
 		return $accessible;
+	}
+
+	/**
+	 * @param int[] $parentIds
+	 *
+	 * @return array<int, string> file_target of the member's child shares, indexed by parent share id
+	 */
+	public function getChildFileTargets(string $singleId, array $parentIds): array {
+		return $parentIds === [] ? [] : $this->shareWrapperRequest->getChildFileTargets($singleId, $parentIds);
 	}
 
 	/**
