@@ -126,6 +126,7 @@ class MemberLevel implements
 		$this->logLevelChange($circle, $member, $event->getMember()->getLevel());
 		if ($oldOwner !== null && $oldOwner->getId() !== $member->getId()) {
 			$this->logLevelChange($circle, $oldOwner, Member::LEVEL_OWNER);
+			$this->eventService->circleOwnerChanging($event, $oldOwner, $member);
 		}
 	}
 
