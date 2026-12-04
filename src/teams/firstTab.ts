@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import type { RouteLocationRaw } from 'vue-router'
+import type { RouteLocationNamedRaw } from 'vue-router'
 import type { TeamResources } from './resourcesStore.ts'
 
 /**
@@ -28,8 +28,8 @@ export function firstTabSettled(resources: TeamResources): boolean {
  * @param teamId - The team whose navigation is resolved
  * @param resources - The team's resource state
  */
-export function firstTabRoute(teamId: string, resources: TeamResources): RouteLocationRaw {
-	const targets = new Map<string, RouteLocationRaw>()
+export function firstTabRoute(teamId: string, resources: TeamResources): RouteLocationNamedRaw {
+	const targets = new Map<string, RouteLocationNamedRaw>()
 	targets.set('team-folder', { name: 'team-folder', params: { teamId } })
 	for (const page of resources.pages) {
 		targets.set(`page-${page.fileId}`, { name: 'team-page', params: { teamId, fileId: String(page.fileId) } })
