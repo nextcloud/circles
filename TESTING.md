@@ -72,10 +72,10 @@ npx playwright install chromium
 ### Run
 
 ```bash
-npm run test:e2e                                   # all specs (boots the server automatically)
+npx playwright test                               # all specs (boots the server automatically)
 npx playwright test --ui                           # interactive UI, best for local development
 npx playwright test --headed                       # watch the browser live
-npx playwright test playwright/e2e/admin-settings.spec.ts   # a single spec
+npx playwright test tests/playwright/e2e/admin-settings.spec.ts   # a single spec
 npx playwright show-report                          # open the HTML report after a run
 ```
 
@@ -85,29 +85,41 @@ first run pulls the image and can take a few minutes.
 
 ### How it works
 
-[`start-nextcloud-server.mjs`](playwright/start-nextcloud-server.mjs) boots a throwaway
-Nextcloud container (on the `stable*` branch matching `appinfo/info.xml`) with this app
-bind-mounted, exposed on port `8089`. The `setup` project then enables the app via
-[`support/setup.ts`](playwright/support/setup.ts) before the test project runs. All of
-this is wired through `@nextcloud/e2e-test-server`, the same harness the Forms app uses.
+[`start-nextcloud-server.js`](tests/playwright/start-nextcloud-server.js) boots a throwaway
+Nextcloud container on the `stable*` server branch matching `appinfo/info.xml`, or
+`master` if that branch does not exist. This app is bind-mounted and enabled by the
+startup script. The server is exposed on port `8042`. All of this is wired through
+`@nextcloud/e2e-test-server`, the same harness the Forms app uses.
+
+The storage-pool cases in [`admin-settings.spec.ts`](tests/playwright/e2e/admin-settings.spec.ts)
+mock group and team pool API responses and verify pool names, limits, reserved
+quotas, actual file sizes, rejected input and control bounds at
+1280, 768 and 390 pixels. They do not verify backend enforcement or federation.
+The component tests also cover confirmed override/pool deletions on save,
+cancelled deletions and refreshed default-pool assignments.
+Deleting a pool moves all its teams to Everyone else without changing files or
+folder quotas, even if Everyone else becomes overbooked.
+The real-database pool and concurrent-quota tests live in Groupfolders under
+`tests/TeamSpace/TeamFolderPoolServiceTest.php`. Full HTTP integration also requires
+the compatible Groupfolders provider and the new server public API. Test the
+database invariant on every supported database before release.
 
 ### Directory layout
 
 ```
-playwright/
+tests/playwright/
 ├── e2e/
 │   ├── admin-settings.spec.ts   # working smoke test: the Federated Teams admin section
 │   └── app-page.spec.ts         # skeleton for the Teams SPA (circles#2561), see below
 ├── support/
 │   ├── fixtures.ts              # authenticated test fixtures (see table)
 │   ├── helpers.ts               # waitForApiResponse()
-│   └── setup.ts                 # enables the app in the container (runs once)
-└── start-nextcloud-server.mjs   # boots the throwaway Nextcloud container
+└── start-nextcloud-server.js    # boots the throwaway Nextcloud container
 ```
 
 ### Fixtures
 
-Import `test` from [`support/fixtures.ts`](playwright/support/fixtures.ts) so the page
+Import `test` from [`support/fixtures.ts`](tests/playwright/support/fixtures.ts) so the page
 arrives already authenticated:
 
 | Fixture | Logs in as | Use for |
@@ -117,7 +129,7 @@ arrives already authenticated:
 
 ### The Teams page skeleton
 
-[`app-page.spec.ts`](playwright/e2e/app-page.spec.ts) targets the in-app Teams page at
+[`app-page.spec.ts`](tests/playwright/e2e/app-page.spec.ts) targets the in-app Teams page at
 `/apps/circles/teams` (the SPA from [circles#2561](https://github.com/nextcloud/circles/pull/2561)).
 It is marked `test.fixme` so it does not fail the suite until that page lands. Once it
 does:
@@ -142,7 +154,7 @@ test.describe('Teams page', () => {
 Selector rules (full list in the `nextcloud-testing` conventions):
 
 - Prefer `getByRole()` with an accessible name. Never select by CSS class, especially third-party ones.
-- Call `waitForApiResponse()` from [`support/helpers.ts`](playwright/support/helpers.ts) **before** the action that triggers the request, then await it after, to avoid a race.
+- Call `waitForApiResponse()` from [`support/helpers.ts`](tests/playwright/support/helpers.ts) **before** the action that triggers the request, then await it after, to avoid a race.
 - For `NcCheckboxRadioSwitch`, click with `{ force: true }` (the native input is visually hidden).
 
 ### Traces
