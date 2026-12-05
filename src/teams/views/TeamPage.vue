@@ -7,7 +7,8 @@
 import { mdiAccountClockOutline, mdiAccountGroupOutline, mdiAlertCircleOutline } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
@@ -16,16 +17,20 @@ import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { logger } from '../../logger.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { joinCircle } from '../team-page/services/circles.ts'
+import { useTeamAppsStore } from '../teamAppIntegrations/teamAppsStore.ts'
 
 const props = defineProps<{
 	teamId: string
 }>()
 
 const store = useStore()
+const router = useRouter()
+const apps = useTeamAppsStore()
 
 const loading = ref(true)
 const circle = computed(() => store.getters.getCircle(props.teamId))
 const isMember = computed(() => Boolean(circle.value?.isMember))
+const isTeamAdmin = computed(() => Boolean(circle.value?.isAdmin || circle.value?.isOwner))
 
 // This route component owns the team scope, so it is the single loader of
 // the per-team resources; the sidebar and the child views only read the
@@ -33,12 +38,41 @@ const isMember = computed(() => Boolean(circle.value?.isMember))
 // loading (membership — and with it most permissions — arrives with it).
 // A switch back to a cached team revalidates.
 const resourcesStore = useTeamResourcesStore()
-watch([() => props.teamId, isMember], ([id, member], previous) => {
+
+/**
+ *
+ * @param id Team to load
+ * @param refresh Whether to revalidate native resources
+ */
+async function loadResources(id: string, refresh: boolean): Promise<void> {
+	await Promise.all([
+		resourcesStore.loadTeam(id, refresh),
+		apps.loadTeam({
+			teamId: id,
+			isAdmin: isTeamAdmin.value,
+			refresh: () => loadResources(id, true),
+			open: (providerId, entryId) => {
+				if (props.teamId === id) {
+					router.push({ name: 'team-app', params: { teamId: id, providerId, entryId } })
+				}
+			},
+		}),
+	])
+}
+
+watch([() => props.teamId, isMember, isTeamAdmin], ([id, member, admin], previous) => {
 	const changedTeam = previous === undefined || previous[0] !== id
+	const changedRole = previous !== undefined && previous[2] !== admin
+	if (previous?.[0] && (changedTeam || !member || changedRole)) {
+		apps.unloadTeam(previous[0])
+	}
 	if (id && member) {
-		resourcesStore.loadTeam(id, changedTeam)
+		loadResources(id, changedTeam)
 	}
 }, { immediate: true })
+onBeforeUnmount(() => {
+	apps.unloadTeam(props.teamId)
+})
 
 /** Load the circle and its members into the Vuex store. */
 async function loadCircle(): Promise<void> {

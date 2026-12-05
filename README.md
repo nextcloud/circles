@@ -17,8 +17,14 @@ The app was formerly named circles which is still used as internal identifier a 
 The *Teams* app is installed and enabled by default.
 
 # Documentation
+## Team Pages
+Teams with a team folder can create, rename, delete, and open markdown pages directly
+in Circles. Pages are stored in `.system/teams/pages` inside the team folder and use
+the Text app for collaborative editing. Team administrators manage pages through
+the team sidebar's resource menu; members can open them from the same sidebar.
+Pages share the saved navigation order with resources supplied by registered apps.
+
 You can use the `\Psr\Container\ContainerInterface`, see [dependency injection](https://docs.nextcloud.com/server/stable/developer_manual/basics/dependency_injection.html), to get the `\OCA\Circles\CirclesManager` class, see our [API documentation](https://nextcloud.github.io/circles/) for its interface.
 
 # Testing
 Front-end tests (Vitest for unit/component, Playwright for end-to-end) are documented in [TESTING.md](TESTING.md).
-
