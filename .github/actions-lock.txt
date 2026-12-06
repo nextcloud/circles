@@ -22,6 +22,6 @@ abcb8206c3f6c5a9dc86cccf57846bfc update-nextcloud-ocp-approve-merge.yml
 3b926d34635c4641a7f4e0af584f5c4a update-nextcloud-ocp.yml
 cf8e272546cabbbd1e8c189f3681cfb0 npm-build.yml
 3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
-8793a89e00f8b56749af24bd0cf1e53c dependabot-approve-merge.yml
+9dad14cb3593202357410f219a1e1e1d dependabot-approve-merge.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
 c7225a100b4bb8efa370dddac31f5037 playwright.yml
