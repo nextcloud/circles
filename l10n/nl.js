@@ -71,7 +71,7 @@ OC.L10N.register(
     "Root" : "Root",
     "Team invite" : "Teamuitnodiging",
     "Federated" : "Gefedereerd",
-    "Mount point" : "Aankoppelpunt",
+    "Mount point" : "Koppelpunt",
     "App" : "App",
     "SCIM" : "SCIM",
     "Nextcloud Account" : "Nextcloud Account",
