@@ -199,6 +199,7 @@ OC.L10N.register(
     "Go back" : "Torna",
     "Group folders" : "Carpetes de grup",
     "Loading…" : "S'està carregant…",
+    "All contacts" : "Tots els contactes",
     "Recently contacted" : "Contactes recents",
     "User" : "Usuari",
     "Email" : "Adreça de correu",
