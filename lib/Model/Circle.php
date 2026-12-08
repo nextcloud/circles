@@ -162,6 +162,7 @@ class Circle extends ManagedModel implements IEntity, IDeserializable, IQueryRow
 
 	/** @var int */
 	private $config = 0;
+	public bool $allowTeamFolderSharing = false;
 
 	/** @var string */
 	private $name = '';
@@ -789,6 +790,7 @@ class Circle extends ManagedModel implements IEntity, IDeserializable, IQueryRow
 //			 ->setContactGroupName($this->get('contact_groupname', $data))
 			->setDescription($this->get('description', $data))
 			->setCreation($this->getInt('creation', $data));
+		$this->allowTeamFolderSharing = $this->getBool('allowTeamFolderSharing', $data, true);
 
 		try {
 			/** @var Member $owner */
@@ -836,6 +838,7 @@ class Circle extends ManagedModel implements IEntity, IDeserializable, IQueryRow
 			'population' => $this->getPopulation(),
 			'populationInherited' => $this->getPopulationInherited(),
 			'config' => $this->getConfig(),
+			'allowTeamFolderSharing' => $this->allowTeamFolderSharing,
 			'description' => $this->getDescription(),
 			'url' => $this->getUrl(),
 			'creation' => $this->getCreation(),
@@ -895,6 +898,7 @@ class Circle extends ManagedModel implements IEntity, IDeserializable, IQueryRow
 			->setContactAddressBook($this->getInt($prefix . 'contact_addressbook', $data))
 			->setContactGroupName($this->get($prefix . 'contact_groupname', $data))
 			->setDescription($this->get($prefix . 'description', $data));
+		$this->allowTeamFolderSharing = $this->getInt($prefix . 'folder_sharing', $data) === 1;
 
 		$creation = $this->get($prefix . 'creation', $data);
 		$dateTime = DateTime::createFromFormat('Y-m-d H:i:s', $creation);

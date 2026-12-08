@@ -108,6 +108,7 @@ class CircleService {
 	 * @param bool $personal
 	 * @param bool $local
 	 * @param bool $createTeamFolder Default true; the wizard can opt out.
+	 * @param bool $allowTeamFolderSharing Permanently allow new shares from the team folder.
 	 *
 	 * @return array
 	 * @throws FederatedEventException
@@ -128,6 +129,7 @@ class CircleService {
 		bool $personal = false,
 		bool $local = false,
 		bool $createTeamFolder = true,
+		bool $allowTeamFolderSharing = false,
 	): array {
 		$this->federatedUserService->mustHaveCurrentUser();
 		if (is_null($owner)) {
@@ -143,6 +145,7 @@ class CircleService {
 		}
 
 		$circle = new Circle();
+		$circle->allowTeamFolderSharing = $allowTeamFolderSharing;
 		$circle->setName($this->cleanCircleName($name))
 			->setSingleId($this->token(ManagedModel::ID_LENGTH))
 			->setSource(Member::TYPE_CIRCLE);

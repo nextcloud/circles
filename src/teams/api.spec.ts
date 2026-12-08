@@ -144,7 +144,7 @@ describe('createTeam', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(
 			'/ocs/apps/circles/circles',
-			{ name: 'Design', createTeamFolder: true },
+			{ name: 'Design', createTeamFolder: true, allowTeamFolderSharing: false },
 		)
 	})
 
@@ -153,8 +153,17 @@ describe('createTeam', () => {
 
 		expect(axios.post).toHaveBeenCalledWith(
 			'/ocs/apps/circles/circles',
-			{ name: 'Design', createTeamFolder: false },
+			{ name: 'Design', createTeamFolder: false, allowTeamFolderSharing: false },
 		)
+	})
+
+	it('can opt in to sharing at creation', async () => {
+		await createTeam('Design', true, true)
+		expect(axios.post).toHaveBeenCalledWith('/ocs/apps/circles/circles', {
+			name: 'Design',
+			createTeamFolder: true,
+			allowTeamFolderSharing: true,
+		})
 	})
 })
 
