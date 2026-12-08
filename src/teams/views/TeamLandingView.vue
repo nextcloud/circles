@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import { firstTabRoute, firstTabSettled } from '../firstTab.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
@@ -14,16 +14,18 @@ const props = defineProps<{
 	teamId: string
 }>()
 
+const route = useRoute()
 const router = useRouter()
 
 // The team page loads the per-team resources; this view only waits for the
 // tab order and pages to settle, then forwards to the first navigation entry.
+// The query is carried over so deep links like ?settings survive the hop.
 const resourcesStore = useTeamResourcesStore()
 const resources = computed(() => resourcesStore.forTeam(props.teamId))
 
 watch(() => firstTabSettled(resources.value), (settled) => {
 	if (settled) {
-		router.replace(firstTabRoute(props.teamId, resources.value))
+		router.replace({ ...firstTabRoute(props.teamId, resources.value), query: route.query })
 	}
 }, { immediate: true })
 </script>

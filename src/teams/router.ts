@@ -15,8 +15,9 @@ import TeamHomeView from './views/TeamHomeView.vue'
 import TeamLandingView from './views/TeamLandingView.vue'
 import TeamMembersView from './views/TeamMembersView.vue'
 import TeamPage from './views/TeamPage.vue'
+import { TEAM_SETTINGS_QUERY } from './composables/useTeamSettingsRoute.ts'
 
-const routes: RouteRecordRaw[] = [
+export const routes: RouteRecordRaw[] = [
 	{
 		name: 'home',
 		path: '/',
@@ -67,6 +68,18 @@ const routes: RouteRecordRaw[] = [
 				path: 'members',
 				component: TeamMembersView,
 				props: true,
+			},
+			{
+				// Stable deep link to the team settings (e.g. for the mobile
+				// clients): lands on the first tab with the settings dialog
+				// open, which the sidebar drives from the query.
+				name: 'team-settings',
+				path: 'settings',
+				redirect: (to) => ({
+					name: 'team',
+					params: to.params,
+					query: { ...to.query, [TEAM_SETTINGS_QUERY]: '1' },
+				}),
 			},
 		],
 	},
