@@ -13,12 +13,17 @@ use OCA\Circles\AuditLog\Operation;
 use OCA\Circles\ConfigLexicon;
 use OCA\Circles\Service\AuditLogService;
 use OCA\Circles\Service\ConfigService;
+use OCA\Circles\Settings\Admin;
+use OCA\Circles\Settings\AdminTeamFolders;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCSController;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserSession;
+use OCP\Settings\IManager;
 
 class SettingsController extends OCSController {
 	public function __construct(
@@ -27,11 +32,38 @@ class SettingsController extends OCSController {
 		private readonly IAppConfig $appConfig,
 		private readonly IGroupManager $groupManager,
 		private readonly AuditLogService $auditLogService,
+		private readonly IUserSession $userSession,
+		private readonly IManager $settingsManager,
 	) {
 		parent::__construct($appName, $request);
 	}
 
+	/**
+	 * Settings keys and the delegated settings class allowed to manage them.
+	 *
+	 * @var array<string, class-string>
+	 */
+	private const KEY_SETTINGS_MAP = [
+		ConfigLexicon::FEDERATED_TEAMS_FRONTAL => Admin::class,
+		ConfigLexicon::FEDERATED_TEAMS_ENABLED => Admin::class,
+		ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA => AdminTeamFolders::class,
+		ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS => AdminTeamFolders::class,
+	];
+
+	/**
+	 * Both delegated settings forms share this endpoint, so the middleware accepts
+	 * either delegation; the per-key check below enforces which one may write
+	 * each key. Multiple classes cannot be expressed with the repeated attribute,
+	 * which is why the annotation is used here.
+	 *
+	 * @AuthorizedAdminSetting(settings=OCA\Circles\Settings\Admin;OCA\Circles\Settings\AdminTeamFolders)
+	 */
 	public function setValue(string $key, string $value): DataResponse {
+		$requiredSettings = self::KEY_SETTINGS_MAP[$key] ?? null;
+		if ($requiredSettings !== null && !$this->canManageSettings($requiredSettings)) {
+			return new DataResponse(['data' => ['message' => 'insufficient permissions for this key']], Http::STATUS_FORBIDDEN);
+		}
+
 		if ($key === ConfigLexicon::FEDERATED_TEAMS_FRONTAL) {
 			if ($this->setFrontalValue($value)) {
 				$this->logSetting($key, $value);
@@ -71,6 +103,7 @@ class SettingsController extends OCSController {
 		return new DataResponse(['data' => ['message' => 'unsupported key']], Http::STATUS_BAD_REQUEST);
 	}
 
+	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
 	public function getValues(): DataResponse {
 		return new DataResponse([
 			ConfigLexicon::FEDERATED_TEAMS_FRONTAL => $this->getFrontalValue() ?? '',
@@ -80,6 +113,7 @@ class SettingsController extends OCSController {
 		]);
 	}
 
+	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
 	public function getGroups(string $search = ''): DataResponse {
 		return new DataResponse(array_map(
 			static fn (\OCP\IGroup $group): array => [
@@ -88,6 +122,31 @@ class SettingsController extends OCSController {
 			],
 			$this->groupManager->search($search, 100),
 		));
+	}
+
+	/**
+	 * Whether the current user is a full admin or was delegated the given
+	 * settings class through an authorized group.
+	 *
+	 * @param class-string $settingsClass
+	 */
+	private function canManageSettings(string $settingsClass): bool {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return false;
+		}
+
+		if ($this->groupManager->isAdmin($user->getUID())) {
+			return true;
+		}
+
+		foreach ($this->settingsManager->getAllAllowedAdminSettings($user) as $settings) {
+			if ($settings instanceof $settingsClass) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private function logSetting(string $key, string $value): void {
