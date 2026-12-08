@@ -138,6 +138,54 @@ class SettingsControllerTest extends TestCase {
 		$this->assertSame($expectedStatus, $this->controller->setValue($key, $value)->getStatus());
 	}
 
+	public static function dataGetValuesDelegation(): array {
+		return [
+			'federated teams delegate' => [
+				Admin::class,
+				[ConfigLexicon::FEDERATED_TEAMS_FRONTAL, ConfigLexicon::FEDERATED_TEAMS_ENABLED],
+				[ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA, ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS],
+			],
+			'team folders delegate' => [
+				AdminTeamFolders::class,
+				[ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA, ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS],
+				[ConfigLexicon::FEDERATED_TEAMS_FRONTAL, ConfigLexicon::FEDERATED_TEAMS_ENABLED],
+			],
+		];
+	}
+
+	#[DataProvider('dataGetValuesDelegation')]
+	public function testGetValuesOnlyReturnsSettingsManagedByTheDelegate(string $settingsClass, array $expectedKeys, array $unexpectedKeys): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('delegated');
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+
+		$settings = $this->createMock($settingsClass);
+		$this->settingsManager = $this->createMock(IManager::class);
+		$this->settingsManager->method('getAllAllowedAdminSettings')->willReturn([$settings]);
+
+		$this->controller = new SettingsController(
+			'circles',
+			$this->createMock(IRequest::class),
+			$this->appConfig,
+			$this->groupManager,
+			$this->auditLogService,
+			$this->userSession,
+			$this->settingsManager,
+		);
+
+		$data = $this->controller->getValues()->getData();
+		foreach ($expectedKeys as $key) {
+			$this->assertArrayHasKey($key, $data);
+		}
+		foreach ($unexpectedKeys as $key) {
+			$this->assertArrayNotHasKey($key, $data);
+		}
+	}
+
 	public function testSetValueForbiddenWhenNoDelegation(): void {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('plain');

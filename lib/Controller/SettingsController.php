@@ -105,12 +105,17 @@ class SettingsController extends OCSController {
 
 	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
 	public function getValues(): DataResponse {
-		return new DataResponse([
-			ConfigLexicon::FEDERATED_TEAMS_FRONTAL => $this->getFrontalValue() ?? '',
-			ConfigLexicon::FEDERATED_TEAMS_ENABLED => $this->appConfig->getAppValueBool(ConfigLexicon::FEDERATED_TEAMS_ENABLED),
-			ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA => $this->appConfig->getAppValueInt(ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA, 0),
-			ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS => $this->appConfig->getAppValueArray(ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS, []),
-		]);
+		$values = [];
+		if ($this->canManageSettings(Admin::class)) {
+			$values[ConfigLexicon::FEDERATED_TEAMS_FRONTAL] = $this->getFrontalValue() ?? '';
+			$values[ConfigLexicon::FEDERATED_TEAMS_ENABLED] = $this->appConfig->getAppValueBool(ConfigLexicon::FEDERATED_TEAMS_ENABLED);
+		}
+		if ($this->canManageSettings(AdminTeamFolders::class)) {
+			$values[ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA] = $this->appConfig->getAppValueInt(ConfigLexicon::TEAM_FOLDER_DEFAULT_QUOTA, 0);
+			$values[ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS] = $this->appConfig->getAppValueArray(ConfigLexicon::TEAM_FOLDER_GROUP_QUOTAS, []);
+		}
+
+		return new DataResponse($values);
 	}
 
 	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
