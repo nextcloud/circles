@@ -182,6 +182,7 @@ OC.L10N.register(
     "description" : "descripció",
     "Description" : "Descripció",
     "Apply" : "Aplica",
+    "Enable federation" : "Habilita la federació",
     "Create link" : "Crea un enllaç",
     "Copy link" : "Copia l'enllaç",
     "Remove {type}" : "Suprimeix {type}",
