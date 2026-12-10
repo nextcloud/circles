@@ -19,7 +19,6 @@ a698a8c82e39e9fd1e0ebb65c0d08cb9 node-test.yml
 9cd7a228b701fc50652806ab1e62c68c sync-workflow-templates.yml
 abcb8206c3f6c5a9dc86cccf57846bfc update-nextcloud-ocp-approve-merge.yml
 99d849e388e8c4e79849d6cef6e9f5e7 update-nextcloud-ocp.yml
-cf8e272546cabbbd1e8c189f3681cfb0 npm-build.yml
 3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
 c7225a100b4bb8efa370dddac31f5037 playwright.yml
