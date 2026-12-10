@@ -64,6 +64,7 @@ OC.L10N.register(
     "Add teams" : "Pievienot komandas",
     "Other" : "Cits",
     "Next" : "Nākamā",
+    "Back" : "Atpakaļ",
     "Advanced" : "Paplašināti",
     "Remove {name}" : "Noņemt {name}",
     "Size" : "Izmērs",
