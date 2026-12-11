@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2025 Nextcloud GmbH and Nextcloud contributors
 # SPDX-License-Identifier: MIT
 df9c3ffbea41138d5e80b1a68b14087d block-merge-freeze.yml
-dc9e7108a089533c9190ffdd31ff1aac command-compile.yml
-3edf9d51c6969c1e5ec0f76bc37cdc6e documentation.yml
-82e70109fb7f75f7675daa08d4fcfb6f lint-eslint.yml
+0266f2b4d477572048b481e3c6599435 command-compile.yml
+9f8df697bbd70586b678003c486981aa documentation.yml
+c19a590abea036b5134419d8a045539a lint-eslint.yml
 4c8f561064a4c5401b533ff1999841c7 lint-php-cs.yml
 4cc11b792c378c4bf40c6027616a8913 lint-php.yml
-e45ddab13e0662bc0511cfaee1a4b310 lint-typescript.yml
+88abd55c0334861cf7af07faa693dff0 lint-typescript.yml
 03759c9dc0fa748cb927b9f9cadf2925 node.yml
 222cada5dde7fafc9281b1b5316d8ffe phpunit-mysql.yml
 94102ad2dde380534e763d6d84f083a5 phpunit-oci.yml
@@ -16,6 +16,6 @@ e45ddab13e0662bc0511cfaee1a4b310 lint-typescript.yml
 58d55b805a7e91980b16749623677f69 psalm.yml
 221cebeb13a95c8091aa717a63990be8 reuse.yml
 abcb8206c3f6c5a9dc86cccf57846bfc update-nextcloud-ocp-approve-merge.yml
-99d849e388e8c4e79849d6cef6e9f5e7 update-nextcloud-ocp.yml
-cf8e272546cabbbd1e8c189f3681cfb0 npm-build.yml
+3b926d34635c4641a7f4e0af584f5c4a update-nextcloud-ocp.yml
+09afbe83ba75ae9929eccb6e3b45d1a8 npm-build.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
