@@ -51,6 +51,7 @@ class CoreRequestBuilder {
 			'source',
 			'description',
 			'settings',
+			'folder_sharing',
 			'config',
 			'contact_addressbook',
 			'contact_groupname',

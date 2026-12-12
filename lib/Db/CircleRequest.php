@@ -58,6 +58,7 @@ class CircleRequest extends CircleRequestBuilder {
 			->setValue('contact_addressbook', $qb->createNamedParameter($circle->getContactAddressBook()))
 			->setValue('contact_groupname', $qb->createNamedParameter($circle->getContactGroupName()))
 			->setValue('settings', $qb->createNamedParameter(json_encode($circle->getSettings())))
+			->setValue('folder_sharing', $qb->createNamedParameter((int)$circle->allowTeamFolderSharing, IQueryBuilder::PARAM_INT))
 			->setValue('config', $qb->createNamedParameter($circle->getConfig()));
 
 		$qb->executeStatement();
@@ -141,6 +142,13 @@ class CircleRequest extends CircleRequestBuilder {
 		$qb->set('settings', $qb->createNamedParameter(json_encode($circle->getSettings())));
 		$qb->limitToUniqueId($circle->getSingleId());
 
+		$qb->executeStatement();
+	}
+
+	public function enableTeamFolderSharing(string $circleId): void {
+		$qb = $this->getCircleUpdateSql();
+		$qb->set('folder_sharing', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT));
+		$qb->limitToUniqueId($circleId);
 		$qb->executeStatement();
 	}
 
