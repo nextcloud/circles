@@ -13,7 +13,7 @@ async function start() {
 	const maxVersion = appinfo.match(/<nextcloud min-version="\d+" max-version="(\d\d+)"\/>/)?.[1]
 	let branch = 'master'
 	if (maxVersion) {
-		const refs = execSync('git ls-remote --refs').toString('utf-8')
+		const refs = execSync(`git ls-remote --refs https://github.com/nextcloud/server.git refs/heads/stable${maxVersion}`).toString('utf-8')
 		branch = refs.includes(`refs/heads/stable${maxVersion}`) ? `stable${maxVersion}` : branch
 	}
 

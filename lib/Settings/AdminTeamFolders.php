@@ -17,6 +17,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\Settings\IDelegatedSettings;
+use OCP\Teams\ITeamManager;
 use OCP\Util;
 
 class AdminTeamFolders implements IDelegatedSettings {
@@ -28,6 +29,7 @@ class AdminTeamFolders implements IDelegatedSettings {
 		private IL10N $l,
 		private IInitialState $initialState,
 		private TeamFolderPolicy $teamFolderPolicy,
+		private ITeamManager $teamManager,
 	) {
 	}
 
@@ -41,6 +43,10 @@ class AdminTeamFolders implements IDelegatedSettings {
 		$this->initialState->provideInitialState(
 			'teamFolderProvisioningEnabled',
 			$this->teamFolderPolicy->isTeamFolderProvisioningEnabled(),
+		);
+		$this->initialState->provideInitialState(
+			'teamFolderProviderAvailable',
+			$this->teamManager->getTeamFolderProvider() !== null,
 		);
 
 		Util::addStyle(Application::APP_ID, 'teams-settings-team-folders');
