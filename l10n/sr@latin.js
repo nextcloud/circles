@@ -14,6 +14,7 @@ OC.L10N.register(
     "Invalid image" : "Neispravna slika",
     "Unknown filetype" : "Nepoznati tip fajla",
     "Cancel" : "Poništi",
+    "Saving…" : "Snimam…",
     "Save" : "Sačuvaj",
     "Add" : "Dodaj",
     "Name" : "naziv",
