@@ -24,6 +24,7 @@ OC.L10N.register(
     "Unlimited" : "Ubegrensa",
     "Group" : "Gruppe",
     "Cancel" : "Cancel",
+    "Saving…" : "Lagrar…",
     "Save" : "Save",
     "Add" : "Legg til",
     "Name" : "Namn",
