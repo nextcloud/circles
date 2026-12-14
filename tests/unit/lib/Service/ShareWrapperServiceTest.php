@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Circles\Tests\Unit\Service;
 
 use OCA\Circles\Db\ShareWrapperRequest;
+use OCA\Circles\Model\FileCacheWrapper;
 use OCA\Circles\Model\ShareWrapper;
 use OCA\Circles\Service\ShareWrapperService;
 use OCP\ICache;
@@ -74,5 +75,21 @@ class ShareWrapperServiceTest extends TestCase {
 		$this->service->delete($shareWrapper);
 
 		$this->assertSame([''], $this->clearedPrefixes);
+	}
+
+	public function testFilterAccessibleSharesKeepsFileCache(): void {
+		$fileCache = new FileCacheWrapper();
+		$fileCache->setId(42)
+			->setStorage('home::alice')
+			->setPath('files/team-share');
+		$this->shareWrapperRequest->method('getFileCaches')->with([42])->willReturn([42 => $fileCache]);
+
+		$shareWrapper = new ShareWrapper();
+		$shareWrapper->setFileSource(42);
+
+		$shares = $this->service->filterAccessibleShares([$shareWrapper]);
+
+		$this->assertSame([$shareWrapper], $shares);
+		$this->assertSame($fileCache, $shares[0]->getFileCache());
 	}
 }
