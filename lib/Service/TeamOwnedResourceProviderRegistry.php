@@ -68,21 +68,34 @@ class TeamOwnedResourceProviderRegistry {
 		return $this->providers;
 	}
 
-	/** @return array{providers: list<array{id: string, name: string, iconUrl?: string}>, errors: list<string>} */
+	/**
+	 * Name and icon come from the provider, falling back to the app info, so an
+	 * app can provide resources under a name other than its own.
+	 *
+	 * @return array{providers: list<array{id: string, name: string, iconUrl?: string, iconSvg?: string}>, errors: list<string>}
+	 */
 	public function load(): array {
 		$loaded = [];
-		foreach (array_keys($this->getProviders()) as $appId) {
+		foreach ($this->getProviders() as $appId => $provider) {
 			try {
-				$language = $this->l10nFactory->findLanguage($appId);
-				$appInfo = $this->appManager->getAppInfo($appId, lang: $language);
-				$name = $appInfo['name'] ?? $appId;
+				$name = trim($provider->getName());
+				if ($name === '') {
+					$language = $this->l10nFactory->findLanguage($appId);
+					$appInfo = $this->appManager->getAppInfo($appId, lang: $language);
+					$name = $appInfo['name'] ?? $appId;
+				}
 				if (!is_string($name) || trim($name) === '') {
 					throw new UnexpectedValueException('Invalid Teams app provider name: ' . $appId);
 				}
-				$iconUrl = $this->appManager->getAppIcon($appId);
 				$descriptor = ['id' => $appId, 'name' => $name];
-				if ($iconUrl !== null) {
-					$descriptor['iconUrl'] = $iconUrl;
+				$iconSvg = $provider->getIconSvg();
+				if (trim($iconSvg) !== '') {
+					$descriptor['iconSvg'] = $iconSvg;
+				} else {
+					$iconUrl = $this->appManager->getAppIcon($appId);
+					if ($iconUrl !== null) {
+						$descriptor['iconUrl'] = $iconUrl;
+					}
 				}
 				$loaded[] = $descriptor;
 			} catch (Throwable $e) {

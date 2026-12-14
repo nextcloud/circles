@@ -51,6 +51,8 @@ return [
 		['name' => 'TeamAppNavigation#setNavigation', 'url' => '/teams/{circleId}/apps/navigation', 'verb' => 'PUT'],
 		['name' => 'TeamAppNavigation#getNavigation', 'url' => '/teams/{circleId}/apps/navigation', 'verb' => 'GET'],
 		['name' => 'TeamAppNavigation#createResource', 'url' => '/teams/{circleId}/apps/{providerId}/resources', 'verb' => 'POST'],
+		['name' => 'TeamAppNavigation#renameResource', 'url' => '/teams/{circleId}/apps/{providerId}/resources/{resourceId}', 'verb' => 'PUT'],
+		['name' => 'TeamAppNavigation#deleteResource', 'url' => '/teams/{circleId}/apps/{providerId}/resources/{resourceId}', 'verb' => 'DELETE'],
 		['name' => 'TeamFolder#getLinkableTeamFolders', 'url' => '/teams/{circleId}/folder/linkable', 'verb' => 'GET'],
 		['name' => 'TeamFolder#linkTeamFolder', 'url' => '/teams/{circleId}/folder/link', 'verb' => 'POST'],
 		['name' => 'TeamFolder#updateTeamFolderQuota', 'url' => '/teams/{circleId}/folder/quota', 'verb' => 'PUT'],

@@ -57,6 +57,19 @@ final class TeamOwnedResourceProviderRegistryTest extends TestCase {
 		$this->assertSame(['providers' => [['id' => 'text', 'name' => 'Text', 'iconUrl' => '/apps/text/img/app.svg']], 'errors' => []], $registry->load());
 	}
 
+	public function testProviderNameAndIconTakePrecedenceOverAppInfo(): void {
+		$provider = $this->createMock(ITeamOwnedResourceProvider::class);
+		$provider->method('getName')->willReturn('Calendar');
+		$provider->method('getIconSvg')->willReturn('<svg/>');
+		$this->registration->for('dav')->registerTeamResourceProvider(ITeamOwnedResourceProvider::class);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$this->appManager->expects($this->never())->method('getAppInfo');
+		$this->appManager->expects($this->never())->method('getAppIcon');
+		$this->container->method('get')->willReturn($provider);
+
+		$this->assertSame(['providers' => [['id' => 'dav', 'name' => 'Calendar', 'iconSvg' => '<svg/>']], 'errors' => []], $this->registry()->load());
+	}
+
 	public function testDisabledAppIsNotInstantiated(): void {
 		$this->registration->for('text')->registerTeamResourceProvider(ITeamOwnedResourceProvider::class);
 		$this->appManager->method('isEnabledForUser')->willReturn(false);

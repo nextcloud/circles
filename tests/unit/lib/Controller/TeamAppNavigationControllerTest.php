@@ -142,8 +142,8 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$this->assertEquals([
 			'entries' => $entries,
 			'providers' => [
-				'whiteboard' => ['entries' => $providerBoards, 'canAddResource' => false],
-				'text' => ['entries' => $providerPages, 'canAddResource' => false],
+				'whiteboard' => ['entries' => $providerBoards, 'canAddResource' => false, 'entryPermissions' => []],
+				'text' => ['entries' => $providerPages, 'canAddResource' => false, 'entryPermissions' => []],
 			],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'text', 'name' => 'text']],
 			'errors' => [],
@@ -332,7 +332,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		]);
 		$this->assertSame([
 			'entries' => [['id' => 'home'], ['id' => 'team-folder']],
-			'providers' => ['text' => ['entries' => [], 'canAddResource' => false]],
+			'providers' => ['text' => ['entries' => [], 'canAddResource' => false, 'entryPermissions' => []]],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'text', 'name' => 'text']],
 			'errors' => ['whiteboard'],
 		], $this->controller->getNavigation('team')->getData());
@@ -429,8 +429,8 @@ final class TeamAppNavigationControllerTest extends TestCase {
 				['id' => 'whiteboard-42', 'providerId' => 'whiteboard', 'entryId' => '42'],
 			],
 			'providers' => [
-				'whiteboard' => ['entries' => $boards, 'canAddResource' => true],
-				'text' => ['entries' => [], 'canAddResource' => false],
+				'whiteboard' => ['entries' => $boards, 'canAddResource' => true, 'entryPermissions' => ['42' => ['canRename' => false, 'canDelete' => false]]],
+				'text' => ['entries' => [], 'canAddResource' => false, 'entryPermissions' => []],
 			],
 			'providerInfo' => [['id' => 'whiteboard', 'name' => 'whiteboard'], ['id' => 'text', 'name' => 'text']],
 			'errors' => [],
@@ -595,12 +595,116 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$this->controller->createResource('team', 'whiteboard');
 	}
 
+	public function testCreateActionPassesTheEnteredName(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->provider->method('getOwnedByTeam')->willReturn([]);
+		$this->provider->expects($this->once())->method('createResource')
+			->with('team', 'Server team', 'member', true, null, 'Planning')
+			->willReturn('42');
+
+		$this->controller->createResource('team', 'whiteboard', null, '  Planning ');
+	}
+
+	public function testCreateActionFallsBackToTeamNameWithoutName(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->provider->method('getOwnedByTeam')->willReturn([]);
+		$this->provider->expects($this->once())->method('createResource')
+			->with('team', 'Server team', 'member', true, null, 'Server team')
+			->willReturn('42');
+
+		$this->controller->createResource('team', 'whiteboard');
+	}
+
+	public function testNavigationIncludesEntryPermissionsForAdmins(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->provider->method('getOwnedByTeam')->willReturn([$this->resource('42', 'Board')]);
+		$this->provider->method('canRenameResource')->with('team', '42', 'member', true)->willReturn(true);
+		$this->provider->method('canDeleteResource')->with('team', '42', 'member', true)->willReturn(false);
+
+		$data = $this->controller->getNavigation('team')->getData();
+
+		$this->assertSame(['42' => ['canRename' => true, 'canDelete' => false]], $data['providers']['whiteboard']['entryPermissions']);
+	}
+
+	public function testNavigationHasNoEntryPermissionsForMembers(): void {
+		$this->member->setLevel(Member::LEVEL_MEMBER);
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->provider->method('getOwnedByTeam')->willReturn([$this->resource('42', 'Board')]);
+		$this->provider->expects($this->never())->method('canRenameResource');
+		$this->provider->expects($this->never())->method('canDeleteResource');
+
+		$data = $this->controller->getNavigation('team')->getData();
+
+		$this->assertSame([], $data['providers']['whiteboard']['entryPermissions']);
+	}
+
+	public function testRenameResourceDelegatesToProvider(): void {
+		$this->provider->method('canRenameResource')->with('team', '42', 'member', true)->willReturn(true);
+		$this->provider->expects($this->once())->method('renameResource')->with('team', '42', 'New name', 'member', true);
+
+		$this->assertSame([], $this->controller->renameResource('team', 'whiteboard', '42', 'New name')->getData());
+	}
+
+	public function testRenameResourceIsRejectedWhenTheProviderDisallowsIt(): void {
+		$this->provider->method('canRenameResource')->willReturn(false);
+		$this->provider->expects($this->never())->method('renameResource');
+		$this->expectExceptionCode(403);
+
+		$this->controller->renameResource('team', 'whiteboard', '42', 'New name');
+	}
+
+	public function testRenameResourceRequiresTeamAdmin(): void {
+		$this->permissions->method('memberMustBeAtLeastAdmin')->willThrowException(new InsufficientPermissionException());
+		$this->provider->expects($this->never())->method('renameResource');
+		$this->expectExceptionCode(403);
+
+		$this->controller->renameResource('team', 'whiteboard', '42', 'New name');
+	}
+
+	public function testRenameResourceReturnsBadRequestForInvalidName(): void {
+		$this->provider->method('canRenameResource')->willReturn(true);
+		$this->provider->method('renameResource')->willThrowException(new \InvalidArgumentException('Name must not be empty'));
+		$this->expectExceptionCode(400);
+
+		$this->controller->renameResource('team', 'whiteboard', '42', '');
+	}
+
+	public function testDeleteResourceRemovesItFromSavedNavigation(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings(['teamsNavigation' => '["home","whiteboard-42","whiteboard-7"]']));
+		$this->provider->method('canDeleteResource')->with('team', '42', 'member', true)->willReturn(true);
+		$this->provider->expects($this->once())->method('deleteResource')->with('team', '42', 'member', true);
+		$this->service->expects($this->once())->method('updateSetting')->with('team', 'teamsNavigation', '["home","whiteboard-7"]');
+
+		$this->assertSame([], $this->controller->deleteResource('team', 'whiteboard', '42')->getData());
+	}
+
+	public function testDeleteResourceIsRejectedWhenTheProviderDisallowsIt(): void {
+		$this->provider->method('canDeleteResource')->willReturn(false);
+		$this->provider->expects($this->never())->method('deleteResource');
+		$this->service->expects($this->never())->method('updateSetting');
+		$this->expectExceptionCode(403);
+
+		$this->controller->deleteResource('team', 'whiteboard', '42');
+	}
+
+	public function testDeleteResourceRequiresTeamAdmin(): void {
+		$this->permissions->method('memberMustBeAtLeastAdmin')->willThrowException(new InsufficientPermissionException());
+		$this->provider->expects($this->never())->method('deleteResource');
+		$this->expectExceptionCode(403);
+
+		$this->controller->deleteResource('team', 'whiteboard', '42');
+	}
+
 	public function testRoutesExposeNavigationEndpoints(): void {
 		$routes = array_column((require __DIR__ . '/../../../../appinfo/routes.php')['ocs'], null, 'name');
 		$this->assertSame('/teams/{circleId}/apps/navigation', $routes['TeamAppNavigation#getNavigation']['url']);
 		$this->assertSame('GET', $routes['TeamAppNavigation#getNavigation']['verb']);
 		$this->assertSame('/teams/{circleId}/apps/{providerId}/resources', $routes['TeamAppNavigation#createResource']['url']);
 		$this->assertSame('POST', $routes['TeamAppNavigation#createResource']['verb']);
+		$this->assertSame('/teams/{circleId}/apps/{providerId}/resources/{resourceId}', $routes['TeamAppNavigation#renameResource']['url']);
+		$this->assertSame('PUT', $routes['TeamAppNavigation#renameResource']['verb']);
+		$this->assertSame('/teams/{circleId}/apps/{providerId}/resources/{resourceId}', $routes['TeamAppNavigation#deleteResource']['url']);
+		$this->assertSame('DELETE', $routes['TeamAppNavigation#deleteResource']['verb']);
 		$this->assertSame('/teams/{circleId}/apps/navigation', $routes['TeamAppNavigation#setNavigation']['url']);
 		$this->assertSame('PUT', $routes['TeamAppNavigation#setNavigation']['verb']);
 		$this->assertArrayNotHasKey('TeamAppNavigation#setTabOrder', $routes);

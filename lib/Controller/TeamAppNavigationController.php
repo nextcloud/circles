@@ -28,6 +28,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Teams\ITeamManager;
+use OCP\Teams\ITeamOwnedResourceProvider;
 use OCP\Teams\TeamFolder;
 use OCP\Teams\TeamResource;
 use Psr\Log\LoggerInterface;
@@ -67,7 +68,7 @@ class TeamAppNavigationController extends OCSController {
 		return new DataResponse([]);
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, array{entries: list<array{id: string, providerId?: string, entryId?: string}>, providers: array<string, array{entries: list<TeamResource>, canAddResource: bool}>, providerInfo: list<array{id: string, name: string, iconUrl?: string}>, errors: list<string>}, array{}> */
+	/** @return DataResponse<Http::STATUS_OK, array{entries: list<array{id: string, providerId?: string, entryId?: string}>, providers: array<string, array{entries: list<TeamResource>, canAddResource: bool, entryPermissions: array<string, array{canRename: bool, canDelete: bool}>}>, providerInfo: list<array{id: string, name: string, iconUrl?: string, iconSvg?: string}>, errors: list<string>}, array{}> */
 	#[NoAdminRequired]
 	public function getNavigation(string $circleId): DataResponse {
 		[$user, $member] = $this->authorize($circleId, null, false);
@@ -85,16 +86,18 @@ class TeamAppNavigationController extends OCSController {
 	/**
 	 * On first create, only entry IDs are needed and the selected provider must succeed.
 	 *
-	 * @return array{array<string, array{entries: list<TeamResource>, canAddResource: bool}>, list<string>}
+	 * @return array{array<string, array{entries: list<TeamResource>, canAddResource: bool, entryPermissions: array<string, array{canRename: bool, canDelete: bool}>}>, list<string>}
 	 */
 	private function loadProviderNavigation(string $circleId, string $userId, bool $isAdmin, ?TeamFolder $folder, ?string $creatingProviderId = null): array {
 		$navigation = [];
 		$errors = [];
 		foreach ($this->providers->getProviders() as $providerId => $provider) {
 			try {
+				$entries = $provider->getOwnedByTeam($circleId, $userId, $isAdmin, $folder);
 				$navigation[$providerId] = [
-					'entries' => $provider->getOwnedByTeam($circleId, $userId, $isAdmin, $folder),
+					'entries' => $entries,
 					'canAddResource' => $creatingProviderId === null && $isAdmin && $provider->canCreateResource($circleId, $userId, $isAdmin, $folder),
+					'entryPermissions' => $creatingProviderId === null && $isAdmin ? $this->entryPermissions($provider, $entries, $circleId, $userId) : [],
 				];
 			} catch (Throwable $e) {
 				if ($providerId === $creatingProviderId) {
@@ -107,9 +110,13 @@ class TeamAppNavigationController extends OCSController {
 		return [$navigation, $errors];
 	}
 
-	/** @return DataResponse<Http::STATUS_OK, string, array{}> */
+	/**
+	 * @param list<string>|null $order Navigation entry IDs to save with the new entry
+	 * @param string $name Label of the new resource; the team name when empty
+	 * @return DataResponse<Http::STATUS_OK, string, array{}>
+	 */
 	#[NoAdminRequired]
-	public function createResource(string $circleId, string $providerId, ?array $order = null): DataResponse {
+	public function createResource(string $circleId, string $providerId, ?array $order = null, string $name = ''): DataResponse {
 		[$user, $member] = $this->authorize($circleId, $providerId, true);
 		$teamName = $this->teamName($circleId, $user);
 		$userId = $user->getUID();
@@ -136,7 +143,7 @@ class TeamAppNavigationController extends OCSController {
 			throw new OCSException('Navigation entry limit reached', Http::STATUS_BAD_REQUEST);
 		}
 		try {
-			$resourceId = $provider->createResource($circleId, $teamName, $userId, $isAdmin, $folder);
+			$resourceId = $provider->createResource($circleId, $teamName, $userId, $isAdmin, $folder, trim($name) !== '' ? trim($name) : $teamName);
 		} catch (\InvalidArgumentException $e) {
 			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
 		} catch (\OCP\Files\NotPermittedException $e) {
@@ -151,6 +158,71 @@ class TeamAppNavigationController extends OCSController {
 		}
 		$this->saveNavigation($circleId, $user, $navigationIds);
 		return new DataResponse($resourceId);
+	}
+
+	/** @return DataResponse<Http::STATUS_OK, array{}, array{}> */
+	#[NoAdminRequired]
+	public function renameResource(string $circleId, string $providerId, string $resourceId, string $name): DataResponse {
+		[$user, $member] = $this->authorize($circleId, $providerId, true);
+		$userId = $user->getUID();
+		$isAdmin = $member->getLevel() >= Member::LEVEL_ADMIN;
+		$provider = $this->providers->getProviders()[$providerId];
+
+		try {
+			if (!$provider->canRenameResource($circleId, $resourceId, $userId, $isAdmin)) {
+				throw new OCSException('Renaming this resource is not available for this team', Http::STATUS_FORBIDDEN);
+			}
+			$provider->renameResource($circleId, $resourceId, $name, $userId, $isAdmin);
+		} catch (\InvalidArgumentException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
+		} catch (\OCP\Files\NotPermittedException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
+		}
+
+		return new DataResponse([]);
+	}
+
+	/** @return DataResponse<Http::STATUS_OK, array{}, array{}> */
+	#[NoAdminRequired]
+	public function deleteResource(string $circleId, string $providerId, string $resourceId): DataResponse {
+		[$user, $member] = $this->authorize($circleId, $providerId, true);
+		$userId = $user->getUID();
+		$isAdmin = $member->getLevel() >= Member::LEVEL_ADMIN;
+		$provider = $this->providers->getProviders()[$providerId];
+
+		try {
+			if (!$provider->canDeleteResource($circleId, $resourceId, $userId, $isAdmin)) {
+				throw new OCSException('Deleting this resource is not available for this team', Http::STATUS_FORBIDDEN);
+			}
+			$provider->deleteResource($circleId, $resourceId, $userId, $isAdmin);
+		} catch (\InvalidArgumentException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
+		} catch (\OCP\Files\NotPermittedException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
+		}
+
+		$navigationIds = $this->getSavedNavigationIds($this->circleSettings($circleId));
+		$navigationId = $providerId . '-' . $resourceId;
+		if (in_array($navigationId, $navigationIds, true)) {
+			$this->saveNavigation($circleId, $user, array_values(array_diff($navigationIds, [$navigationId])));
+		}
+
+		return new DataResponse([]);
+	}
+
+	/**
+	 * @param list<TeamResource> $entries
+	 * @return array<string, array{canRename: bool, canDelete: bool}>
+	 */
+	private function entryPermissions(ITeamOwnedResourceProvider $provider, array $entries, string $circleId, string $userId): array {
+		$permissions = [];
+		foreach ($entries as $entry) {
+			$permissions[$entry->getId()] = [
+				'canRename' => $provider->canRenameResource($circleId, $entry->getId(), $userId, true),
+				'canDelete' => $provider->canDeleteResource($circleId, $entry->getId(), $userId, true),
+			];
+		}
+		return $permissions;
 	}
 
 	private function teamName(string $circleId, IUser $user): string {

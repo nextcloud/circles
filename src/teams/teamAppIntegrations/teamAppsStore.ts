@@ -45,6 +45,8 @@ export interface AppNavigationEntry {
 	reference?: TeamReference
 	providerId: string
 	entryId: string
+	canRename?: boolean
+	canDelete?: boolean
 }
 
 export interface TeamAppScope {
@@ -85,6 +87,7 @@ export const useTeamAppsStore = defineStore('teamApps', {
 			}
 			const team = state.teams[teamId]
 			const entry = team?.providers[item.providerId]?.entries.find((entry) => entry.id === item.entryId)
+			const permissions = team?.providers[item.providerId]?.entryPermissions?.[item.entryId]
 			return entry
 				? [{
 						...item,
@@ -97,6 +100,8 @@ export const useTeamAppsStore = defineStore('teamApps', {
 						reference: entry.referenceUrl
 							? team.references[new URL(entry.referenceUrl, window.location.href).href] ?? undefined
 							: undefined,
+						canRename: permissions?.canRename === true,
+						canDelete: permissions?.canDelete === true,
 					}]
 				: []
 		}),
@@ -107,8 +112,10 @@ export const useTeamAppsStore = defineStore('teamApps', {
 						id: `add-${provider.id}`,
 						label: t('circles', 'Add {appName}', { appName: provider.name }),
 						iconUrl: provider.iconUrl,
+						iconSvg: provider.iconSvg,
 						icon: mdiPlus,
-						run: () => createResource(provider.id, team.scope, team.controller.signal),
+						promptName: true,
+						run: (name?: string) => createResource(provider.id, team.scope, team.controller.signal, name),
 					}]
 				: []
 		}),
@@ -209,13 +216,44 @@ export const useTeamAppsStore = defineStore('teamApps', {
 			this.teams[teamId]?.controller.abort()
 			delete this.teams[teamId]
 		},
-		async run(action: TeamAppNavigationAction): Promise<void> {
+		/**
+		 * Rename an app-owned resource and refresh the team navigation.
+		 *
+		 * @param teamId Team single ID
+		 * @param providerId Owning app ID
+		 * @param entryId App-local resource ID
+		 * @param name New label
+		 */
+		async renameResource(teamId: string, providerId: string, entryId: string, name: string): Promise<void> {
+			const team = this.teams[teamId]
+			if (!team) {
+				return
+			}
+			await axios.put(resourceUrl(teamId, providerId, entryId), { name }, { signal: team.controller.signal })
+			await team.scope.refresh()
+		},
+		/**
+		 * Delete an app-owned resource and refresh the team navigation.
+		 *
+		 * @param teamId Team single ID
+		 * @param providerId Owning app ID
+		 * @param entryId App-local resource ID
+		 */
+		async deleteResource(teamId: string, providerId: string, entryId: string): Promise<void> {
+			const team = this.teams[teamId]
+			if (!team) {
+				return
+			}
+			await axios.delete(resourceUrl(teamId, providerId, entryId), { signal: team.controller.signal })
+			await team.scope.refresh()
+		},
+		async run(action: TeamAppNavigationAction, name?: string): Promise<void> {
 			if (this.busy) {
 				return
 			}
 			this.busy = true
 			try {
-				await action.run()
+				await action.run(name)
 			} catch (error) {
 				logger.error('Teams app action failed', { action: action.id, error })
 				showError(t('circles', 'Could not complete the action'))
@@ -251,14 +289,26 @@ function validateNavigation(providerId: string, navigation: TeamAppNavigationRes
 
 /**
  *
+ * @param teamId Team single ID
+ * @param providerId Owning app ID
+ * @param entryId App-local resource ID
+ */
+function resourceUrl(teamId: string, providerId: string, entryId: string): string {
+	return generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources/{entryId}', { teamId, providerId, entryId })
+}
+
+/**
+ *
  * @param providerId Owning app ID
  * @param scope Active team scope
  * @param signal Team lifetime
+ * @param name Label entered by the user; the server uses the team name when omitted
  */
-async function createResource(providerId: string, scope: TeamAppScope, signal: AbortSignal): Promise<void> {
+async function createResource(providerId: string, scope: TeamAppScope, signal: AbortSignal, name?: string): Promise<void> {
 	signal.throwIfAborted()
 	const order = useTeamResourcesStore().forTeam(scope.teamId).navigation.map(({ id }) => id)
-	const { data } = await axios.post<{ ocs: { data: string } }>(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources', { teamId: scope.teamId, providerId }), { order }, { signal })
+	const body = name ? { order, name } : { order }
+	const { data } = await axios.post<{ ocs: { data: string } }>(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources', { teamId: scope.teamId, providerId }), body, { signal })
 	signal.throwIfAborted()
 	await scope.refresh()
 	signal.throwIfAborted()

@@ -13,8 +13,10 @@ import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import TeamNavigation from './TeamNavigation.vue'
 
-const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, ensurePages, refresh, push, saveOrder, appState } = vi.hoisted(() => ({
+const { run, actions, errors, renameResource, deleteResource, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, ensurePages, refresh, push, saveOrder, appState } = vi.hoisted(() => ({
 	run: vi.fn(),
+	renameResource: vi.fn(),
+	deleteResource: vi.fn(),
 	actions: vi.fn(),
 	errors: vi.fn(),
 	getCircle: vi.fn(),
@@ -31,7 +33,7 @@ const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTea
 
 const resourceState = reactive({ navigation: [] as TeamNavigationEntry[], folderChecked: false, folderError: false, pagesError: false, navigationError: false, pages: [] as TeamPage[], folder: null as { id: number, mountPoint?: string } | null })
 const permissionState = reactive({ role: 'admin' })
-const entryState = reactive({ handbook: true, calendar: true })
+const entryState = reactive({ handbook: true, calendar: true, calendarManageable: false })
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('vue-router', async () => {
@@ -60,6 +62,8 @@ vi.mock('../teamAppIntegrations/teamAppsStore.ts', () => ({
 	useTeamAppsStore: () => ({
 		run,
 		refresh,
+		renameResource,
+		deleteResource,
 		entries: () => appState.empty
 			? []
 			: [{
@@ -75,6 +79,8 @@ vi.mock('../teamAppIntegrations/teamAppsStore.ts', () => ({
 					providerId: 'calendar',
 					entryId: '1',
 					href: '/apps/calendar/1',
+					canRename: entryState.calendarManageable,
+					canDelete: entryState.calendarManageable,
 				}].filter((entry) => entry.id === 'text-7' ? entryState.handbook : entryState.calendar),
 		actions,
 		errors,
@@ -86,7 +92,7 @@ vi.mock('./TeamSettingsDialog.vue', () => ({ default: { name: 'TeamSettingsDialo
 
 describe('Teams navigation icons', () => {
 	beforeEach(() => {
-		run.mockReset().mockImplementation(async (action) => action.run?.())
+		run.mockReset().mockImplementation(async (action, name) => action.run?.(name))
 		actions.mockReset().mockReturnValue([{ id: 'create', label: 'New', icon: '\u{1F195}' }])
 		errors.mockReset().mockReturnValue([])
 		getCircle.mockReset().mockReturnValue({ isMember: true })
@@ -97,6 +103,9 @@ describe('Teams navigation icons', () => {
 		appState.empty = false
 		entryState.handbook = true
 		entryState.calendar = true
+		entryState.calendarManageable = false
+		renameResource.mockReset().mockResolvedValue(undefined)
+		deleteResource.mockReset().mockResolvedValue(undefined)
 		permissionState.role = 'admin'
 		resourceState.navigation = [
 			{ id: 'team-folder' },
@@ -465,6 +474,70 @@ describe('Teams navigation icons', () => {
 		const wrapper = mountNavigation()
 		expect(wrapper.find('.actions-trigger').exists()).toBe(true)
 		expect(wrapper.findAll('nav button')).toHaveLength(0)
+		wrapper.unmount()
+	})
+
+	it('asks for a name before running a create action that needs one', async () => {
+		const create = vi.fn()
+		actions.mockReturnValue([{ id: 'add-dav', label: 'Add Calendar', promptName: true, run: create }])
+		const wrapper = mountNavigation()
+		await wrapper.findAll('button').find((button) => button.text() === 'Add Calendar')!.trigger('click')
+		await flushPromises()
+		expect(run).not.toHaveBeenCalled()
+		await wrapper.get('.dialog input').setValue('  Planning ')
+		await wrapper.get('.dialog button').trigger('click')
+		await flushPromises()
+		expect(run).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'add-dav' }), 'Planning')
+		expect(create).toHaveBeenCalledWith('Planning')
+		expect(wrapper.find('.dialog').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
+	it('does not create a resource without a name', async () => {
+		actions.mockReturnValue([{ id: 'add-dav', label: 'Add Calendar', promptName: true, run: vi.fn() }])
+		const wrapper = mountNavigation()
+		await wrapper.findAll('button').find((button) => button.text() === 'Add Calendar')!.trigger('click')
+		await wrapper.get('.dialog input').setValue('   ')
+		await wrapper.get('.dialog button').trigger('click')
+		await flushPromises()
+		expect(run).not.toHaveBeenCalled()
+		wrapper.unmount()
+	})
+
+	it('offers no delete action for app entries the user cannot manage', () => {
+		const wrapper = mountNavigation()
+		expect(wrapper.find('section[aria-label="Calendar"] button').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
+	it('confirms deletion of an app entry before deleting it', async () => {
+		entryState.calendarManageable = true
+		const wrapper = mountNavigation()
+		await wrapper.get('section[aria-label="Calendar"] button').trigger('click')
+		expect(deleteResource).not.toHaveBeenCalled()
+		expect(wrapper.get('.dialog').text()).toContain('This cannot be undone.')
+		await wrapper.get('.dialog button').trigger('click')
+		await flushPromises()
+		expect(deleteResource).toHaveBeenCalledWith('team', 'calendar', '1')
+		wrapper.unmount()
+	})
+
+	it('renames an app entry the user can manage', async () => {
+		entryState.calendarManageable = true
+		const wrapper = mountNavigation()
+		const item = wrapper.findAllComponents({ name: 'NcAppNavigationItem' }).find((item) => item.props('name') === 'Calendar')
+		item!.vm.$emit('update:name', ' Planning ')
+		await flushPromises()
+		expect(renameResource).toHaveBeenCalledWith('team', 'calendar', '1', 'Planning')
+		wrapper.unmount()
+	})
+
+	it('ignores renaming an app entry the user cannot manage', async () => {
+		const wrapper = mountNavigation()
+		const item = wrapper.findAllComponents({ name: 'NcAppNavigationItem' }).find((item) => item.props('name') === 'Calendar')
+		item!.vm.$emit('update:name', 'Planning')
+		await flushPromises()
+		expect(renameResource).not.toHaveBeenCalled()
 		wrapper.unmount()
 	})
 

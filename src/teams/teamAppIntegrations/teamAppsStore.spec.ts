@@ -12,9 +12,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { navigationId, useTeamAppsStore } from './teamAppsStore.ts'
 
-const { providers, post, getNavigations, resolveReferences, showError, saveOrder, resourceState } = vi.hoisted(() => ({
+const { providers, post, put, del, getNavigations, resolveReferences, showError, saveOrder, resourceState } = vi.hoisted(() => ({
 	providers: [] as TeamOwnedResourceProvider[],
 	post: vi.fn(),
+	put: vi.fn(),
+	del: vi.fn(),
 	getNavigations: vi.fn<(teamId: string, signal: AbortSignal) => Promise<Omit<TeamAppNavigationsResponse, 'providerInfo'> & { providerInfo?: TeamOwnedResourceProvider[] }>>(),
 	resolveReferences: vi.fn<typeof resolveTeamReferences>(),
 	showError: vi.fn(),
@@ -42,7 +44,7 @@ vi.mock('../resourcesStore.ts', () => ({
 		},
 	}),
 }))
-vi.mock('@nextcloud/axios', () => ({ default: { post } }))
+vi.mock('@nextcloud/axios', () => ({ default: { post, put, delete: del } }))
 vi.mock('@nextcloud/dialogs', () => ({ showConfirmation: vi.fn(), showError }))
 
 function scope(teamId = 'team'): TeamAppScope {
@@ -142,6 +144,67 @@ describe('generic Teams app host', () => {
 		expect(post).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/teams/team/apps/example/resources'), { order: ['team-folder', 'home'] }, { signal: expect.any(AbortSignal) })
 		expect(input.refresh).toHaveBeenCalledOnce()
 		expect(input.open).toHaveBeenCalledWith('example', '43')
+	})
+
+	it('asks for a name and sends it with the create request', async () => {
+		navigation({ entries: [], canAddResource: true })
+		const store = useTeamAppsStore()
+		const input = scope()
+		await store.loadTeam(input)
+		const createAction = store.actions('team')[0]!
+		expect(createAction.promptName).toBe(true)
+		post.mockResolvedValueOnce({ data: { ocs: { data: '43' } } })
+		await store.run(createAction, 'Planning')
+		expect(post).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/teams/team/apps/example/resources'), { order: ['team-folder', 'home'], name: 'Planning' }, { signal: expect.any(AbortSignal) })
+		expect(input.open).toHaveBeenCalledWith('example', '43')
+	})
+
+	it('exposes rename and delete permissions of entries', async () => {
+		navigation({
+			entries: [
+				{ id: '42', label: 'Managed', url: '/managed' },
+				{ id: '43', label: 'Locked', url: '/locked' },
+			],
+			entryPermissions: { 42: { canRename: true, canDelete: true } },
+		})
+		const store = useTeamAppsStore()
+		await store.loadTeam(scope())
+		expect(store.entries('team').map(({ entryId, canRename, canDelete }) => ({ entryId, canRename, canDelete }))).toEqual([
+			{ entryId: '42', canRename: true, canDelete: true },
+			{ entryId: '43', canRename: false, canDelete: false },
+		])
+	})
+
+	it('renames a resource and refreshes the team', async () => {
+		navigation({ entries: [{ id: '42', label: 'Old', url: '/old' }] })
+		const store = useTeamAppsStore()
+		const input = scope()
+		await store.loadTeam(input)
+		put.mockResolvedValueOnce({})
+		await store.renameResource('team', 'example', '42', 'New')
+		expect(put).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/teams/team/apps/example/resources/42'), { name: 'New' }, { signal: expect.any(AbortSignal) })
+		expect(input.refresh).toHaveBeenCalledOnce()
+	})
+
+	it('deletes a resource and refreshes the team', async () => {
+		navigation({ entries: [{ id: '42', label: 'Old', url: '/old' }] })
+		const store = useTeamAppsStore()
+		const input = scope()
+		await store.loadTeam(input)
+		del.mockResolvedValueOnce({})
+		await store.deleteResource('team', 'example', '42')
+		expect(del).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('/teams/team/apps/example/resources/42'), { signal: expect.any(AbortSignal) })
+		expect(input.refresh).toHaveBeenCalledOnce()
+	})
+
+	it('does not refresh after a failed delete', async () => {
+		navigation({ entries: [{ id: '42', label: 'Old', url: '/old' }] })
+		const store = useTeamAppsStore()
+		const input = scope()
+		await store.loadTeam(input)
+		del.mockRejectedValueOnce(new Error('Forbidden'))
+		await expect(store.deleteResource('team', 'example', '42')).rejects.toThrow('Forbidden')
+		expect(input.refresh).not.toHaveBeenCalled()
 	})
 
 	it('reports a rejected create request without refreshing or opening an entry', async () => {

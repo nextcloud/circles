@@ -10,9 +10,16 @@ export type TeamReference = InstanceType<typeof NcReferenceWidget>['$props']['re
 
 type NavigationResource = SharedResource & { id: string }
 
+export interface TeamAppEntryPermissions {
+	canRename: boolean
+	canDelete: boolean
+}
+
 export interface TeamAppNavigationDescriptor {
 	entries: NavigationResource[]
 	canAddResource: boolean
+	/** Per entry ID; only present for team admins. */
+	entryPermissions?: Record<string, TeamAppEntryPermissions>
 }
 
 export interface TeamAppNavigationAction {
@@ -20,7 +27,10 @@ export interface TeamAppNavigationAction {
 	label: string
 	icon?: string
 	iconUrl?: string
-	run: () => void | Promise<void>
+	iconSvg?: string
+	/** Ask the user for a name before running; the name is passed to run(). */
+	promptName?: boolean
+	run: (name?: string) => void | Promise<void>
 }
 
 export type TeamAppNavigationResponse = TeamAppNavigationDescriptor
@@ -39,4 +49,5 @@ export interface TeamOwnedResourceProvider {
 	id: string
 	name: string
 	iconUrl?: string
+	iconSvg?: string
 }

@@ -18,6 +18,10 @@ export interface NavigationEntry {
 	href?: string
 	openInNewTab?: boolean
 	page?: TeamPage
+	providerId?: string
+	entryId?: string
+	canRename?: boolean
+	canDelete?: boolean
 }
 
 /**
