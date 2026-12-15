@@ -348,6 +348,26 @@ class CirclesManager {
 	}
 
 	/**
+	 * Set a setting of a team as the current session user, or unset it when $value is null.
+	 *
+	 * @since 36.0.0
+	 * @throws CircleNotFoundException
+	 * @throws FederatedEventException
+	 * @throws FederatedItemException
+	 * @throws InitiatorNotConfirmedException
+	 * @throws InitiatorNotFoundException
+	 * @throws OwnerNotFoundException
+	 * @throws RemoteInstanceException
+	 * @throws RemoteNotFoundException
+	 * @throws RemoteResourceNotFoundException
+	 * @throws RequestBuilderException
+	 * @throws UnknownRemoteException
+	 */
+	public function updateSetting(string $singleId, string $setting, ?string $value): void {
+		$this->circleService->updateSetting($singleId, $setting, $value);
+	}
+
+	/**
 	 * @param string $circleId
 	 * @param bool $enabled
 	 *
