@@ -29,9 +29,11 @@ use OCA\Circles\Service\MemberService;
 use OCA\Circles\Service\MembershipService;
 use OCA\Circles\Service\SearchService;
 use OCA\Circles\Service\TeamFolderPolicy;
+use OCA\Circles\Settings\AdminTeamFolders;
 use OCA\Circles\Tools\Traits\TDeserialize;
 use OCA\Circles\Tools\Traits\TNCLogger;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
@@ -278,6 +280,7 @@ class AdminController extends OCSController {
 	 * @return DataResponse
 	 * @throws OCSException
 	 */
+	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
 	public function teamFolders(): DataResponse {
 		try {
 			$this->setLocalFederatedUser($this->userSession->getUser()->getUID());
@@ -314,6 +317,7 @@ class AdminController extends OCSController {
 	 *
 	 * @throws OCSException
 	 */
+	#[AuthorizedAdminSetting(settings: AdminTeamFolders::class)]
 	public function updateTeamFolderDefaultQuota(string $circleId, ?int $quota): DataResponse {
 		try {
 			$user = $this->userSession->getUser();
