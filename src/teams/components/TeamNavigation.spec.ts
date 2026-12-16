@@ -13,7 +13,7 @@ import { computed, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import TeamNavigation from './TeamNavigation.vue'
 
-const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, ensurePages, refresh, push, saveOrder, appState } = vi.hoisted(() => ({
+const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTeamPage, deleteTeamPage, renameResource, deleteResource, ensurePages, refresh, push, saveOrder, appState } = vi.hoisted(() => ({
 	run: vi.fn(),
 	actions: vi.fn(),
 	errors: vi.fn(),
@@ -22,6 +22,8 @@ const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTea
 	createTeamPage: vi.fn(),
 	renameTeamPage: vi.fn(),
 	deleteTeamPage: vi.fn(),
+	renameResource: vi.fn(),
+	deleteResource: vi.fn(),
 	ensurePages: vi.fn(),
 	refresh: vi.fn(),
 	push: vi.fn(),
@@ -31,12 +33,12 @@ const { run, actions, errors, getCircle, createFolder, createTeamPage, renameTea
 
 const resourceState = reactive({ navigation: [] as TeamNavigationEntry[], folderChecked: false, folderError: false, pagesError: false, navigationError: false, pages: [] as TeamPage[], folder: null as { id: number, mountPoint?: string } | null })
 const permissionState = reactive({ role: 'admin' })
-const entryState = reactive({ handbook: true, calendar: true })
+const entryState = reactive({ handbook: true, calendar: true, canRename: false, canDelete: false })
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('vue-router', async () => {
 	const { reactive } = await import('vue')
-	const route = reactive({ params: { teamId: 'team', fileId: '' }, name: 'team-home' })
+	const route = reactive({ params: { teamId: 'team', fileId: '', providerId: '', entryId: '' }, name: 'team-home' })
 	return {
 		useRoute: () => route,
 		useRouter: () => ({ push }),
@@ -60,6 +62,9 @@ vi.mock('../teamAppIntegrations/teamAppsStore.ts', () => ({
 	useTeamAppsStore: () => ({
 		run,
 		refresh,
+		refreshResource: refresh,
+		renameResource,
+		deleteResource,
 		entries: () => appState.empty
 			? []
 			: [{
@@ -68,6 +73,8 @@ vi.mock('../teamAppIntegrations/teamAppsStore.ts', () => ({
 					icon: '\u{1F4DA}',
 					providerId: 'text',
 					entryId: '7',
+					canRename: entryState.canRename,
+					canDelete: entryState.canDelete,
 					reference: { accessible: true, richObjectType: 'file' },
 				}, {
 					id: 'calendar-1',
@@ -97,6 +104,8 @@ describe('Teams navigation icons', () => {
 		appState.empty = false
 		entryState.handbook = true
 		entryState.calendar = true
+		entryState.canRename = false
+		entryState.canDelete = false
 		permissionState.role = 'admin'
 		resourceState.navigation = [
 			{ id: 'team-folder' },
@@ -111,6 +120,8 @@ describe('Teams navigation icons', () => {
 		createTeamPage.mockReset().mockResolvedValue(undefined)
 		renameTeamPage.mockReset().mockResolvedValue(undefined)
 		deleteTeamPage.mockReset().mockResolvedValue(undefined)
+		renameResource.mockReset().mockResolvedValue(undefined)
+		deleteResource.mockReset().mockResolvedValue(undefined)
 		ensurePages.mockReset().mockResolvedValue(undefined)
 		createFolder.mockReset().mockResolvedValue(undefined)
 		refresh.mockReset().mockResolvedValue(undefined)
@@ -128,7 +139,7 @@ describe('Teams navigation icons', () => {
 					NcAppNavigationCaption: { template: '<div><span v-if="$slots.actionsTriggerIcon" class="actions-trigger"><slot name="actionsTriggerIcon" /></span><slot name="actions" /></div>' },
 					NcAppNavigationItem: {
 						name: 'NcAppNavigationItem',
-						props: ['name', 'href', 'to', 'target', 'rel'],
+						props: ['name', 'href', 'to', 'target', 'rel', 'editable'],
 						template: '<section :aria-label="name" :data-href="href" :data-to="to ? JSON.stringify(to) : undefined" :data-target="target" :data-rel="rel"><slot name="icon" /><slot name="counter" /><slot name="actions" /></section>',
 					},
 					NcActionButton: { props: { closeAfterClick: Boolean }, template: '<button :data-close-after-click="closeAfterClick"><slot name="icon" /><slot /></button>' },
@@ -178,6 +189,7 @@ describe('Teams navigation icons', () => {
 		item!.vm.$emit('update:name', 'Guide')
 		await flushPromises()
 		expect(renameTeamPage).toHaveBeenCalledWith(page, 'Guide')
+		expect(renameResource).not.toHaveBeenCalled()
 		expect(resourceState.navigation[0]?.id).toBe('page-42')
 		wrapper.unmount()
 	})
@@ -194,7 +206,65 @@ describe('Teams navigation icons', () => {
 		await wrapper.get('.dialog button').trigger('click')
 		await flushPromises()
 		expect(deleteTeamPage).toHaveBeenCalledWith(page)
+		expect(deleteResource).not.toHaveBeenCalled()
 		expect(push).toHaveBeenCalledWith({ name: 'team-folder', params: { teamId: 'team' } })
+		wrapper.unmount()
+	})
+
+	it('offers supported resource actions to admins and confirms deletion', async () => {
+		entryState.canRename = true
+		entryState.canDelete = true
+		useRoute().name = 'team-app'
+		useRoute().params.providerId = 'text'
+		useRoute().params.entryId = '7'
+		const wrapper = mountNavigation()
+		const item = wrapper.findAllComponents({ name: 'NcAppNavigationItem' }).find((item) => item.props('name') === 'Handbook')!
+		expect(item.props('editable')).toBe(true)
+		item.vm.$emit('update:name', ' Guide ')
+		await flushPromises()
+		expect(renameResource).toHaveBeenCalledWith('team', 'text', '7', 'Guide')
+		expect(renameTeamPage).not.toHaveBeenCalled()
+		await wrapper.get('section[aria-label="Handbook"] button').trigger('click')
+		expect(deleteResource).not.toHaveBeenCalled()
+		await wrapper.get('.dialog button').trigger('click')
+		await flushPromises()
+		expect(deleteResource).toHaveBeenCalledWith('team', 'text', '7')
+		expect(deleteTeamPage).not.toHaveBeenCalled()
+		expect(push).toHaveBeenCalledWith({ name: 'team-folder', params: { teamId: 'team' } })
+		wrapper.unmount()
+	})
+
+	it('hides unsupported actions and actions for non-admins', async () => {
+		const wrapper = mountNavigation()
+		const item = () => wrapper.findAllComponents({ name: 'NcAppNavigationItem' }).find((item) => item.props('name') === 'Handbook')!
+		expect(item().props('editable')).toBe(false)
+		expect(wrapper.find('section[aria-label="Handbook"] button').exists()).toBe(false)
+		entryState.canRename = true
+		entryState.canDelete = true
+		permissionState.role = 'member'
+		await flushPromises()
+		expect(item().props('editable')).toBe(false)
+		expect(wrapper.find('section[aria-label="Handbook"] button').exists()).toBe(false)
+		wrapper.unmount()
+	})
+
+	it('keeps the confirmation open when resource deletion fails', async () => {
+		entryState.canDelete = true
+		deleteResource.mockRejectedValueOnce(new Error('Delete failed'))
+		run.mockImplementation(async (action) => {
+			try {
+				await action.run()
+			} catch {
+				// The store reports action failures.
+			}
+		})
+		const wrapper = mountNavigation()
+		await wrapper.get('section[aria-label="Handbook"] button').trigger('click')
+		await wrapper.get('.dialog button').trigger('click')
+		await flushPromises()
+		expect(wrapper.find('.dialog').exists()).toBe(true)
+		expect(push).not.toHaveBeenCalled()
+		expect(refresh).not.toHaveBeenCalled()
 		wrapper.unmount()
 	})
 

@@ -45,6 +45,8 @@ export interface AppNavigationEntry {
 	reference?: TeamReference
 	providerId: string
 	entryId: string
+	canRename?: boolean
+	canDelete?: boolean
 }
 
 export interface TeamAppScope {
@@ -94,6 +96,8 @@ export const useTeamAppsStore = defineStore('teamApps', {
 						icon: entry.iconEmoji || undefined,
 						iconSvg: entry.iconSvg || (!entry.iconURL ? entry.provider.icon : undefined) || undefined,
 						iconURL: entry.iconURL || undefined,
+						canRename: entry.canRename === true,
+						canDelete: entry.canDelete === true,
 						reference: entry.referenceUrl
 							? team.references[new URL(entry.referenceUrl, window.location.href).href] ?? undefined
 							: undefined,
@@ -205,6 +209,19 @@ export const useTeamAppsStore = defineStore('teamApps', {
 		},
 		async refresh(teamId: string): Promise<void> {
 			await this.teams[teamId]?.scope.refresh()
+		},
+		async renameResource(teamId: string, providerId: string, entryId: string, name: string): Promise<void> {
+			await axios.put(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources/{resourceId}', { teamId, providerId, resourceId: entryId }), { name })
+			await this.refreshResource(teamId, providerId)
+		},
+		async deleteResource(teamId: string, providerId: string, entryId: string): Promise<void> {
+			await axios.delete(generateOcsUrl('apps/circles/teams/{teamId}/apps/{providerId}/resources/{resourceId}', { teamId, providerId, resourceId: entryId }))
+		},
+		async refreshResource(teamId: string, providerId: string): Promise<void> {
+			await this.refresh(teamId)
+			if (useTeamResourcesStore().forTeam(teamId).navigationError || this.errors(teamId).includes(providerId)) {
+				throw new Error('Could not refresh resource navigation')
+			}
 		},
 		unloadTeam(teamId: string): void {
 			this.teams[teamId]?.controller.abort()

@@ -24,6 +24,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCS\OCSNotFoundException;
 use OCP\AppFramework\OCSController;
+use OCP\Common\Exception\NotPermittedException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -97,7 +98,7 @@ class TeamAppNavigationController extends OCSController {
 				$navigation[$providerId] = [
 					'entries' => array_values(array_filter($entries, static fn (TeamResource $entry): bool => in_array($entry->getId(), $resourceIds, true))),
 					'createActions' => $isAdmin
-						? $this->getCreateActions($provider, $circleId, $userId, $isAdmin, $folder)
+						? $this->getCreateActions($provider, $circleId, $userId, $folder)
 						: [],
 				];
 			} catch (Throwable $e) {
@@ -112,13 +113,12 @@ class TeamAppNavigationController extends OCSController {
 	/** @return DataResponse<Http::STATUS_OK, string, array{}> */
 	#[NoAdminRequired]
 	public function createResource(string $circleId, string $providerId, ?array $order = null, ?string $actionId = null): DataResponse {
-		[$user, $member] = $this->authorize($circleId, $providerId, true);
+		[$user] = $this->authorize($circleId, $providerId, true);
 		if ($actionId === null || trim($actionId) === '') {
 			throw new OCSException('Teams create action is required', Http::STATUS_BAD_REQUEST);
 		}
 		$teamName = $this->teamName($circleId, $user);
 		$userId = $user->getUID();
-		$isAdmin = $member->getLevel() >= Member::LEVEL_ADMIN;
 		$folder = $this->teamManager->getTeamFolderProvider()?->getTeamFolder($circleId);
 		$settings = $this->circleSettings($circleId);
 		$navigationIds = $order === null ? TeamNavigationOrder::fromSettings($settings) : TeamNavigationOrder::sanitizeIds($order);
@@ -128,13 +128,13 @@ class TeamAppNavigationController extends OCSController {
 		$provider = $this->providers->getProviders()[$providerId];
 
 		try {
-			$actions = $this->getCreateActions($provider, $circleId, $userId, $isAdmin, $folder);
+			$actions = $this->getCreateActions($provider, $circleId, $userId, $folder);
 			if (!in_array($actionId, array_column($actions, 'id'), true)) {
 				throw new OCSException('Teams create action is not available', Http::STATUS_FORBIDDEN);
 			}
 		} catch (\InvalidArgumentException $e) {
 			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
-		} catch (\OCP\Files\NotPermittedException $e) {
+		} catch (NotPermittedException $e) {
 			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
 		} catch (\UnexpectedValueException $e) {
 			$this->logger->error('Invalid Teams create actions', ['provider' => $providerId, 'teamId' => $circleId, 'exception' => $e]);
@@ -144,10 +144,10 @@ class TeamAppNavigationController extends OCSController {
 			throw new OCSException('Navigation entry limit reached', Http::STATUS_BAD_REQUEST);
 		}
 		try {
-			$resource = $provider->createResourceForAction($actionId, $circleId, $teamName, $userId, $isAdmin, $folder);
+			$resource = $provider->createResourceForAction($actionId, $circleId, $teamName, $userId, $folder);
 		} catch (\InvalidArgumentException $e) {
 			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
-		} catch (\OCP\Files\NotPermittedException $e) {
+		} catch (NotPermittedException $e) {
 			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
 		}
 		$resourceId = $resource->getId();
@@ -162,9 +162,60 @@ class TeamAppNavigationController extends OCSController {
 		return new DataResponse($resourceId);
 	}
 
+	/** @return DataResponse<Http::STATUS_OK, TeamResource, array{}> */
+	#[NoAdminRequired]
+	public function renameResource(string $circleId, string $providerId, string $resourceId, string $name): DataResponse {
+		[$user] = $this->authorize($circleId, $providerId, true);
+		$provider = $this->providers->getProviders()[$providerId];
+		try {
+			$resource = $this->getOwnedResource($provider, $circleId, $resourceId);
+			if (!$resource->canRename()) {
+				throw new OCSException('Resource cannot be renamed', Http::STATUS_FORBIDDEN);
+			}
+			return new DataResponse($provider->renameResource($circleId, $resourceId, $user->getUID(), $name));
+		} catch (\InvalidArgumentException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
+		} catch (NotPermittedException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
+		}
+	}
+
+	/** @return DataResponse<Http::STATUS_OK, array{}, array{}> */
+	#[NoAdminRequired]
+	public function deleteResource(string $circleId, string $providerId, string $resourceId): DataResponse {
+		[$user] = $this->authorize($circleId, $providerId, true);
+		$provider = $this->providers->getProviders()[$providerId];
+		try {
+			$resource = $this->getOwnedResource($provider, $circleId, $resourceId);
+			if (!$resource->canDelete()) {
+				throw new OCSException('Resource cannot be deleted', Http::STATUS_FORBIDDEN);
+			}
+			$order = TeamNavigationOrder::fromSettings($this->circleSettings($circleId));
+			$provider->deleteResource($circleId, $resourceId, $user->getUID());
+		} catch (\InvalidArgumentException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_BAD_REQUEST);
+		} catch (NotPermittedException $e) {
+			throw new OCSException($e->getMessage(), Http::STATUS_FORBIDDEN);
+		}
+		$navigationId = $providerId . '-' . $resourceId;
+		if (in_array($navigationId, $order, true)) {
+			$this->saveNavigation($circleId, $user, array_values(array_filter($order, static fn (string $id): bool => $id !== $navigationId)));
+		}
+		return new DataResponse([]);
+	}
+
+	private function getOwnedResource(ITeamOwnedResourceProvider $provider, string $circleId, string $resourceId): TeamResource {
+		foreach ($provider->getOwnedByTeam($circleId, [$resourceId]) as $resource) {
+			if ($resource->getId() === $resourceId) {
+				return $resource;
+			}
+		}
+		throw new OCSNotFoundException('Team resource not found');
+	}
+
 	/** @return list<array{id: string, label: string}> */
-	private function getCreateActions(ITeamOwnedResourceProvider $provider, string $circleId, string $userId, bool $isAdmin, ?TeamFolder $folder): array {
-		$actions = $provider->getCreateActions($circleId, $userId, $isAdmin, $folder);
+	private function getCreateActions(ITeamOwnedResourceProvider $provider, string $circleId, string $userId, ?TeamFolder $folder): array {
+		$actions = $provider->getCreateActions($circleId, $userId, $folder);
 		if (!array_is_list($actions)) {
 			throw new \UnexpectedValueException('Teams create actions must be a list');
 		}

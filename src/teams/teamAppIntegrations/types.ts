@@ -8,7 +8,7 @@ import type { SharedResource } from '../types.ts'
 
 export type TeamReference = InstanceType<typeof NcReferenceWidget>['$props']['reference']
 
-type NavigationResource = SharedResource & { id: string }
+type NavigationResource = SharedResource & { id: string, canRename?: boolean, canDelete?: boolean }
 
 export interface TeamAppNavigationDescriptor {
 	entries: NavigationResource[]

@@ -12,9 +12,11 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { navigationId, useTeamAppsStore } from './teamAppsStore.ts'
 
-const { providers, post, getNavigations, resolveReferences, showError, saveOrder, resourceState, loggerError } = vi.hoisted(() => ({
+const { providers, post, put, deleteRequest, getNavigations, resolveReferences, showError, saveOrder, resourceState, loggerError } = vi.hoisted(() => ({
 	providers: [] as TeamOwnedResourceProvider[],
 	post: vi.fn(),
+	put: vi.fn(),
+	deleteRequest: vi.fn(),
 	getNavigations: vi.fn<(teamId: string, signal: AbortSignal) => Promise<Omit<TeamAppNavigationsResponse, 'providerInfo'> & { providerInfo?: TeamOwnedResourceProvider[] }>>(),
 	resolveReferences: vi.fn<typeof resolveTeamReferences>(),
 	showError: vi.fn(),
@@ -44,7 +46,7 @@ vi.mock('../resourcesStore.ts', () => ({
 	}),
 }))
 vi.mock('@nextcloud/axios', () => ({
-	default: { post },
+	default: { post, put, delete: deleteRequest },
 	isAxiosError: (error: unknown) => typeof error === 'object' && error !== null && 'isAxiosError' in error && error.isAxiosError === true,
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showConfirmation: vi.fn(), showError }))
@@ -89,12 +91,28 @@ describe('generic Teams app host', () => {
 		resourceState.navigationError = false
 		saveOrder.mockReset().mockResolvedValue(undefined)
 		post.mockReset().mockResolvedValue({ data: { ocs: { data: {} } } })
+		put.mockReset().mockResolvedValue({})
+		deleteRequest.mockReset().mockResolvedValue({})
 		getNavigations.mockReset().mockResolvedValue(batchResponse({ providers: { example: navigationResponse({ entries: [] }) }, errors: [] }))
 	})
 
 	it('uses provider-id navigation IDs without parsing app-local IDs', () => {
 		expect(navigationId('text', '42')).toBe('text-42')
 		expect(navigationId('whiteboard', 'draft-7')).toBe('whiteboard-draft-7')
+	})
+
+	it('propagates capabilities and refreshes after resource mutations', async () => {
+		navigation({ entries: [{ id: '42', label: 'Board', url: '/board', canRename: true, canDelete: true }] })
+		const store = useTeamAppsStore()
+		const input = scope()
+		await store.loadTeam(input)
+		expect(store.entries('team')[0]).toMatchObject({ canRename: true, canDelete: true })
+		await store.renameResource('team', 'example', '42', 'New name')
+		await store.deleteResource('team', 'example', '42')
+		await store.refreshResource('team', 'example')
+		expect(put).toHaveBeenCalledWith(expect.stringContaining('/teams/team/apps/example/resources/42'), { name: 'New name' })
+		expect(deleteRequest).toHaveBeenCalledWith(expect.stringContaining('/teams/team/apps/example/resources/42'))
+		expect(input.refresh).toHaveBeenCalledTimes(2)
 	})
 
 	it('shows all provider entries in global order', async () => {

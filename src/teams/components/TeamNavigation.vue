@@ -49,6 +49,7 @@ const settingsOpen = ref(false)
 const pageDialogOpen = ref(false)
 const newPageName = ref('')
 const pageToDelete = ref<TeamPage | null>(null)
+const resourceToDelete = ref<NavigationEntry | null>(null)
 const dragOrder = ref<TeamNavigationEntry[] | null>(null)
 const draggedId = ref<string | null>(null)
 const teamResources = computed(() => resources.forTeam(teamId.value))
@@ -57,6 +58,7 @@ watch(teamId, () => {
 	draggedId.value = null
 	pageDialogOpen.value = false
 	pageToDelete.value = null
+	resourceToDelete.value = null
 })
 onBeforeUnmount(() => {
 	navigationActive = false
@@ -211,6 +213,42 @@ async function onDeletePage(): Promise<void> {
 }
 
 /**
+ * Rename an app-owned resource.
+ *
+ * @param entry Navigation entry to rename
+ * @param name New label
+ */
+async function onRenameResource(entry: NavigationEntry, name: string): Promise<void> {
+	if (!entry.providerId || !entry.entryId || !entry.canRename || !name.trim() || name.trim() === entry.label) {
+		return
+	}
+	const id = teamId.value
+	const { providerId, entryId } = entry
+	await apps.run({
+		id: 'rename-resource',
+		label: t('circles', 'Rename resource'),
+		run: () => apps.renameResource(id, providerId, entryId, name.trim()),
+	})
+}
+
+/** Delete the confirmed app-owned resource and refresh the navigation. */
+async function onDeleteResource(): Promise<void> {
+	const entry = resourceToDelete.value
+	const id = teamId.value
+	if (!entry?.providerId || !entry.entryId || !entry.canDelete) {
+		return
+	}
+	await apps.deleteResource(id, entry.providerId, entry.entryId)
+	if (navigationActive && teamId.value === id) {
+		resourceToDelete.value = null
+		if (route.name === 'team-app' && route.params.providerId === entry.providerId && route.params.entryId === entry.entryId) {
+			await router.push({ name: 'team-folder', params: { teamId: id } })
+		}
+	}
+	await apps.refreshResource(id, entry.providerId)
+}
+
+/**
  *
  * @param entry Dragged entry
  * @param event Drag event
@@ -346,15 +384,15 @@ async function retryPages(): Promise<void> {
 				class="team-navigation__entry"
 				:class="{ 'team-navigation__entry--dragging': entry.id === draggedId }"
 				:name="entry.label"
-				:editable="Boolean(entry.page) && isTeamAdmin"
-				:editLabel="t('circles', 'Rename page')"
-				:editPlaceholder="t('circles', 'Page name')"
+				:editable="isTeamAdmin && (Boolean(entry.page) || entry.canRename === true)"
+				:editLabel="entry.page ? t('circles', 'Rename page') : t('circles', 'Rename resource')"
+				:editPlaceholder="entry.page ? t('circles', 'Page name') : t('circles', 'Resource name')"
 				:to="entry.to"
 				:href="entry.to ? undefined : entry.href"
 				:target="entry.openInNewTab ? '_blank' : undefined"
 				:rel="entry.openInNewTab ? 'noopener noreferrer' : undefined"
 				:draggable="isTeamAdmin"
-				@update:name="entry.page && onRenamePage(entry.page, $event)"
+				@update:name="entry.page ? onRenamePage(entry.page, $event) : onRenameResource(entry, $event)"
 				@dragstart="onEntryDragStart(entry, $event)"
 				@dragover="onEntryDragOver(entry, $event)"
 				@drop.prevent
@@ -365,12 +403,26 @@ async function retryPages(): Promise<void> {
 				<template v-if="entry.href && entry.openInNewTab" #counter>
 					<NcIconSvgWrapper inline :path="mdiArrowTopRight" :size="16" />
 				</template>
-				<template v-if="entry.page && isTeamAdmin" #actions>
-					<NcActionButton closeAfterClick :disabled="apps.busy" @click="pageToDelete = entry.page">
+				<template v-if="isTeamAdmin && (entry.page || entry.canDelete)" #actions>
+					<NcActionButton
+						v-if="entry.page"
+						closeAfterClick
+						:disabled="apps.busy"
+						@click="pageToDelete = entry.page">
 						<template #icon>
 							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
 						</template>
 						{{ t('circles', 'Delete page') }}
+					</NcActionButton>
+					<NcActionButton
+						v-if="!entry.page && entry.canDelete"
+						closeAfterClick
+						:disabled="apps.busy"
+						@click="resourceToDelete = entry">
+						<template #icon>
+							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
+						</template>
+						{{ t('circles', 'Delete resource') }}
 					</NcActionButton>
 				</template>
 			</NcAppNavigationItem>
@@ -421,6 +473,14 @@ async function retryPages(): Promise<void> {
 		<template #actions>
 			<NcButton variant="error" :disabled="apps.busy" @click="apps.run({ id: 'delete-page', label: t('circles', 'Delete page'), run: onDeletePage })">
 				{{ t('circles', 'Delete page') }}
+			</NcButton>
+		</template>
+	</NcDialog>
+	<NcDialog :open="resourceToDelete !== null" :name="t('circles', 'Delete resource')" @update:open="!$event && (resourceToDelete = null)">
+		<p>{{ t('circles', 'Are you sure you want to delete "{name}"? This may be permanent.', { name: resourceToDelete?.label ?? '' }) }}</p>
+		<template #actions>
+			<NcButton variant="error" :disabled="apps.busy" @click="apps.run({ id: 'delete-resource', label: t('circles', 'Delete resource'), run: onDeleteResource })">
+				{{ t('circles', 'Delete resource') }}
 			</NcButton>
 		</template>
 	</NcDialog>

@@ -84,11 +84,85 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		);
 	}
 
-	private function resource(string $id, string $label): TeamResource {
-		return new TeamResource($this->createMock(ITeamResourceProvider::class), $id, $label, '/resource/' . $id);
+	private function resource(string $id, string $label, bool $canRename = false, bool $canDelete = false): TeamResource {
+		return new TeamResource($this->createMock(ITeamResourceProvider::class), $id, $label, '/resource/' . $id, canRename: $canRename, canDelete: $canDelete);
 	}
 
 	private bool $canCreateResource = true;
+
+	public function testRenameOwnedResource(): void {
+		$resource = $this->resource('7', 'Old', true);
+		$renamed = $this->resource('7', 'New', true);
+		$this->permissions->expects($this->once())->method('memberMustBeAtLeastAdmin')->with($this->member);
+		$this->provider->expects($this->once())->method('getOwnedByTeam')->with('team', ['7'])->willReturn([$resource]);
+		$this->provider->expects($this->once())->method('renameResource')->with('team', '7', 'member', 'New')->willReturn($renamed);
+		$this->assertSame($renamed, $this->controller->renameResource('team', 'whiteboard', '7', 'New')->getData());
+	}
+
+	public function testDeleteOwnedResourceRemovesOnlyItsNavigationEntry(): void {
+		$this->permissions->expects($this->once())->method('memberMustBeAtLeastAdmin')->with($this->member);
+		$this->provider->method('getOwnedByTeam')->with('team', ['7'])->willReturn([$this->resource('7', 'Board', false, true)]);
+		$this->provider->expects($this->once())->method('deleteResource')->with('team', '7', 'member');
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings(['teamsNavigation' => '["home","whiteboard-7","whiteboard-70","team-folder"]']));
+		$this->service->expects($this->once())->method('updateSetting')->with('team', TeamNavigationOrder::SETTING, '["home","whiteboard-70","team-folder"]');
+		$this->controller->deleteResource('team', 'whiteboard', '7');
+	}
+
+	#[DataProvider('resourceMutationMethods')]
+	public function testUnsupportedOrMissingResourceCannotBeMutated(string $method, bool $missing): void {
+		$this->provider->method('getOwnedByTeam')->willReturn($missing ? [$this->resource('other', 'Other', true, true)] : [$this->resource('7', 'Board')]);
+		$this->provider->expects($this->never())->method('renameResource');
+		$this->provider->expects($this->never())->method('deleteResource');
+		$this->expectException(OCSException::class);
+		if ($method === 'rename') {
+			$this->controller->renameResource('team', 'whiteboard', '7', 'New');
+		} else {
+			$this->controller->deleteResource('team', 'whiteboard', '7');
+		}
+	}
+
+	public static function resourceMutationMethods(): array {
+		return [
+			'rename unsupported' => ['rename', false],
+			'delete unsupported' => ['delete', false],
+			'rename missing' => ['rename', true],
+			'delete missing' => ['delete', true],
+		];
+	}
+
+	#[DataProvider('providerMutationErrors')]
+	public function testResourceMutationReportsProviderErrors(string $method, \Exception $error, int $status): void {
+		$this->provider->method('getOwnedByTeam')->willReturn([$this->resource('7', 'Board', true, true)]);
+		$this->provider->method($method . 'Resource')->willThrowException($error);
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$this->expectException(OCSException::class);
+		$this->expectExceptionCode($status);
+		if ($method === 'rename') {
+			$this->controller->renameResource('team', 'whiteboard', '7', 'New');
+		} else {
+			$this->controller->deleteResource('team', 'whiteboard', '7');
+		}
+	}
+
+	public static function providerMutationErrors(): array {
+		return [
+			'invalid rename' => ['rename', new \InvalidArgumentException('Invalid name'), 400],
+			'forbidden rename' => ['rename', new \OCP\Common\Exception\NotPermittedException('Not permitted'), 403],
+			'forbidden delete' => ['delete', new \OCP\Common\Exception\NotPermittedException('Not permitted'), 403],
+		];
+	}
+
+	#[DataProvider('resourceMutationMethods')]
+	public function testResourceMutationsRequireAdmin(string $method, bool $missing): void {
+		$this->permissions->method('memberMustBeAtLeastAdmin')->willThrowException(new InsufficientPermissionException());
+		$this->provider->expects($this->never())->method('getOwnedByTeam');
+		$this->expectException(OCSException::class);
+		if ($method === 'rename') {
+			$this->controller->renameResource('team', 'whiteboard', '7', 'New');
+		} else {
+			$this->controller->deleteResource('team', 'whiteboard', '7');
+		}
+	}
 
 	public function testPinnedResourceLookupMatchesCanonicalNavigationOnly(): void {
 		$rows = [];
@@ -216,11 +290,8 @@ final class TeamAppNavigationControllerTest extends TestCase {
 			'spreed' => [$spreed, $providerConversations],
 			'text' => [$text, $providerPages],
 		] as $providerId => [$provider, $navigation]) {
-			$provider->expects($this->once())->method('getOwnedByTeam')->willReturnCallback(function (string $teamId, string $userId, bool $isAdmin, $folder, array $resourceIds) use ($navigation, $providerId, $settings): array {
+			$provider->expects($this->once())->method('getOwnedByTeam')->willReturnCallback(function (string $teamId, array $resourceIds) use ($navigation, $providerId, $settings): array {
 				$this->assertSame('team', $teamId);
-				$this->assertSame('member', $userId);
-				$this->assertFalse($isAdmin);
-				$this->assertNull($folder);
 				$storedIds = json_decode($settings['teamsNavigation'] ?? '[]', true) ?: [];
 				$prefix = $providerId . '-';
 				$expectedIds = array_values(array_map(
@@ -473,7 +544,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$settings = ['teamsNavigation' => '["whiteboard-deleted","home"]'];
 		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings($settings));
 		$this->provider->expects($this->once())->method('getOwnedByTeam')
-			->with('team', 'member', true, null, ['deleted'])
+			->with('team', ['deleted'])
 			->willReturn([]);
 		$this->service->expects($this->never())->method('updateSetting');
 
@@ -579,7 +650,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$this->providers = ['whiteboard' => $first, 'other' => $second];
 		$first->expects($this->once())->method('getOwnedByTeam')->with('team', ['42'])
 			->willReturn([$this->resource('42', 'Board')]);
-		$first->expects($this->once())->method('getCreateActions')->with('team', 'member', true, null)->willReturn([
+		$first->expects($this->once())->method('getCreateActions')->with('team', 'member', null)->willReturn([
 			['id' => 'new', 'label' => 'New board'],
 			['id' => "template\nnew", 'label' => 'New from template'],
 		]);
@@ -637,12 +708,12 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
 		$provider = $this->createMock(ITeamOwnedResourceProvider::class);
 		$this->providers = ['whiteboard' => $provider];
-		$provider->expects($this->once())->method('getCreateActions')->with('team', 'member', true, null)->willReturn([
+		$provider->expects($this->once())->method('getCreateActions')->with('team', 'member', null)->willReturn([
 			['id' => 'board', 'label' => 'New board'],
 			['id' => "template\nnew", 'label' => 'New from template'],
 		]);
 		$provider->expects($this->once())->method('createResourceForAction')
-			->with("template\nnew", 'team', 'Server team', 'member', true, null)
+			->with("template\nnew", 'team', 'Server team', 'member', null)
 			->willReturn($this->resource('42', 'Board'));
 		$this->service->expects($this->once())->method('updateSetting')->with('team', 'teamsNavigation', '["whiteboard-42","home","team-folder"]');
 
@@ -673,8 +744,20 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$provider = $this->createMock(ITeamOwnedResourceProvider::class);
 		$this->providers = ['whiteboard' => $provider];
 		$provider->method('getCreateActions')->willReturn([['id' => 'new', 'label' => 'New']]);
-		$provider->method('createResourceForAction')->willThrowException(new \OCP\Files\NotPermittedException('Permission changed'));
+		$provider->method('createResourceForAction')->willThrowException(new \OCP\Common\Exception\NotPermittedException('Permission changed'));
 		$this->service->expects($this->never())->method('updateSetting');
+		$this->expectExceptionCode(403);
+
+		$this->controller->createResource('team', 'whiteboard', null, 'new');
+	}
+
+	public function testProviderCanRejectActionAvailability(): void {
+		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
+		$provider = $this->createMock(ITeamOwnedResourceProvider::class);
+		$this->providers = ['whiteboard' => $provider];
+		$provider->method('getCreateActions')->willThrowException(new \OCP\Common\Exception\NotPermittedException('Permission changed'));
+		$provider->expects($this->never())->method('createResourceForAction');
+		$this->expectException(OCSException::class);
 		$this->expectExceptionCode(403);
 
 		$this->controller->createResource('team', 'whiteboard', null, 'new');
@@ -706,7 +789,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 	public function testDeclaredCreateActionPinsAndReturnsTheNewResourceId(): void {
 		$this->circles->method('getCircle')->willReturn((new Circle())->setSettings([]));
 		$this->provider->expects($this->never())->method('getOwnedByTeam');
-		$this->provider->expects($this->once())->method('createResourceForAction')->with('default', 'team', 'Server team', 'member', true, null)->willReturn($this->resource('42', 'Board'));
+		$this->provider->expects($this->once())->method('createResourceForAction')->with('default', 'team', 'Server team', 'member', null)->willReturn($this->resource('42', 'Board'));
 		$this->service->expects($this->once())->method('updateSetting')->with('team', 'teamsNavigation', '["whiteboard-42","home","team-folder"]');
 		$this->assertSame('42', $this->controller->createResource('team', 'whiteboard', null, 'default')->getData());
 	}
@@ -764,7 +847,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		$circle->expects($this->once())->method('getSettings')->willReturn(['teamsAppNavigation_whiteboard' => '["42","99"]']);
 		$this->circles->expects($this->once())->method('getCircle')->with('team')->willReturn($circle);
 		$this->provider->expects($this->never())->method('getOwnedByTeam');
-		$this->provider->expects($this->once())->method('createResourceForAction')->with('default', 'team', 'Server team', 'member', true, null)->willReturn($this->resource('43', 'Board'));
+		$this->provider->expects($this->once())->method('createResourceForAction')->with('default', 'team', 'Server team', 'member', null)->willReturn($this->resource('43', 'Board'));
 		$this->service->expects($this->once())->method('updateSetting')->with('team', 'teamsNavigation', '["whiteboard-43","home","team-folder"]');
 
 		$this->assertSame('43', $this->controller->createResource('team', 'whiteboard', null, 'default')->getData());
@@ -856,7 +939,7 @@ final class TeamAppNavigationControllerTest extends TestCase {
 		]));
 		$this->permissions->expects($this->never())->method('memberMustBeAtLeastAdmin');
 		$this->service->expects($this->never())->method('updateSetting');
-		$this->provider->expects($this->once())->method('getOwnedByTeam')->with('team', 'member', true, null, [])
+		$this->provider->expects($this->once())->method('getOwnedByTeam')->with('team', [])
 			->willReturn([$this->resource('42', 'Board')]);
 		$result = $this->controller->getNavigation('team')->getData();
 		$this->assertSame([], $result['errors']);
