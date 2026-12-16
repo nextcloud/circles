@@ -19,10 +19,12 @@ use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\NotFoundResponse;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Teams\ITeamManager;
 use OCP\Util;
@@ -40,8 +42,16 @@ class PageController extends Controller {
 		private IEventDispatcher $eventDispatcher,
 		private IUserSession $userSession,
 		private PermissionService $permissionService,
+		private IURLGenerator $urlGenerator,
 	) {
 		parent::__construct(Application::APP_ID, $request);
+	}
+
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/')]
+	public function root(): RedirectResponse {
+		return new RedirectResponse($this->urlGenerator->linkToRoute(Application::APP_ID . '.Page.index'));
 	}
 
 	#[NoAdminRequired]
