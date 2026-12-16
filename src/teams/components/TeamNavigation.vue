@@ -31,6 +31,7 @@ import { createCollective, createDeckBoard, createTeamPage, deleteTeamPage, rena
 import collectivesIcon from '../assets/collectives.svg?raw'
 import deckIcon from '../assets/deck.svg?raw'
 import { canCreateTeamFolder, useTeamActions } from '../composables/useTeamActions.ts'
+import { useTeamSettingsRoute } from '../composables/useTeamSettingsRoute.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { useTeamsStore } from '../store.ts'
 
@@ -62,7 +63,8 @@ const teamsStore = useTeamsStore()
 const team = computed(() => teamsStore.getTeam(teamId.value))
 const { canManage, isTeamAdmin } = useTeamActions(() => team.value)
 
-const settingsOpen = ref(false)
+// Driven by the URL (?settings), so the dialog can be deep linked.
+const { settingsOpen } = useTeamSettingsRoute(() => circle.value)
 
 const enabledApps = (window as unknown as { OC?: { appswebroots?: Record<string, unknown> } }).OC?.appswebroots ?? {}
 
