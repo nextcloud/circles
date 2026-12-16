@@ -77,6 +77,7 @@ const nameError = computed(() => {
 const teamFolderProvisioningEnabled = Boolean(loadState('circles', 'teamFolderProvisioningEnabled', true))
 /** Default on: teams are meant to come with a space. Advanced on step 1 can opt out. */
 const createTeamFolder = ref(true)
+const allowTeamFolderSharing = ref(false)
 const showAdvanced = ref(false)
 
 // --- Step 2: initial member selection (restored legacy feature) ------------
@@ -208,7 +209,7 @@ async function createTeam(): Promise<false | void> {
 
 	submitting.value = true
 	try {
-		const team = await store.createTeam(name.value, createTeamFolder.value)
+		const team = await store.createTeam(name.value, createTeamFolder.value, '', createTeamFolder.value && allowTeamFolderSharing.value)
 		if (!team) {
 			throw new Error('Team creation did not return a team')
 		}
@@ -322,6 +323,14 @@ function onFormSubmit(): void {
 						<p class="team-wizard__hint">
 							{{ t('circles', 'A shared folder for this team. You can also add one later from the team page.') }}
 						</p>
+						<template v-if="createTeamFolder">
+							<NcCheckboxRadioSwitch v-model="allowTeamFolderSharing">
+								{{ t('circles', 'Allow sharing files from the team folder') }}
+							</NcCheckboxRadioSwitch>
+							<p class="team-wizard__hint">
+								{{ t('circles', 'Once enabled, sharing from this team folder cannot be turned off.') }}
+							</p>
+						</template>
 					</div>
 				</div>
 			</section>

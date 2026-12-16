@@ -178,12 +178,13 @@ export const useTeamsStore = defineStore('teams', {
 		 * @param displayName - The team name
 		 * @param createTeamFolder - Whether to auto-create a team folder
 		 * @param description - An optional description
+		 * @param allowTeamFolderSharing - Permanently enable sharing from the team folder
 		 */
-		async createTeam(displayName: string, createTeamFolder = true, description = ''): Promise<Team | undefined> {
+		async createTeam(displayName: string, createTeamFolder = true, description = '', allowTeamFolderSharing = false): Promise<Team | undefined> {
 			if (!this.canCreateTeam) {
 				throw new Error('Not allowed to create teams')
 			}
-			const id = await api.createTeam(displayName.trim(), createTeamFolder)
+			const id = await api.createTeam(displayName.trim(), createTeamFolder, allowTeamFolderSharing)
 			const trimmedDescription = description.trim()
 			if (trimmedDescription) {
 				try {

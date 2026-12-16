@@ -76,7 +76,7 @@ class LocalController extends OCSController {
 
 	#[NoAdminRequired]
 	#[UserRateLimit(limit: 10, period: 60)]
-	public function create(string $name, bool $personal = false, bool $local = false, bool $createTeamFolder = true): DataResponse {
+	public function create(string $name, bool $personal = false, bool $local = false, bool $createTeamFolder = true, bool $allowTeamFolderSharing = false): DataResponse {
 		try {
 			if (!$this->configService->isGSAvailable() && $local === true) {
 				throw new OCSException('circle configuration not supported', 400);
@@ -85,7 +85,7 @@ class LocalController extends OCSController {
 
 			$this->permissionService->confirmCircleCreation();
 
-			$circle = $this->circleService->create($name, null, $personal, $local, $createTeamFolder);
+			$circle = $this->circleService->create($name, null, $personal, $local, $createTeamFolder, $allowTeamFolderSharing);
 
 			return new DataResponse($this->serializeArray($circle));
 		} catch (Exception $e) {

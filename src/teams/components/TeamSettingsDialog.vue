@@ -9,7 +9,7 @@ import type Circle from '../team-page/models/circle.ts'
 
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { FilePickerClosed, FilePickerType, getFilePickerBuilder, showError, showSuccess } from '@nextcloud/dialogs'
+import { FilePickerClosed, FilePickerType, getFilePickerBuilder, showConfirmation, showError, showSuccess } from '@nextcloud/dialogs'
 import { emit as emitEvent } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
 import { encodePath } from '@nextcloud/paths'
@@ -22,6 +22,8 @@ import NcAppSettingsDialog from '@nextcloud/vue/components/NcAppSettingsDialog'
 import NcAppSettingsSection from '@nextcloud/vue/components/NcAppSettingsSection'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
+import NcFormBox from '@nextcloud/vue/components/NcFormBox'
+import NcFormBoxSwitch from '@nextcloud/vue/components/NcFormBoxSwitch'
 import NcTextArea from '@nextcloud/vue/components/NcTextArea'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import IconFolder from 'vue-material-design-icons/Folder.vue'
@@ -32,7 +34,8 @@ import CirclePasswordSettings from '../team-page/components/CircleDetails/Circle
 import ContentHeading from '../team-page/components/CircleDetails/ContentHeading.vue'
 import TeamAvatar, { getAvatarUrl } from './TeamAvatar.vue'
 import { logger } from '../../logger.ts'
-import { useTeamActions } from '../composables/useTeamActions.ts'
+import { enableTeamFolderSharing } from '../api.ts'
+import { canCreateTeamFolder, useTeamActions } from '../composables/useTeamActions.ts'
 import { useTeamsStore } from '../store.ts'
 import { PUBLIC_CIRCLE_CONFIG } from '../team-page/models/constants.ts'
 import { CircleEdit, editCircle } from '../team-page/services/circles.ts'
@@ -61,6 +64,33 @@ const { onLeave, onDelete } = useTeamActions(() => team.value)
 const displayName = ref(props.circle.displayName)
 const description = ref(props.circle.description)
 const saving = ref(false)
+const enablingSharing = ref(false)
+
+async function enableSharing(checked: boolean): Promise<void> {
+	if (!checked || props.circle.allowTeamFolderSharing || enablingSharing.value) {
+		return
+	}
+	const circleId = props.circle.id
+	enablingSharing.value = true
+	try {
+		if (!await showConfirmation({
+			name: t('circles', 'Allow sharing files from the team folder'),
+			text: t('circles', 'Once enabled, sharing from this team folder cannot be turned off.'),
+			labelConfirm: t('circles', 'Allow sharing'),
+			labelReject: t('circles', 'Cancel'),
+			severity: 'warning',
+		})) {
+			return
+		}
+		await enableTeamFolderSharing(circleId)
+		await store.dispatch('getCircle', circleId)
+	} catch (error) {
+		logger.error('Could not enable sharing from the team folder', { error, circleId })
+		showError(t('circles', 'Could not save or reload the team folder sharing setting'))
+	} finally {
+		enablingSharing.value = false
+	}
+}
 
 // --- Team picture ---------------------------------------------------------
 
@@ -428,6 +458,19 @@ function onDeleteTeam(): void {
 
 		<NcAppSettingsSection id="settings" :name="t('circles', 'Team settings')">
 			<div class="team-settings-groups">
+				<div v-if="canCreateTeamFolder(circle)" class="team-settings-groups__group">
+					<ContentHeading>{{ t('circles', 'Sharing files from the team folder') }}</ContentHeading>
+					<NcFormBox>
+						<NcFormBoxSwitch
+							:modelValue="circle.allowTeamFolderSharing || enablingSharing"
+							:label="t('circles', 'Allow sharing files from the team folder')"
+							:description="circle.allowTeamFolderSharing
+								? t('circles', 'Sharing from this team folder is enabled and cannot be turned off.')
+								: t('circles', 'New shares are blocked. Existing shares are not affected.')"
+							:disabled="circle.allowTeamFolderSharing || enablingSharing"
+							@update:modelValue="enableSharing" />
+					</NcFormBox>
+				</div>
 				<div
 					v-for="(config, title) in configSections"
 					:key="title"

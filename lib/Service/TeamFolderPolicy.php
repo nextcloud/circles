@@ -113,6 +113,10 @@ class TeamFolderPolicy {
 		return is_int($quota) && $quota >= 0 ? $quota : null;
 	}
 
+	public function allowsFileSharing(string $circleId): bool {
+		return $this->circleRequest->getCircle($circleId)->allowTeamFolderSharing;
+	}
+
 	public function setTeamFolderQuota(Circle $circle, int $quota): void {
 		if ($quota < 0) {
 			throw new \InvalidArgumentException('team folder quota must be a non-negative integer');

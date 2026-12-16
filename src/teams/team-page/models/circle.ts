@@ -56,6 +56,10 @@ export default class Circle {
 		return this._data.id
 	}
 
+	get allowTeamFolderSharing(): boolean {
+		return this._data.allowTeamFolderSharing
+	}
+
 	/**
 	 * Formatted display name
 	 */

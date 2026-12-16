@@ -10,6 +10,7 @@ namespace OCA\Circles\Tests\Controller;
 use OCA\Circles\AppInfo\Application;
 use OCA\Circles\AuditLog\Operation;
 use OCA\Circles\Controller\LocalController;
+use OCA\Circles\Controller\TeamFolderController;
 use OCA\Circles\Model\Circle;
 use OCA\Circles\Model\Member;
 use OCA\Circles\Service\AuditLogService;
@@ -141,6 +142,38 @@ class LocalControllerTest extends TestCase {
 			}
 		}
 		return null;
+	}
+
+	public function testFolderSharingCanOnlyBeEnabled(): void {
+		$controller = $this->container->get(TeamFolderController::class);
+		$this->assertFalse($this->localController->circleDetails($this->circleId)->getData()['allowTeamFolderSharing']);
+		$controller->enableSharing($this->circleId, true);
+		try {
+			$controller->enableSharing($this->circleId, false);
+			$this->fail('The team owner must not be able to disable sharing again.');
+		} catch (OCSException $e) {
+			$this->assertSame(400, $e->getCode());
+		}
+		$this->assertTrue($this->localController->circleDetails($this->circleId)->getData()['allowTeamFolderSharing']);
+	}
+
+	public function testCreateWithFolderSharingEnabled(): void {
+		$data = $this->localController->create('opt-in-team', allowTeamFolderSharing: true)->getData();
+		$this->circlesToCleanup[] = $data['id'];
+		$this->assertTrue($this->localController->circleDetails($data['id'])->getData()['allowTeamFolderSharing']);
+	}
+
+	public function testMemberCannotEnableTeamFolderSharing(): void {
+		$this->localController->memberAdd($this->circleId, self::TEST_USER_2, Member::TYPE_USER);
+		$this->actAs(self::TEST_USER_2);
+		try {
+			$this->container->get(TeamFolderController::class)->enableSharing($this->circleId, true);
+			$this->fail('A member must not be able to enable team folder sharing.');
+		} catch (OCSException $e) {
+			$this->assertSame(403, $e->getCode());
+		}
+		$this->actAs(self::TEST_USER_1);
+		$this->assertFalse($this->localController->circleDetails($this->circleId)->getData()['allowTeamFolderSharing']);
 	}
 
 	/**

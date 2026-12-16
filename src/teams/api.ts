@@ -269,13 +269,18 @@ export async function fetchTeamMembers(teamId: string): Promise<Member[]> {
  * @param name - The team name
  * @param createTeamFolder - Whether to auto-create a team folder. Defaults to
  * true so existing API callers keep the previous behaviour.
+ * @param allowTeamFolderSharing - Permanently enable new shares from the team folder.
  */
-export async function createTeam(name: string, createTeamFolder = true): Promise<string> {
+export async function createTeam(name: string, createTeamFolder = true, allowTeamFolderSharing = false): Promise<string> {
 	const res = await axios.post<OcsResponse<RawCircle>>(
 		generateOcsUrl('apps/circles/circles'),
-		{ name, createTeamFolder },
+		{ name, createTeamFolder, allowTeamFolderSharing },
 	)
 	return res.data.ocs.data.id
+}
+
+export async function enableTeamFolderSharing(teamId: string): Promise<void> {
+	await axios.put(generateOcsUrl('apps/circles/teams/{circleId}/folder/sharing', { circleId: teamId }), { enabled: true })
 }
 
 /**

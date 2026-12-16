@@ -242,7 +242,7 @@ describe('teams store team creation permission', () => {
 
 		await store.createTeam('Marketing')
 
-		expect(createTeam).toHaveBeenCalledWith('Marketing', true)
+		expect(createTeam).toHaveBeenCalledWith('Marketing', true, false)
 	})
 
 	it('does not call the API to create a team when not allowed', async () => {

@@ -121,6 +121,17 @@ class TeamFolderController extends OCSController {
 	}
 
 	#[NoAdminRequired]
+	public function enableSharing(string $circleId, bool $enabled): DataResponse {
+		$this->assertAuthenticatedUserIsTeamOwnerOrServerAdmin($circleId);
+		if (!$enabled) {
+			throw new OCSException('Team folder sharing cannot be disabled after activation', Http::STATUS_BAD_REQUEST);
+		}
+		$this->getCircle($circleId);
+		$this->circleRequest->enableTeamFolderSharing($circleId);
+		return new DataResponse(['enabled' => true]);
+	}
+
+	#[NoAdminRequired]
 	public function unlinkTeamFolder(string $circleId, bool $deleteFolder = false): DataResponse {
 		$this->assertAuthenticatedUserIsTeamOwnerOrServerAdmin($circleId);
 		$provider = $this->getProvider();
