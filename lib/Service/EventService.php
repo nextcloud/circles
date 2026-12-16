@@ -38,6 +38,7 @@ use OCA\Circles\Model\Mount;
 use OCA\Circles\Model\ShareWrapper;
 use OCA\Circles\Tools\Model\SimpleDataStore;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Teams\Events\TeamDeletedEvent;
 
 class EventService {
 	public function __construct(
@@ -97,6 +98,7 @@ class EventService {
 	public function circleDestroyed(FederatedEvent $federatedEvent, array $results): void {
 		$event = new CircleDestroyedEvent($federatedEvent, $results);
 		$this->eventDispatcher->dispatchTyped($event);
+		$this->eventDispatcher->dispatchTyped(new TeamDeletedEvent($event->getCircle()->getSingleId()));
 	}
 
 	/**
