@@ -134,6 +134,13 @@ describe('TeamCard content', () => {
 		expect(mountCard({}, makeTeam({ description: '' })).find('p').exists()).toBe(false)
 	})
 
+	it('renders markdown descriptions as plain text inside the team link', () => {
+		const wrapper = mountCard({}, makeTeam({ description: '**Team focus**' }))
+
+		expect(wrapper.get('a p').text()).toBe('**Team focus**')
+		expect(wrapper.find('a strong').exists()).toBe(false)
+	})
+
 	it('shows how many members are not part of the preview', () => {
 		const wrapper = mountCard({}, makeTeam({ memberCount: 9 }))
 
