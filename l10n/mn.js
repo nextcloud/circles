@@ -314,7 +314,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Nextcloud Files-ээс сонгох",
     "Delete picture" : "Зураг устгах",
     "Description" : "Тайлбар",
-    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу",
     "Password protection" : "Нууц үгийн хамгаалалт",
     "Edit team picture" : "Багийн зургийг өөрчлөх",
     "Apply" : "хэрэглэх",
@@ -468,6 +467,7 @@ OC.L10N.register(
     "Password to access files" : "Файлуудад хандах нууц үг",
     "Circles App Initialization" : "Circles апп эхлүүлэлт",
     "No team folders found." : "Багийн хавтас олдсонгүй.",
+    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу",
     "Anyone can request membership" : "Хэн ч гишүүнчлэл хүсэх боломжтой"
 },
 "nplurals=2; plural=(n != 1);");

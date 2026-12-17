@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Избери од датотеките",
     "Delete picture" : "Избриши слика",
     "Description" : "Опис",
-    "Enter a description for the team" : "Внеси опис за тимот",
     "Password protection" : "Заштитено со лозинка",
     "Edit team picture" : "Уреди тимска фотографија",
     "Apply" : "Примени",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Лозинка за пристап до датотеките",
     "Circles App Initialization" : "Иницијализација на апликацијата Circles",
     "No team folders found." : "Не се пронајдени тимски папки.",
+    "Enter a description for the team" : "Внеси опис за тимот",
     "Anyone can request membership" : "Секој може да побара членство"
 },
 "nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;");

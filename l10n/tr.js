@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Nextcloud Dosyalar üzerinden seçin",
     "Delete picture" : "Görseli sil",
     "Description" : "Açıklama",
-    "Enter a description for the team" : "Takım için bir açıklama yazın",
     "Password protection" : "Parola koruması",
     "Edit team picture" : "Takım görselini düzenle",
     "Apply" : "Uygula",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Dosyalara erişim parolası",
     "Circles App Initialization" : "Takımlar uygulaması başlatılıyor",
     "No team folders found." : "Herhangi bir takım klasörü bulunamadı.",
+    "Enter a description for the team" : "Takım için bir açıklama yazın",
     "Anyone can request membership" : "Herkes üyelik isteğinde bulunabilir"
 },
 "nplurals=2; plural=(n > 1);");

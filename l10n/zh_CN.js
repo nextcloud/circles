@@ -259,7 +259,6 @@ OC.L10N.register(
     "Upload team picture" : "上传团队头像图片",
     "Choose from Nextcloud Files" : "从 Nextcloud 文件中选择",
     "Description" : "描述",
-    "Enter a description for the team" : "输入团队描述",
     "Password protection" : "密码保护",
     "Edit team picture" : "编辑团队头像图片",
     "Apply" : "应用",
@@ -343,6 +342,7 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "使用密码访问 %1$s 共享给你的文件",
     "Password to access files" : "用以访问文件的密码",
     "Circles App Initialization" : "应用程序Circles初始化",
+    "Enter a description for the team" : "输入团队描述",
     "Anyone can request membership" : "任何人均可申请成为成员"
 },
 "nplurals=1; plural=0;");

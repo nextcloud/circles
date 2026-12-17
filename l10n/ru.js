@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Выбрать из файлов Nextcloud",
     "Delete picture" : "Удалить изображение",
     "Description" : "Описание",
-    "Enter a description for the team" : "Введите описание команды",
     "Password protection" : "Защита паролем",
     "Edit team picture" : "Редактировать изображение команды",
     "Apply" : "Применить",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Пароль для доступа к файлам",
     "Circles App Initialization" : "Инициализация приложения «Команды»",
     "No team folders found." : "Командные папки не найдены.",
+    "Enter a description for the team" : "Введите описание команды",
     "Anyone can request membership" : "Любой может подать заявку на вступление"
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");
