@@ -7,7 +7,7 @@ import type { TeamFolder } from '../api.ts'
 
 import { flushPromises, shallowMount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TeamFolderView from './TeamFolderView.vue'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 
@@ -55,11 +55,6 @@ vi.mock('../api.ts', () => ({
 	fetchTabOrder: vi.fn(async () => []),
 	saveTabOrder: vi.fn(),
 }))
-// The widget instantiates a WebDAV client on setup — keep it out of the test.
-vi.mock('../components/TeamFolderWidget.vue', () => ({
-	default: { name: 'TeamFolderWidget', template: '<div class="team-folder-widget-stub" />' },
-}))
-
 const OWNER_CIRCLE = { isOwner: true, isAdmin: false, isPersonal: false }
 const MEMBER_CIRCLE = { isOwner: false, isAdmin: false, isPersonal: false }
 
@@ -120,6 +115,11 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 		vi.clearAllMocks()
 	})
 
+	afterEach(() => {
+		vi.unstubAllGlobals()
+		vi.restoreAllMocks()
+	})
+
 	it('offers creating the folder to owners when the provider is available', async () => {
 		const wrapper = mountView({ providerAvailable: true })
 		await flushPromises()
@@ -154,12 +154,95 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 		expect(html).not.toContain('Create team folder')
 	})
 
-	it('shows the folder widget instead of the empty state when a folder is linked', async () => {
-		const wrapper = mountView({ folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+	it('shows an error when a linked folder has no provider', async () => {
+		const wrapper = mountView({ providerAvailable: false, folder: { id: 42, mountPoint: 'Marketing', quota: null } })
 		await flushPromises()
 
-		expect(wrapper.findComponent({ name: 'TeamFolderWidget' }).exists()).toBe(true)
+		expect(wrapper.html()).toContain('Team folder unavailable')
 		expect(wrapper.html()).not.toContain('No team folder yet')
+	})
+
+	it('embeds Files after scripts load and destroys the view on team switch and unmount', async () => {
+		vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+		const destroyFirst = vi.fn()
+		const destroySecond = vi.fn()
+		const renderFilesApp = vi.fn()
+			.mockReturnValueOnce({ destroy: destroyFirst })
+			.mockReturnValueOnce({ destroy: destroySecond })
+		vi.stubGlobal('OCP', { Files: { renderFilesApp } })
+		const wrapper = mountView({ folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+		await flushPromises()
+		expect(renderFilesApp).not.toHaveBeenCalled()
+		expect(wrapper.findComponent({ name: 'NcLoadingIcon' }).exists()).toBe(true)
+
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await flushPromises()
+		expect(renderFilesApp).toHaveBeenCalledWith(wrapper.get('.team-folder__files').element, 'files', {
+			rootDir: '/Marketing',
+			sidebarEl: wrapper.get('.team-folder__embedded').element,
+		})
+		const secondTeam = useTeamResourcesStore().slot('team-2')
+		secondTeam.folder = { id: 43, mountPoint: 'Research', quota: null }
+		secondTeam.folderChecked = true
+		await wrapper.setProps({ teamId: 'team-2' })
+		await flushPromises()
+		expect(destroyFirst).toHaveBeenCalledOnce()
+		expect(renderFilesApp).toHaveBeenLastCalledWith(wrapper.get('.team-folder__files').element, 'files', {
+			rootDir: '/Research',
+			sidebarEl: wrapper.get('.team-folder__embedded').element,
+		})
+		expect(destroyFirst.mock.invocationCallOrder[0]).toBeLessThan(renderFilesApp.mock.invocationCallOrder[1]!)
+		wrapper.unmount()
+		expect(destroySecond).toHaveBeenCalledOnce()
+	})
+
+	it('shows an error when the Files embedding API is unavailable', async () => {
+		vi.stubGlobal('OCP', {})
+		const wrapper = mountView({ folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await flushPromises()
+
+		expect(wrapper.html()).toContain('Team folder unavailable')
+		expect(wrapper.html()).not.toContain('No team folder yet')
+		wrapper.unmount()
+	})
+
+	it('reports an embedding failure', async () => {
+		vi.stubGlobal('OCP', { Files: { renderFilesApp: vi.fn(() => {
+			throw new Error('Failed to mount')
+		}) } })
+		const wrapper = mountView({ folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await flushPromises()
+
+		expect(showError).toHaveBeenCalledWith('Could not load the team folder')
+		expect(wrapper.html()).toContain('Team folder unavailable')
+		wrapper.unmount()
+	})
+
+	it('opens another team after an embedding failure', async () => {
+		const renderFilesApp = vi.fn()
+			.mockImplementationOnce(() => {
+				throw new Error('Failed to mount')
+			})
+			.mockReturnValueOnce({ destroy: vi.fn() })
+		vi.stubGlobal('OCP', { Files: { renderFilesApp } })
+		const wrapper = mountView({ folder: { id: 42, mountPoint: 'Marketing', quota: null } })
+		document.dispatchEvent(new Event('DOMContentLoaded'))
+		await flushPromises()
+		expect(wrapper.html()).toContain('Team folder unavailable')
+
+		const secondTeam = useTeamResourcesStore().slot('team-2')
+		secondTeam.folder = { id: 43, mountPoint: 'Research', quota: null }
+		secondTeam.folderChecked = true
+		await wrapper.setProps({ teamId: 'team-2' })
+		await flushPromises()
+
+		expect(renderFilesApp).toHaveBeenLastCalledWith(wrapper.get('.team-folder__files').element, 'files', {
+			rootDir: '/Research',
+			sidebarEl: wrapper.get('.team-folder__embedded').element,
+		})
+		wrapper.unmount()
 	})
 
 	it('shows neither widget nor empty state while loading', () => {
@@ -167,7 +250,7 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 
 		expect(wrapper.findComponent({ name: 'NcLoadingIcon' }).exists()).toBe(true)
 		expect(wrapper.html()).not.toContain('No team folder yet')
-		expect(wrapper.findComponent({ name: 'TeamFolderWidget' }).exists()).toBe(false)
+		expect(wrapper.find('.team-folder__embedded').exists()).toBe(false)
 	})
 
 	it('shows the empty state without an error when no folder is linked', async () => {
@@ -186,15 +269,22 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 		expect(wrapper.html()).toContain('Team folder unavailable')
 	})
 
-	it('creates the team folder and shows the widget', async () => {
+	it('creates the team folder and shows the Files view', async () => {
+		const renderFilesApp = vi.fn(() => ({ destroy: vi.fn() }))
+		vi.stubGlobal('OCP', { Files: { renderFilesApp } })
 		const wrapper = mountView()
+		document.dispatchEvent(new Event('DOMContentLoaded'))
 		await flushPromises()
 
 		await wrapper.get('.nc-button-stub').trigger('click')
 		await flushPromises()
 
 		expect(upgradeTeamFolder).toHaveBeenCalledWith('team-1')
-		expect(wrapper.findComponent({ name: 'TeamFolderWidget' }).exists()).toBe(true)
+		expect(renderFilesApp).toHaveBeenCalledWith(wrapper.get('.team-folder__files').element, 'files', {
+			rootDir: '/Team',
+			sidebarEl: wrapper.get('.team-folder__embedded').element,
+		})
+		wrapper.unmount()
 	})
 
 	it('reports a creation error and clears its loading state', async () => {
