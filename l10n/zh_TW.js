@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "從 Nextcloud Files 選擇",
     "Delete picture" : "刪除圖片",
     "Description" : "描述",
-    "Enter a description for the team" : "輸入團隊的描述",
     "Password protection" : "密碼保護",
     "Edit team picture" : "編輯團隊圖片",
     "Apply" : "套用",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "存取檔案的密碼",
     "Circles App Initialization" : "初始化小圈圈應用程式",
     "No team folders found." : "找不到團隊資料夾。",
+    "Enter a description for the team" : "輸入團隊的描述",
     "Anyone can request membership" : "任何人都可以請求成員資格"
 },
 "nplurals=1; plural=0;");

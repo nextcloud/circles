@@ -295,7 +295,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Pilih dari Berkas Nextcloud",
     "Delete picture" : "Hapus gambar",
     "Description" : "Deskripsi",
-    "Enter a description for the team" : "Masukkan deskripsi untuk tim",
     "Password protection" : "Perlindungan kata sandi",
     "Edit team picture" : "Edit gambar tim",
     "Apply" : "Terapkan",
@@ -446,6 +445,7 @@ OC.L10N.register(
     "Password to access files" : "Kata sandi untuk mengakses file",
     "Circles App Initialization" : "Inisialisasi Aplikasi Circles",
     "No team folders found." : "Tidak ditemukan folder tim.",
+    "Enter a description for the team" : "Masukkan deskripsi untuk tim",
     "Anyone can request membership" : "Siapa pun dapat mengajukan permintaan keanggotaan"
 },
 "nplurals=1; plural=0;");

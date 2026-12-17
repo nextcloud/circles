@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Vali Nextcloudi failirakendusest",
     "Delete picture" : "Kustuta pilt",
     "Description" : "Kirjeldus",
-    "Enter a description for the team" : "Lisa tiimi kirjeldus",
     "Password protection" : "Kaitstud salasõnaga",
     "Edit team picture" : "Muuda tiimipilti",
     "Apply" : "Rakenda",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Salasõna ligipääsuks failidele",
     "Circles App Initialization" : "Tiimide rakenduse valmendamine",
     "No team folders found." : "Ühtegi tiimikausta ei leidu.",
+    "Enter a description for the team" : "Lisa tiimi kirjeldus",
     "Anyone can request membership" : "Kõik võivad paluda võimalust liituda"
 },
 "nplurals=2; plural=(n != 1);");

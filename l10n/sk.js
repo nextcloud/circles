@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Vybrať zo Súborov Nextcloud",
     "Delete picture" : "Odstrániť obrázok",
     "Description" : "Popis",
-    "Enter a description for the team" : "Zadajte popis tímu",
     "Password protection" : "Ochrana heslom",
     "Edit team picture" : "Upraviť obrázok tímu",
     "Apply" : "Použiť",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Heslo pre prístup k súborom",
     "Circles App Initialization" : "Inicializácia aplikácie Kruhy",
     "No team folders found." : "Nenašli sa žiadne tímové priečinky.",
+    "Enter a description for the team" : "Zadajte popis tímu",
     "Anyone can request membership" : "O členstvo môže požiadať ktokoľvek"
 },
 "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);");
