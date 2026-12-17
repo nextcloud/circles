@@ -53,8 +53,10 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 
 /**
@@ -81,6 +83,7 @@ class RemoteController extends Controller {
 		private readonly ConfigService $configService,
 		private readonly IUserSession $userSession,
 		private readonly AuditLogService $auditLogService,
+		private readonly IURLGenerator $urlGenerator,
 	) {
 		parent::__construct($appName, $request);
 
@@ -92,18 +95,18 @@ class RemoteController extends Controller {
 	 *
 	 * @param string $test
 	 *
-	 * @return DataResponse
 	 * @throws NotLoggedInException
 	 * @throws SignatoryException
 	 * @throws UnknownInterfaceException
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	public function appService(string $test = ''): DataResponse {
+	public function appService(string $test = ''): DataResponse|RedirectResponse {
 		try {
 			$this->publicPageJsonLimited();
 		} catch (JsonNotRequestedException) {
-			return new DataResponse();
+			// non-JSON request from logged-in user, redirect to the teams page
+			return new RedirectResponse($this->urlGenerator->linkToRoute('circles.Page.index'));
 		}
 
 		$this->interfaceService->setCurrentInterfaceFromRequest($this->request, $test);

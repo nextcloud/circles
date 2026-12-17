@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Circles\Tests\Controller;
 
+use OC\AppFramework\Middleware\Security\Exceptions\NotLoggedInException;
 use OCA\Circles\AuditLog\Operation;
 use OCA\Circles\Controller\RemoteController;
 use OCA\Circles\Db\CircleRequest;
@@ -26,8 +27,10 @@ use OCA\Circles\Service\RemoteStreamService;
 use OCA\Circles\Tools\Model\NCSignatory;
 use OCA\Circles\Tools\Model\NCSignedRequest;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
@@ -37,6 +40,8 @@ class RemoteControllerTest extends TestCase {
 	private AuditLogService&MockObject $auditLogService;
 	private InterfaceService&MockObject $interfaceService;
 	private IRequest&MockObject $request;
+	private IUserSession&MockObject $userSession;
+	private IURLGenerator&MockObject $urlGenerator;
 	private RemoteController $controller;
 
 	protected function setUp(): void {
@@ -48,6 +53,8 @@ class RemoteControllerTest extends TestCase {
 		$this->interfaceService = $this->createMock(InterfaceService::class);
 		$this->interfaceService->method('getCurrentInterface')->willReturn(InterfaceService::IFACE_INTERNAL);
 		$this->request = $this->createMock(IRequest::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 
 		$this->controller = new RemoteController(
 			'circles',
@@ -62,8 +69,9 @@ class RemoteControllerTest extends TestCase {
 			$this->createMock(MembershipService::class),
 			$this->interfaceService,
 			$this->createMock(ConfigService::class),
-			$this->createMock(IUserSession::class),
+			$this->userSession,
 			$this->auditLogService,
+			$this->urlGenerator,
 		);
 	}
 
@@ -136,5 +144,28 @@ class RemoteControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($signatory, $response->getData());
+	}
+
+	public function testAppServiceRedirectsNonJsonRequestFromLoggedInUserToTeams(): void {
+		$this->request->method('getHeader')->with('Accept')->willReturn('text/html,application/xhtml+xml');
+		$this->userSession->method('isLoggedIn')->willReturn(true);
+		$this->urlGenerator->method('linkToRoute')
+			->with('circles.Page.index')
+			->willReturn('/apps/circles/teams');
+		$this->remoteStreamService->expects($this->never())->method('getAppSignatory');
+
+		$response = $this->controller->appService();
+
+		$this->assertInstanceOf(RedirectResponse::class, $response);
+		$this->assertSame('/apps/circles/teams', $response->getRedirectURL());
+	}
+
+	public function testAppServiceRequiresLoginForNonJsonRequest(): void {
+		$this->request->method('getHeader')->with('Accept')->willReturn('text/html,application/xhtml+xml');
+		$this->userSession->method('isLoggedIn')->willReturn(false);
+		$this->remoteStreamService->expects($this->never())->method('getAppSignatory');
+
+		$this->expectException(NotLoggedInException::class);
+		$this->controller->appService();
 	}
 }

@@ -18,7 +18,6 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
-use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Teams\ITeamFolderProvider;
@@ -35,7 +34,6 @@ final class PageControllerTest extends TestCase {
 	private IEventDispatcher&MockObject $eventDispatcher;
 	private IUserSession&MockObject $userSession;
 	private PermissionService&MockObject $permissionService;
-	private IURLGenerator&MockObject $urlGenerator;
 	private PageController $pageController;
 
 	#[\Override]
@@ -49,7 +47,6 @@ final class PageControllerTest extends TestCase {
 		$this->teamFolderPolicy = $this->createMock(TeamFolderPolicy::class);
 		$this->eventDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->permissionService = $this->createMock(PermissionService::class);
-		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
@@ -65,7 +62,6 @@ final class PageControllerTest extends TestCase {
 			$this->eventDispatcher,
 			$this->userSession,
 			$this->permissionService,
-			$this->urlGenerator,
 		);
 	}
 
@@ -74,16 +70,6 @@ final class PageControllerTest extends TestCase {
 	 * the SPA template when the frontend is enabled and a folder provider is
 	 * registered.
 	 */
-	public function testRootRedirectsToTeams(): void {
-		$this->urlGenerator->method('linkToRoute')
-			->with('circles.Page.index')
-			->willReturn('/apps/circles/teams');
-
-		$response = $this->pageController->root();
-
-		$this->assertSame('/apps/circles/teams', $response->getRedirectURL());
-	}
-
 	public function testIndexProvidesTeamFolderStateWithProvider(): void {
 		$this->configService->expects($this->once())
 			->method('getAppValueBool')
