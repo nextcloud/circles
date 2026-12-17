@@ -6,6 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Files\Mount;
 
 use OC\Files\Filesystem;
@@ -22,35 +23,36 @@ class Manager implements IMountManager {
     {
     }
 
-	public function addMount(IMountPoint $mount): void
+	#[\Override]
+    public function addMount(IMountPoint $mount): void
     {
     }
 
-	public function removeMount(string $mountPoint): void
+	#[\Override]
+    public function removeMount(string $mountPoint): void
     {
     }
 
-	public function moveMount(string $mountPoint, string $target): void
+	#[\Override]
+    public function moveMount(string $mountPoint, string $target): void
     {
     }
 
 	/**
 	 * Find the mount for $path
 	 */
-	public function find(string $path): IMountPoint
+	#[\Override]
+    public function find(string $path): IMountPoint
     {
     }
 
-	/**
-	 * Find all mounts in $path
-	 *
-	 * @return IMountPoint[]
-	 */
-	public function findIn(string $path): array
+	#[\Override]
+    public function findIn(string $path): array
     {
     }
 
-	public function clear(): void
+	#[\Override]
+    public function clear(): void
     {
     }
 
@@ -60,14 +62,13 @@ class Manager implements IMountManager {
 	 * @param string $id
 	 * @return IMountPoint[]
 	 */
-	public function findByStorageId(string $id): array
+	#[\Override]
+    public function findByStorageId(string $id): array
     {
     }
 
-	/**
-	 * @return IMountPoint[]
-	 */
-	public function getAll(): array
+	#[\Override]
+    public function getAll(): array
     {
     }
 
@@ -77,7 +78,8 @@ class Manager implements IMountManager {
 	 * @param int $id
 	 * @return IMountPoint[]
 	 */
-	public function findByNumericId(int $id): array
+	#[\Override]
+    public function findByNumericId(int $id): array
     {
     }
 
@@ -103,7 +105,8 @@ class Manager implements IMountManager {
 	 *
 	 * @return IMountPoint|null
 	 */
-	public function getMountFromMountInfo(ICachedMountInfo $info): ?IMountPoint
+	#[\Override]
+    public function getMountFromMountInfo(ICachedMountInfo $info): ?IMountPoint
     {
     }
 }

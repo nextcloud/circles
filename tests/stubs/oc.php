@@ -7,6 +7,9 @@ declare(strict_types=1);
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+use OC\App\InfoParser;
+use OC\Files\Filesystem;
+use OC\NavigationManager;
 use OC\Profiler\BuiltInProfiler;
 use OC\Security\CSP\ContentSecurityPolicyNonceManager;
 use OC\Share20\GroupDeletedListener;
@@ -14,8 +17,11 @@ use OC\Share20\Hooks;
 use OC\Share20\UserDeletedListener;
 use OC\Share20\UserRemovedListener;
 use OC\User\DisabledUserException;
+use OCP\App\Events\AppsLoadedEvent;
+use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Events\BeforeFileSystemSetupEvent;
+use OCP\Files\ISetupManager;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\IAppConfig;
@@ -38,38 +44,52 @@ use function OCP\Log\logger;
 
 /**
  * Class that is a namespace for all global OC variables
- * No, we can not put this class in its own file because it is used by
- * OC_autoload!
+ * @internal
  */
 class OC {
 	/**
 	 * The installation path for Nextcloud  on the server (e.g. /srv/http/nextcloud)
+	 * @internal Use auto-loaded $serverRoot with DI instead.
+	 * @psalm-suppress ImpureStaticProperty
 	 */
 	public static string $SERVERROOT = '';
 	/**
 	 * the Nextcloud root path for http requests (e.g. /nextcloud)
+	 * @psalm-suppress ImpureStaticProperty
 	 */
 	public static string $WEBROOT = '';
 	/**
 	 * The installation path array of the apps folder on the server (e.g. /srv/http/nextcloud) 'path' and
 	 * web path in 'url'
+	 * @psalm-suppress ImpureStaticProperty
 	 */
 	public static array $APPSROOTS = [];
 
+	/**
+	 * @psalm-suppress ImpureStaticProperty
+	 */
 	public static string $configDir;
 
 	/**
 	 * requested app
+	 * @psalm-suppress ImpureStaticProperty
 	 */
 	public static string $REQUESTEDAPP = '';
 
 	/**
 	 * check if Nextcloud runs in cli mode
+	 * @psalm-suppress ImpureStaticProperty
 	 */
 	public static bool $CLI = false;
 
+	/**
+	 * @psalm-suppress ImpureStaticProperty
+	 */
 	public static \Composer\Autoload\ClassLoader $composerAutoloader;
 
+	/**
+	 * @psalm-suppress ImpureStaticProperty
+	 */
 	public static \OC\Server $server;
 
 	/**
@@ -110,7 +130,17 @@ class OC {
     {
     }
 
-	public static function init(): void
+	/*
+	 * Called only once at the beginning to setup things
+	 */
+	public static function boot(): void
+    {
+    }
+
+	/*
+	 * Called before each request served if the same worker serves several request
+	 */
+	public static function initForRequest(): void
     {
     }
 
@@ -149,6 +179,11 @@ class OC {
 	protected static function tryAppAPILogin(OCP\IRequest $request): bool
     {
     }
-}
 
-OC::init();
+	/**
+	 * @internal
+	 */
+	public static function handleRequests(callable $handler): void
+    {
+    }
+}

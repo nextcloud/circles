@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Hooks;
 
 /**
@@ -19,7 +20,8 @@ class PublicEmitter extends BasicEmitter {
 	 *
 	 * @suppress PhanAccessMethodProtected
 	 */
-	public function emit($scope, $method, array $arguments = [])
+	#[\Override]
+    public function emit($scope, $method, array $arguments = [])
     {
     }
 }

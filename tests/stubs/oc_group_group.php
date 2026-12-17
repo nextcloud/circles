@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Group;
 
 use OC\Hooks\PublicEmitter;
@@ -37,34 +38,35 @@ use OCP\Server;
 
 class Group implements IGroup {
 	public function __construct(
+		/** @var non-empty-string $gid */
 		private string $gid,
 		/** @var list<GroupInterface> */
 		private array $backends,
 		private IEventDispatcher $dispatcher,
 		private IUserManager $userManager,
 		private ?PublicEmitter $emitter = null,
+		/** @var ?non-empty-string $displayName */
 		protected ?string $displayName = null,
 	) {
 	}
 
-	public function getGID(): string
+	#[\Override]
+    public function getGID(): string
     {
     }
 
-	public function getDisplayName(): string
+	#[\Override]
+    public function getDisplayName(): string
     {
     }
 
-	public function setDisplayName(string $displayName): bool
+	#[\Override]
+    public function setDisplayName(string $displayName): bool
     {
     }
 
-	/**
-	 * get all users in the group
-	 *
-	 * @return array<string, IUser>
-	 */
-	public function getUsers(): array
+	#[\Override]
+    public function getUsers(): array
     {
     }
 
@@ -74,7 +76,8 @@ class Group implements IGroup {
 	 * @param IUser $user
 	 * @return bool
 	 */
-	public function inGroup(IUser $user): bool
+	#[\Override]
+    public function inGroup(IUser $user): bool
     {
     }
 
@@ -83,14 +86,16 @@ class Group implements IGroup {
 	 *
 	 * @param IUser $user
 	 */
-	public function addUser(IUser $user): void
+	#[\Override]
+    public function addUser(IUser $user): void
     {
     }
 
 	/**
 	 * remove a user from the group
 	 */
-	public function removeUser(IUser $user): void
+	#[\Override]
+    public function removeUser(IUser $user): void
     {
     }
 
@@ -98,7 +103,8 @@ class Group implements IGroup {
 	 * Search for users in the group by userid or display name
 	 * @return IUser[]
 	 */
-	public function searchUsers(string $search, ?int $limit = null, ?int $offset = null): array
+	#[\Override]
+    public function searchUsers(string $search, ?int $limit = null, ?int $offset = null): array
     {
     }
 
@@ -108,7 +114,8 @@ class Group implements IGroup {
 	 * @param string $search
 	 * @return int|bool
 	 */
-	public function count($search = ''): int|bool
+	#[\Override]
+    public function count($search = ''): int|bool
     {
     }
 
@@ -117,7 +124,8 @@ class Group implements IGroup {
 	 *
 	 * @return int|bool
 	 */
-	public function countDisabled(): int|bool
+	#[\Override]
+    public function countDisabled(): int|bool
     {
     }
 
@@ -130,7 +138,8 @@ class Group implements IGroup {
 	 * @return IUser[]
 	 * @deprecated 27.0.0 Use searchUsers instead (same implementation)
 	 */
-	public function searchDisplayName(string $search, ?int $limit = null, ?int $offset = null): array
+	#[\Override]
+    public function searchDisplayName(string $search, ?int $limit = null, ?int $offset = null): array
     {
     }
 
@@ -139,7 +148,8 @@ class Group implements IGroup {
 	 *
 	 * @return string[]
 	 */
-	public function getBackendNames(): array
+	#[\Override]
+    public function getBackendNames(): array
     {
     }
 
@@ -148,7 +158,8 @@ class Group implements IGroup {
 	 *
 	 * @return bool
 	 */
-	public function delete(): bool
+	#[\Override]
+    public function delete(): bool
     {
     }
 
@@ -156,7 +167,8 @@ class Group implements IGroup {
 	 * @return bool
 	 * @since 14.0.0
 	 */
-	public function canRemoveUser(): bool
+	#[\Override]
+    public function canRemoveUser(): bool
     {
     }
 
@@ -164,7 +176,8 @@ class Group implements IGroup {
 	 * @return bool
 	 * @since 14.0.0
 	 */
-	public function canAddUser(): bool
+	#[\Override]
+    public function canAddUser(): bool
     {
     }
 
@@ -172,7 +185,8 @@ class Group implements IGroup {
 	 * @return bool
 	 * @since 16.0.0
 	 */
-	public function hideFromCollaboration(): bool
+	#[\Override]
+    public function hideFromCollaboration(): bool
     {
     }
 }

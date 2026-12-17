@@ -5,11 +5,11 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\AppFramework\Utility;
 
-use ArrayAccess;
 use Closure;
-use OCP\AppFramework\QueryException;
+use OC\AppFramework\QueryException;
 use OCP\IContainer;
 use Pimple\Container;
 use Psr\Container\ContainerExceptionInterface;
@@ -25,8 +25,11 @@ use function class_exists;
 /**
  * SimpleContainer is a simple implementation of a container on basis of Pimple
  */
-class SimpleContainer implements ArrayAccess, ContainerInterface, IContainer {
+class SimpleContainer implements ContainerInterface, IContainer {
+	/** @psalm-suppress ImpureStaticProperty A static property is the only way to pass the information from config to autoload */
 	public static bool $useLazyObjects = false;
+
+	protected Container $container;
 
 	public function __construct()
     {
@@ -37,34 +40,59 @@ class SimpleContainer implements ArrayAccess, ContainerInterface, IContainer {
 	 * @param class-string<T>|string $id
 	 * @return ($id is class-string<T> ? T : mixed)
 	 */
-	public function get(string $id): mixed
+	#[\Override]
+    public function get(string $id): mixed
     {
     }
 
-	public function has(string $id): bool
+	#[\Override]
+    public function has(string $id): bool
     {
     }
 
 	/**
-	 * @inheritDoc
+	 * @template T
+	 *
+	 * Try to instantiate by using reflection to find out how to build the class.
+	 *
+	 * @param class-string<T>|string $name
 	 * @param list<class-string> $chain
+	 * @return ($name is class-string<T> ? T : mixed)
+	 * @internal
+	 * @throws ContainerExceptionInterface if the class could not be found or instantiated
 	 */
 	public function resolve(string $name, array $chain = []): mixed
     {
     }
 
 	/**
-	 * @inheritDoc
+	 * @param string $name Already sanitized name
 	 * @param list<class-string> $chain
 	 */
-	public function query(string $name, bool $autoload = true, array $chain = []): mixed
+	protected function query(string $name, bool $autoload = true, array $chain = []): mixed
     {
     }
 
+	/**
+	 * A value is stored in the container with its corresponding name
+	 *
+	 * @since 6.0.0
+	 * @internal apps should use \OCP\AppFramework\Bootstrap\IRegistrationContext::registerParameter
+	 */
 	public function registerParameter(string $name, mixed $value): void
     {
     }
 
+	/**
+	 * A service is registered in the container where a closure is passed in which will actually
+	 * create the service on demand.
+	 * In case the parameter $shared is set to true (the default usage) the once created service will remain in
+	 * memory and be reused on subsequent calls.
+	 * In case the parameter is false the service will be recreated on every call.
+	 *
+	 * @param \Closure(IContainer): mixed $closure
+	 * @internal apps should use \OCP\AppFramework\Bootstrap\IRegistrationContext::registerService
+	 */
 	public function registerService(string $name, Closure $closure, bool $shared = true): void
     {
     }
@@ -77,6 +105,10 @@ class SimpleContainer implements ArrayAccess, ContainerInterface, IContainer {
 	 * @param string $target the target that should be resolved instead
 	 */
 	public function registerAlias(string $alias, string $target): void
+    {
+    }
+
+	protected function resolveAlias(string $name): string
     {
     }
 
@@ -93,32 +125,16 @@ class SimpleContainer implements ArrayAccess, ContainerInterface, IContainer {
     }
 
 	/**
-	 * @deprecated 20.0.0 use \Psr\Container\ContainerInterface::has
+	 * @internal Used by tests
 	 */
-	public function offsetExists($id): bool
+	public function removeFromInternalContainer(string $service): void
     {
     }
 
 	/**
-	 * @deprecated 20.0.0 use \Psr\Container\ContainerInterface::get
-	 * @return mixed
+	 * @internal Used by server container on app containers
 	 */
-	#[\ReturnTypeWillChange]
-    public function offsetGet($id)
-    {
-    }
-
-	/**
-	 * @deprecated 20.0.0 use \OCP\IContainer::registerService
-	 */
-	public function offsetSet($offset, $value): void
-    {
-    }
-
-	/**
-	 * @deprecated 20.0.0
-	 */
-	public function offsetUnset($offset): void
+	public function setInInternalContainer(string $service, mixed $value): void
     {
     }
 }

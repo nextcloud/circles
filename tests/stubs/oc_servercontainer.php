@@ -6,12 +6,14 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC;
 
 use OC\AppFramework\App;
 use OC\AppFramework\DependencyInjection\DIContainer;
+use OC\AppFramework\QueryException;
 use OC\AppFramework\Utility\SimpleContainer;
-use OCP\AppFramework\QueryException;
+use Psr\Container\ContainerExceptionInterface;
 use function explode;
 use function strtolower;
 
@@ -24,7 +26,7 @@ class ServerContainer extends SimpleContainer {
 	/** @var DIContainer[] */
 	protected $appContainers;
 
-	/** @var string[] */
+	/** @var array<string,true> */
 	protected $hasNoAppContainer;
 
 	/** @var string[] */
@@ -56,7 +58,7 @@ class ServerContainer extends SimpleContainer {
 	/**
 	 * @param string $appName
 	 * @return DIContainer
-	 * @throws QueryException
+	 * @throws ContainerExceptionInterface
 	 */
 	public function getRegisteredAppContainer(string $appName): DIContainer
     {
@@ -66,13 +68,14 @@ class ServerContainer extends SimpleContainer {
 	 * @param string $namespace
 	 * @param string $sensitiveNamespace
 	 * @return DIContainer
-	 * @throws QueryException
+	 * @throws ContainerExceptionInterface
 	 */
-	protected function getAppContainer(string $namespace, string $sensitiveNamespace): DIContainer
+	protected function getAppContainer(string $sensitiveNamespace): DIContainer
     {
     }
 
-	public function has($id, bool $noRecursion = false): bool
+	#[\Override]
+    public function has($id, bool $noRecursion = false): bool
     {
     }
 
@@ -84,10 +87,10 @@ class ServerContainer extends SimpleContainer {
 	 * @psalm-template S as class-string<T>|string
 	 * @psalm-param S $name
 	 * @psalm-return (S is class-string<T> ? T : mixed)
-	 * @throws QueryException
-	 * @deprecated 20.0.0 use \Psr\Container\ContainerInterface::get
+	 * @throws ContainerExceptionInterface
 	 */
-	public function query(string $name, bool $autoload = true, array $chain = []): mixed
+	#[\Override]
+    protected function query(string $name, bool $autoload = true, array $chain = []): mixed
     {
     }
 
@@ -97,10 +100,6 @@ class ServerContainer extends SimpleContainer {
 	 * @return DIContainer|null
 	 */
 	public function getAppContainerForService(string $id): ?DIContainer
-    {
-    }
-
-	public function getWebRoot()
     {
     }
 }

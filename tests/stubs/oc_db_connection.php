@@ -6,6 +6,7 @@ declare(strict_types=1);
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\DB;
 
 use Doctrine\Common\EventManager;
@@ -24,6 +25,7 @@ use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Result;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Statement;
+use OC\DB\Middleware\ConnectionActivityNotifier;
 use OC\DB\QueryBuilder\Partitioned\PartitionedQueryBuilder;
 use OC\DB\QueryBuilder\Partitioned\PartitionSplit;
 use OC\DB\QueryBuilder\QueryBuilder;
@@ -59,6 +61,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	protected int $queriesBuilt = 0;
 	protected int $queriesExecuted = 0;
 	protected ?DbDataCollector $dbDataCollector = null;
+	/** Seconds the connection may sit idle before the next use re-verifies connectivity */
+	private const int CONNECTION_CHECK_INTERVAL = 30;
 
 	protected ?float $transactionActiveSince = null;
 
@@ -86,6 +90,7 @@ class Connection extends PrimaryReadReplicaConnection {
 			'companion_tables' => [
 				'filecache_extended',
 				'files_metadata',
+				'files_metadata_index',
 			],
 			'primary_key' => 'fileid',
 			'shard_key' => 'storage',
@@ -112,11 +117,13 @@ class Connection extends PrimaryReadReplicaConnection {
 	/**
 	 * @throws Exception
 	 */
-	public function connect($connectionName = null)
+	#[\Override]
+    public function connect($connectionName = null)
     {
     }
 
-	protected function performConnect(?string $connectionName = null): bool
+	#[\Override]
+    protected function performConnect(?string $connectionName = null): bool
     {
     }
 
@@ -141,7 +148,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	 * @return \Doctrine\DBAL\Query\QueryBuilder
 	 * @deprecated 8.0.0 please use $this->getQueryBuilder() instead
 	 */
-	public function createQueryBuilder()
+	#[\Override]
+    public function createQueryBuilder()
     {
     }
 
@@ -151,7 +159,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	 * @return \Doctrine\DBAL\Query\Expression\ExpressionBuilder
 	 * @deprecated 8.0.0 please use $this->getQueryBuilder()->expr() instead
 	 */
-	public function getExpressionBuilder()
+	#[\Override]
+    public function getExpressionBuilder()
     {
     }
 
@@ -178,7 +187,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	 * @return Statement The prepared statement.
 	 * @throws Exception
 	 */
-	public function prepare($sql, $limit = null, $offset = null): Statement
+	#[\Override]
+    public function prepare($sql, $limit = null, $offset = null): Statement
     {
     }
 
@@ -197,14 +207,16 @@ class Connection extends PrimaryReadReplicaConnection {
 	 *
 	 * @throws \Doctrine\DBAL\Exception
 	 */
-	public function executeQuery(string $sql, array $params = [], $types = [], ?QueryCacheProfile $qcp = null): Result
+	#[\Override]
+    public function executeQuery(string $sql, array $params = [], $types = [], ?QueryCacheProfile $qcp = null): Result
     {
     }
 
 	/**
 	 * @throws Exception
 	 */
-	public function executeUpdate(string $sql, array $params = [], array $types = []): int
+	#[\Override]
+    public function executeUpdate(string $sql, array $params = [], array $types = []): int
     {
     }
 
@@ -222,7 +234,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	 *
 	 * @throws \Doctrine\DBAL\Exception
 	 */
-	public function executeStatement($sql, array $params = [], array $types = []): int
+	#[\Override]
+    public function executeStatement($sql, array $params = [], array $types = []): int
     {
     }
 
@@ -243,7 +256,8 @@ class Connection extends PrimaryReadReplicaConnection {
 	 * @return int the last inserted ID.
 	 * @throws Exception
 	 */
-	public function lastInsertId($name = null): int
+	#[\Override]
+    public function lastInsertId($name = null): int
     {
     }
 
@@ -410,7 +424,6 @@ class Connection extends PrimaryReadReplicaConnection {
     {
     }
 
-
 	/**
 	 * Create the schema of the connected database
 	 *
@@ -435,15 +448,18 @@ class Connection extends PrimaryReadReplicaConnection {
     {
     }
 
-	public function beginTransaction()
+	#[\Override]
+    public function beginTransaction()
     {
     }
 
-	public function commit()
+	#[\Override]
+    public function commit()
     {
     }
 
-	public function rollBack()
+	#[\Override]
+    public function rollBack()
     {
     }
 

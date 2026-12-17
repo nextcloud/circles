@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Files\Cache;
 
 use OC\DatabaseException;
@@ -24,8 +25,6 @@ use OCP\Files\Cache\CacheEntriesRemovedEvent;
 use OCP\Files\Cache\CacheEntryInsertedEvent;
 use OCP\Files\Cache\CacheEntryRemovedEvent;
 use OCP\Files\Cache\CacheEntryUpdatedEvent;
-use OCP\Files\Cache\CacheInsertEvent;
-use OCP\Files\Cache\CacheUpdateEvent;
 use OCP\Files\Cache\ICache;
 use OCP\Files\Cache\ICacheEntry;
 use OCP\Files\Config\IUserMountCache;
@@ -62,7 +61,7 @@ class Cache implements ICache {
 	 */
 	protected array $partial = [];
 	protected string $storageId;
-	protected Storage $storageCache;
+	protected ?Storage $storageCache = null;
 	protected IMimeTypeLoader $mimetypeLoader;
 	protected IDBConnection $connection;
 	protected SystemConfig $systemConfig;
@@ -93,7 +92,8 @@ class Cache implements ICache {
 	 *
 	 * @return int
 	 */
-	public function getNumericStorageId()
+	#[\Override]
+    public function getNumericStorageId()
     {
     }
 
@@ -103,7 +103,8 @@ class Cache implements ICache {
 	 * @param string|int $file either the path of a file or folder or the file id for a file or folder
 	 * @return ICacheEntry|false the cache entry as array or false if the file is not found in the cache
 	 */
-	public function get($file)
+	#[\Override]
+    public function get($file)
     {
     }
 
@@ -133,7 +134,8 @@ class Cache implements ICache {
 	 * @return int file id
 	 * @throws \RuntimeException
 	 */
-	public function put($file, array $data)
+	#[\Override]
+    public function put($file, array $data)
     {
     }
 
@@ -146,7 +148,8 @@ class Cache implements ICache {
 	 * @return int file id
 	 * @throws \RuntimeException|Exception
 	 */
-	public function insert($file, array $data)
+	#[\Override]
+    public function insert($file, array $data)
     {
     }
 
@@ -156,7 +159,8 @@ class Cache implements ICache {
 	 * @param int $id the fileid of the existing file or folder
 	 * @param array $data [$key => $value] the metadata to update, only the fields provided in the array will be updated, non-provided values will remain unchanged
 	 */
-	public function update($id, array $data)
+	#[\Override]
+    public function update($id, array $data)
     {
     }
 
@@ -180,7 +184,8 @@ class Cache implements ICache {
 	 * @param string $file
 	 * @return int
 	 */
-	public function getId($file)
+	#[\Override]
+    public function getId($file)
     {
     }
 
@@ -190,7 +195,8 @@ class Cache implements ICache {
 	 * @param string $file
 	 * @return int
 	 */
-	public function getParentId($file)
+	#[\Override]
+    public function getParentId($file)
     {
     }
 
@@ -200,7 +206,8 @@ class Cache implements ICache {
 	 * @param string $file
 	 * @return bool
 	 */
-	public function inCache($file)
+	#[\Override]
+    public function inCache($file)
     {
     }
 
@@ -211,7 +218,8 @@ class Cache implements ICache {
 	 *
 	 * @param string $file
 	 */
-	public function remove($file)
+	#[\Override]
+    public function remove($file)
     {
     }
 
@@ -221,7 +229,8 @@ class Cache implements ICache {
 	 * @param string $source
 	 * @param string $target
 	 */
-	public function move($source, $target)
+	#[\Override]
+    public function move($source, $target)
     {
     }
 
@@ -252,7 +261,8 @@ class Cache implements ICache {
 	 * @throws DatabaseException
 	 * @throws \Exception if the given storages have an invalid id
 	 */
-	public function moveFromCache(ICache $sourceCache, $sourcePath, $targetPath)
+	#[\Override]
+    public function moveFromCache(ICache $sourceCache, $sourcePath, $targetPath)
     {
     }
 
@@ -275,7 +285,8 @@ class Cache implements ICache {
 	 *
 	 * @return int Cache::NOT_FOUND, Cache::PARTIAL, Cache::SHALLOW or Cache::COMPLETE
 	 */
-	public function getStatus($file)
+	#[\Override]
+    public function getStatus($file)
     {
     }
 
@@ -285,7 +296,8 @@ class Cache implements ICache {
 	 * @param string $pattern the search pattern using SQL search syntax (e.g. '%searchstring%')
 	 * @return ICacheEntry[] an array of cache entries where the name matches the search pattern
 	 */
-	public function search($pattern)
+	#[\Override]
+    public function search($pattern)
     {
     }
 
@@ -296,11 +308,13 @@ class Cache implements ICache {
 	 *                         where it will search for all mimetypes in the group ('image/*')
 	 * @return ICacheEntry[] an array of cache entries where the mimetype matches the search
 	 */
-	public function searchByMime($mimetype)
+	#[\Override]
+    public function searchByMime($mimetype)
     {
     }
 
-	public function searchQuery(ISearchQuery $query)
+	#[\Override]
+    public function searchQuery(ISearchQuery $query)
     {
     }
 
@@ -334,7 +348,6 @@ class Cache implements ICache {
     {
     }
 
-
 	/**
 	 * inner function because we can't add new params to the public function without breaking any child classes
 	 *
@@ -365,7 +378,8 @@ class Cache implements ICache {
 	 *
 	 * @return string|false the path of the folder or false when no folder matched
 	 */
-	public function getIncomplete()
+	#[\Override]
+    public function getIncomplete()
     {
     }
 
@@ -375,7 +389,8 @@ class Cache implements ICache {
 	 * @param int $id the file id of the file or folder to search
 	 * @return string|null the path of the file (relative to the storage) or null if a file with the given id does not exists within this cache
 	 */
-	public function getPathById($id)
+	#[\Override]
+    public function getPathById($id)
     {
     }
 
@@ -398,7 +413,8 @@ class Cache implements ICache {
 	 * @param string $path
 	 * @return string
 	 */
-	public function normalize($path)
+	#[\Override]
+    public function normalize($path)
     {
     }
 
@@ -410,15 +426,18 @@ class Cache implements ICache {
 	 * @param string $targetPath
 	 * @return int fileId of copied entry
 	 */
-	public function copyFromCache(ICache $sourceCache, ICacheEntry $sourceEntry, string $targetPath): int
+	#[\Override]
+    public function copyFromCache(ICache $sourceCache, ICacheEntry $sourceEntry, string $targetPath): int
     {
     }
 
-	public function getQueryFilterForStorage(): ISearchOperator
+	#[\Override]
+    public function getQueryFilterForStorage(): ISearchOperator
     {
     }
 
-	public function getCacheEntryFromSearchResult(ICacheEntry $rawEntry): ?ICacheEntry
+	#[\Override]
+    public function getCacheEntryFromSearchResult(ICacheEntry $rawEntry): ?ICacheEntry
     {
     }
 }

@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2019-2022 ownCloud GmbH
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Share20;
 
 use OCP\Share\IAttributes;
@@ -17,21 +18,24 @@ class ShareAttributes implements IAttributes {
 	/**
 	 * @inheritdoc
 	 */
-	public function setAttribute(string $scope, string $key, mixed $value): IAttributes
+	#[\Override]
+    public function setAttribute(string $scope, string $key, mixed $value): IAttributes
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getAttribute(string $scope, string $key): mixed
+	#[\Override]
+    public function getAttribute(string $scope, string $key): mixed
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function toArray(): array
+	#[\Override]
+    public function toArray(): array
     {
     }
 }

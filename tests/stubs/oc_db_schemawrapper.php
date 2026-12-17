@@ -1,16 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SPDX-FileCopyrightText: 2017 Nextcloud GmbH and Nextcloud contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+
 namespace OC\DB;
 
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\SchemaException as DBALSchemaException;
+use Doctrine\DBAL\Schema\Table as DBALTable;
+use OC\DB\Schema\Table;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
+use OCP\DB\Schema\SchemaException;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
 
@@ -20,11 +28,11 @@ class SchemaWrapper implements ISchemaWrapper {
 	/** @var array<string, true> */
 	protected array $tablesToDelete = [];
 
-	public function __construct(protected Connection $connection, ?Schema $schema = null)
+	public function __construct(protected readonly Connection $connection, ?Schema $schema = null)
     {
     }
 
-	public function getWrappedSchema()
+	public function getWrappedSchema(): Schema
     {
     }
 
@@ -32,86 +40,53 @@ class SchemaWrapper implements ISchemaWrapper {
     {
     }
 
-	/**
-	 * Gets all table names
-	 *
-	 * @return array
-	 */
-	public function getTableNamesWithoutPrefix()
+	#[\Override]
+    public function getTableNamesWithoutPrefix(): array
     {
     }
 
 	// Overwritten methods
 
-	/**
-	 * @return array
-	 */
-	public function getTableNames()
+	#[\Override]
+    public function getTableNames(): array
     {
     }
 
-	/**
-	 * @param string $tableName
-	 *
-	 * @return \Doctrine\DBAL\Schema\Table
-	 * @throws \Doctrine\DBAL\Schema\SchemaException
-	 */
-	public function getTable($tableName)
+	#[\Override]
+    public function getTable($tableName): ITable
     {
     }
 
 	/**
 	 * Does this schema have a table with the given name?
-	 *
-	 * @param string $tableName
-	 *
-	 * @return boolean
 	 */
-	public function hasTable($tableName)
+	#[\Override]
+    public function hasTable($tableName): bool
     {
     }
 
-	/**
-	 * Creates a new table.
-	 *
-	 * @param string $tableName
-	 * @return \Doctrine\DBAL\Schema\Table
-	 */
-	public function createTable($tableName)
+	#[\Override]
+    public function createTable($tableName): ITable
     {
     }
 
-	/**
-	 * Drops a table from the schema.
-	 *
-	 * @param string $tableName
-	 * @return \Doctrine\DBAL\Schema\Schema
-	 */
-	public function dropTable($tableName)
+	#[\Override]
+    public function dropTable($tableName): self
     {
     }
 
-	/**
-	 * Gets all tables of this schema.
-	 *
-	 * @return \Doctrine\DBAL\Schema\Table[]
-	 */
-	public function getTables()
+	#[\Override]
+    public function getTables(): array
     {
     }
 
-	/**
-	 * Gets the DatabasePlatform for the database.
-	 *
-	 * @return AbstractPlatform
-	 *
-	 * @throws Exception
-	 */
-	public function getDatabasePlatform()
+	#[\Override]
+    public function getDatabasePlatform(): AbstractPlatform
     {
     }
 
-	public function dropAutoincrementColumn(string $table, string $column): void
+	#[\Override]
+    public function dropAutoincrementColumn(string $table, string $column): void
     {
     }
 }

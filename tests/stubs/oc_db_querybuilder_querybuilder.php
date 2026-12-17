@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\DB\QueryBuilder;
 
 use Doctrine\DBAL\Query\QueryException;
@@ -49,7 +50,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *                      owncloud database prefix automatically.
 	 * @since 8.2.0
 	 */
-	public function automaticTablePrefix($enabled)
+	#[\Override]
+    public function automaticTablePrefix($enabled)
     {
     }
 
@@ -69,7 +71,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IExpressionBuilder
 	 */
-	public function expr()
+	#[\Override]
+    public function expr()
     {
     }
 
@@ -89,7 +92,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IFunctionBuilder
 	 */
-	public function func()
+	#[\Override]
+    public function func()
     {
     }
 
@@ -98,7 +102,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return integer
 	 */
-	public function getType()
+	#[\Override]
+    public function getType()
     {
     }
 
@@ -107,7 +112,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IDBConnection
 	 */
-	public function getConnection()
+	#[\Override]
+    public function getConnection()
     {
     }
 
@@ -118,18 +124,20 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @deprecated 30.0.0 This function is going to be removed with the next Doctrine/DBAL update
 	 *    and we can not fix this in our wrapper.
 	 */
-	public function getState()
+	#[\Override]
+    public function getState()
     {
     }
 
-	public function executeQuery(?IDBConnection $connection = null): IResult
+	#[\Override]
+    public function executeQuery(?IDBConnection $connection = null): IResult
     {
     }
 
-	public function executeStatement(?IDBConnection $connection = null): int
+	#[\Override]
+    public function executeStatement(?IDBConnection $connection = null): int
     {
     }
-
 
 	/**
 	 * Gets the complete SQL string formed by the current specifications of this QueryBuilder.
@@ -143,7 +151,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return string The SQL query string.
 	 */
-	public function getSQL()
+	#[\Override]
+    public function getSQL()
     {
     }
 
@@ -164,7 +173,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function setParameter($key, $value, $type = null)
+	#[\Override]
+    public function setParameter($key, $value, $type = null)
     {
     }
 
@@ -187,7 +197,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function setParameters(array $params, array $types = [])
+	#[\Override]
+    public function setParameters(array $params, array $types = [])
     {
     }
 
@@ -196,7 +207,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return array The currently defined query parameters indexed by parameter index or name.
 	 */
-	public function getParameters()
+	#[\Override]
+    public function getParameters()
     {
     }
 
@@ -207,7 +219,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return mixed The value of the bound parameter.
 	 */
-	public function getParameter($key)
+	#[\Override]
+    public function getParameter($key)
     {
     }
 
@@ -216,7 +229,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return array The currently defined query parameter types indexed by parameter index or name.
 	 */
-	public function getParameterTypes()
+	#[\Override]
+    public function getParameterTypes()
     {
     }
 
@@ -227,7 +241,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return mixed The value of the bound parameter type.
 	 */
-	public function getParameterType($key)
+	#[\Override]
+    public function getParameterType($key)
     {
     }
 
@@ -238,7 +253,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function setFirstResult($firstResult)
+	#[\Override]
+    public function setFirstResult($firstResult)
     {
     }
 
@@ -248,7 +264,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return int The position of the first result.
 	 */
-	public function getFirstResult()
+	#[\Override]
+    public function getFirstResult()
     {
     }
 
@@ -263,7 +280,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function setMaxResults($maxResults)
+	#[\Override]
+    public function setMaxResults($maxResults)
     {
     }
 
@@ -273,7 +291,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return int|null The maximum number of results.
 	 */
-	public function getMaxResults()
+	#[\Override]
+    public function getMaxResults()
     {
     }
 
@@ -292,7 +311,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * '@return $this This QueryBuilder instance.
 	 */
-	public function select(...$selects)
+	#[\Override]
+    public function select(...$selects)
     {
     }
 
@@ -311,7 +331,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function selectAlias($select, $alias): self
+	#[\Override]
+    public function selectAlias($select, $alias): self
     {
     }
 
@@ -328,7 +349,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function selectDistinct($select)
+	#[\Override]
+    public function selectDistinct($select)
     {
     }
 
@@ -347,11 +369,13 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function addSelect(...$select)
+	#[\Override]
+    public function addSelect(...$select)
     {
     }
 
-	public function getOutputColumns(): array
+	#[\Override]
+    public function getOutputColumns(): array
     {
     }
 
@@ -372,7 +396,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @return $this This QueryBuilder instance.
 	 * @since 30.0.0 Alias is deprecated and will no longer be used with the next Doctrine/DBAL update
 	 */
-	public function delete($delete = null, $alias = null)
+	#[\Override]
+    public function delete($delete = null, $alias = null)
     {
     }
 
@@ -393,7 +418,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @return $this This QueryBuilder instance.
 	 * @since 30.0.0 Alias is deprecated and will no longer be used with the next Doctrine/DBAL update
 	 */
-	public function update($update = null, $alias = null)
+	#[\Override]
+    public function update($update = null, $alias = null)
     {
     }
 
@@ -416,7 +442,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function insert($insert = null)
+	#[\Override]
+    public function insert($insert = null)
     {
     }
 
@@ -435,7 +462,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function from($from, $alias = null)
+	#[\Override]
+    public function from($from, $alias = null)
     {
     }
 
@@ -456,7 +484,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function join($fromAlias, $join, $alias, $condition = null)
+	#[\Override]
+    public function join($fromAlias, $join, $alias, $condition = null)
     {
     }
 
@@ -477,7 +506,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function innerJoin($fromAlias, $join, $alias, $condition = null)
+	#[\Override]
+    public function innerJoin($fromAlias, $join, $alias, $condition = null)
     {
     }
 
@@ -498,7 +528,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function leftJoin($fromAlias, $join, $alias, $condition = null)
+	#[\Override]
+    public function leftJoin($fromAlias, $join, $alias, $condition = null)
     {
     }
 
@@ -519,7 +550,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function rightJoin($fromAlias, $join, $alias, $condition = null)
+	#[\Override]
+    public function rightJoin($fromAlias, $join, $alias, $condition = null)
     {
     }
 
@@ -538,7 +570,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function set($key, $value)
+	#[\Override]
+    public function set($key, $value)
     {
     }
 
@@ -569,7 +602,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function where(...$predicates)
+	#[\Override]
+    public function where(...$predicates)
     {
     }
 
@@ -591,7 +625,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @see where()
 	 */
-	public function andWhere(...$where)
+	#[\Override]
+    public function andWhere(...$where)
     {
     }
 
@@ -613,7 +648,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @see where()
 	 */
-	public function orWhere(...$where)
+	#[\Override]
+    public function orWhere(...$where)
     {
     }
 
@@ -632,7 +668,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function groupBy(...$groupBys)
+	#[\Override]
+    public function groupBy(...$groupBys)
     {
     }
 
@@ -651,7 +688,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function addGroupBy(...$groupBy)
+	#[\Override]
+    public function addGroupBy(...$groupBy)
     {
     }
 
@@ -674,7 +712,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function setValue($column, $value)
+	#[\Override]
+    public function setValue($column, $value)
     {
     }
 
@@ -697,7 +736,13 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function values(array $values)
+	#[\Override]
+    public function values(array $values)
+    {
+    }
+
+	#[\Override]
+    public function addValues(array $values): self
     {
     }
 
@@ -709,7 +754,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function having(...$having)
+	#[\Override]
+    public function having(...$having)
     {
     }
 
@@ -721,7 +767,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function andHaving(...$having)
+	#[\Override]
+    public function andHaving(...$having)
     {
     }
 
@@ -733,31 +780,19 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return $this This QueryBuilder instance.
 	 */
-	public function orHaving(...$having)
+	#[\Override]
+    public function orHaving(...$having)
     {
     }
 
-	/**
-	 * Specifies an ordering for the query results.
-	 * Replaces any previously specified orderings, if any.
-	 *
-	 * @param string|IQueryFunction|ILiteral|IParameter $sort The ordering expression.
-	 * @param string $order The ordering direction.
-	 *
-	 * @return $this This QueryBuilder instance.
-	 */
-	public function orderBy(string|ILiteral|IParameter|IQueryFunction $sort, string|\SortDirection|null $order = null): self {
+	#[\Override]
+    public function orderBy(string|ILiteral|IParameter|IQueryFunction $sort, string|\SortDirection|null $order = null): self
+    {
     }
 
-	/**
-	 * Adds an ordering to the query results.
-	 *
-	 * @param string|ILiteral|IParameter|IQueryFunction $sort The ordering expression.
-	 * @param string $order The ordering direction.
-	 *
-	 * @return $this This QueryBuilder instance.
-	 */
-	public function addOrderBy(string|ILiteral|IParameter|IQueryFunction $sort, string|\SortDirection|null $order = null): self {
+	#[\Override]
+    public function addOrderBy(string|ILiteral|IParameter|IQueryFunction $sort, string|\SortDirection|null $order = null): self
+    {
     }
 
 	/**
@@ -769,7 +804,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @deprecated 30.0.0 This function is going to be removed with the next Doctrine/DBAL update
 	 *   and we can not fix this in our wrapper. Please track the details you need, outside the object.
 	 */
-	public function getQueryPart($queryPartName)
+	#[\Override]
+    public function getQueryPart($queryPartName)
     {
     }
 
@@ -780,7 +816,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @deprecated 30.0.0 This function is going to be removed with the next Doctrine/DBAL update
 	 *   and we can not fix this in our wrapper. Please track the details you need, outside the object.
 	 */
-	public function getQueryParts()
+	#[\Override]
+    public function getQueryParts()
     {
     }
 
@@ -793,7 +830,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @deprecated 30.0.0 This function is going to be removed with the next Doctrine/DBAL update
 	 *  and we can not fix this in our wrapper. Please create a new IQueryBuilder instead.
 	 */
-	public function resetQueryParts($queryPartNames = null)
+	#[\Override]
+    public function resetQueryParts($queryPartNames = null)
     {
     }
 
@@ -806,7 +844,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @deprecated 30.0.0 This function is going to be removed with the next Doctrine/DBAL update
 	 *  and we can not fix this in our wrapper. Please create a new IQueryBuilder instead.
 	 */
-	public function resetQueryPart($queryPartName)
+	#[\Override]
+    public function resetQueryPart($queryPartName)
     {
     }
 
@@ -839,7 +878,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IParameter the placeholder name used.
 	 */
-	public function createNamedParameter($value, $type = IQueryBuilder::PARAM_STR, $placeHolder = null)
+	#[\Override]
+    public function createNamedParameter($value, $type = IQueryBuilder::PARAM_STR, $placeHolder = null)
     {
     }
 
@@ -865,7 +905,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IParameter
 	 */
-	public function createPositionalParameter($value, $type = IQueryBuilder::PARAM_STR)
+	#[\Override]
+    public function createPositionalParameter($value, $type = IQueryBuilder::PARAM_STR)
     {
     }
 
@@ -885,7 +926,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IParameter
 	 */
-	public function createParameter($name)
+	#[\Override]
+    public function createParameter($name)
     {
     }
 
@@ -912,7 +954,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 *
 	 * @return IQueryFunction
 	 */
-	public function createFunction($call)
+	#[\Override]
+    public function createFunction($call)
     {
     }
 
@@ -921,7 +964,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @return int
 	 * @throws \BadMethodCallException When being called before an insert query has been run.
 	 */
-	public function getLastInsertId(): int
+	#[\Override]
+    public function getLastInsertId(): int
     {
     }
 
@@ -931,7 +975,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @param string|IQueryFunction $table
 	 * @return string
 	 */
-	public function getTableName($table)
+	#[\Override]
+    public function getTableName($table)
     {
     }
 
@@ -943,7 +988,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @param string $table
 	 * @return string
 	 */
-	public function prefixTableName(string $table): string
+	#[\Override]
+    public function prefixTableName(string $table): string
     {
     }
 
@@ -954,7 +1000,8 @@ class QueryBuilder extends TypedQueryBuilder {
 	 * @param string $tableAlias
 	 * @return string
 	 */
-	public function getColumnName($column, $tableAlias = '')
+	#[\Override]
+    public function getColumnName($column, $tableAlias = '')
     {
     }
 
@@ -972,11 +1019,13 @@ class QueryBuilder extends TypedQueryBuilder {
     {
     }
 
-	public function hintShardKey(string $column, mixed $value, bool $overwrite = false): self
+	#[\Override]
+    public function hintShardKey(string $column, mixed $value, bool $overwrite = false): self
     {
     }
 
-	public function runAcrossAllShards(): self
+	#[\Override]
+    public function runAcrossAllShards(): self
     {
     }
 

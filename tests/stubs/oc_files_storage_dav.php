@@ -421,6 +421,9 @@ class DAV extends Common {
     {
     }
 
+	/**
+	 * @return int-mask-of<Constants::PERMISSION_*>
+	 */
 	protected function parsePermissions(string $permissionsString): int
     {
     }

@@ -10,7 +10,13 @@ declare(strict_types=1);
 namespace OC\AppFramework\Bootstrap;
 
 use Closure;
+use NCU\Resource\IResourceType;
+use NCU\Resource\Permission\IPermission;
+use NCU\Resource\Permission\IRestrictionProvider;
+use NCU\Search\IAccountScopedSearchProvider;
+use OC\AppFramework\DependencyInjection\DIContainer;
 use OC\Support\CrashReport\Registry;
+use OCP\App\IAppAccessFilter;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Middleware;
@@ -28,6 +34,7 @@ use OCP\Dashboard\IWidget;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Conversion\IConversionProvider;
 use OCP\Files\Template\ICustomTemplateProvider;
+use OCP\GlobalScale\IGlobalScaleService;
 use OCP\Http\WellKnown\IHandler;
 use OCP\Mail\Provider\IProvider as IMailProvider;
 use OCP\Notification\INotifier;
@@ -39,6 +46,7 @@ use OCP\SetupCheck\ISetupCheck;
 use OCP\Share\IPublicShareTemplateProvider;
 use OCP\SpeechToText\ISpeechToTextProvider;
 use OCP\Support\CrashReport\IReporter;
+use OCP\SystemReport\ISystemReportSection;
 use OCP\Talk\ITalkBackend;
 use OCP\TaskProcessing\ITaskType;
 use OCP\Teams\ITeamResourceProvider;
@@ -49,7 +57,6 @@ use Override;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use function array_shift;
 
 class RegistrationContext {
 	public function __construct(
@@ -106,6 +113,10 @@ class RegistrationContext {
     }
 
 	public function registerSearchProvider(string $appId, string $class)
+    {
+    }
+
+	public function registerAccountScopedSearchProvider(string $appId, string $class): void
     {
     }
 
@@ -217,6 +228,13 @@ class RegistrationContext {
     }
 
 	/**
+	 * @psalm-param class-string<ISystemReportSection> $sectionClass
+	 */
+	public function registerSystemReportSection(string $appId, string $sectionClass): void
+    {
+    }
+
+	/**
 	 * @psalm-param class-string<IDeclarativeSettingsForm> $declarativeSettingsClass
 	 */
 	public function registerDeclarativeSettings(string $appId, string $declarativeSettingsClass): void
@@ -255,6 +273,41 @@ class RegistrationContext {
 	 * @psalm-param class-string<ILexicon> $configLexiconClass
 	 */
 	public function registerConfigLexicon(string $appId, string $configLexiconClass): void
+    {
+    }
+
+	/**
+	 * @param class-string<IGlobalScaleService> $class
+	 */
+	public function registerGlobalScaleService(string $class): void
+    {
+    }
+
+	/**
+	 * @param class-string<IResourceType> $class
+	 */
+	public function registerResourceType(string $appId, string $class): void
+    {
+    }
+
+	/**
+	 * @param class-string<IPermission> $class
+	 */
+	public function registerResourcePermission(string $appId, string $class): void
+    {
+    }
+
+	/**
+	 * @param class-string<IRestrictionProvider> $class
+	 */
+	public function registerResourceRestrictionProvider(string $appId, string $class): void
+    {
+    }
+
+	/**
+	 * @psalm-param class-string<IAppAccessFilter> $class
+	 */
+	public function registerAppAccessFilter(string $appId, string $class): void
     {
     }
 
@@ -298,6 +351,13 @@ class RegistrationContext {
 	 * @return ServiceRegistration<IProvider>[]
 	 */
 	public function getSearchProviders(): array
+    {
+    }
+
+	/**
+	 * @return ServiceRegistration<IAccountScopedSearchProvider>[]
+	 */
+	public function getAccountScopedSearchProviders(): array
     {
     }
 
@@ -459,6 +519,13 @@ class RegistrationContext {
     }
 
 	/**
+	 * @return ServiceRegistration<ISystemReportSection>[]
+	 */
+	public function getSystemReportSections(): array
+    {
+    }
+
+	/**
 	 * @return ServiceRegistration<ITeamResourceProvider>[]
 	 */
 	public function getTeamResourceProviders(): array
@@ -509,6 +576,41 @@ class RegistrationContext {
 	 * @return ILexicon|null
 	 */
 	public function getConfigLexicon(string $appId): ?ILexicon
+    {
+    }
+
+	/**
+	 * @return ?class-string<IGlobalScaleService>
+	 */
+	public function getGlobalScaleService(): ?string
+    {
+    }
+
+	/**
+	 * @return list<ServiceRegistration<IResourceType>>
+	 */
+	public function getResourceTypes(): array
+    {
+    }
+
+	/**
+	 * @return list<ServiceRegistration<IPermission>>
+	 */
+	public function getResourcePermissions(): array
+    {
+    }
+
+	/**
+	 * @return list<ServiceRegistration<IRestrictionProvider>>
+	 */
+	public function getResourceRestrictionProviders(): array
+    {
+    }
+
+	/**
+	 * @return ServiceRegistration<IAppAccessFilter>[]
+	 */
+	public function getAppAccessFilters(): array
     {
     }
 }

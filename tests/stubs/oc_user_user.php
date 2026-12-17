@@ -5,16 +5,18 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\User;
 
 use InvalidArgumentException;
 use OC\Accounts\AccountManager;
 use OC\Avatar\AvatarManager;
-use OC\Hooks\Emitter;
 use OCP\Accounts\IAccountManager;
 use OCP\Comments\ICommentsManager;
+use OCP\Config\IUserConfig;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\FileInfo;
+use OCP\Files\IRootFolder;
 use OCP\Group\Events\BeforeUserRemovedEvent;
 use OCP\Group\Events\UserRemovedEvent;
 use OCP\IAvatarManager;
@@ -26,7 +28,9 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserBackend;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Security\ICredentialsManager;
 use OCP\Server;
+use OCP\Support\Subscription\IAssertion;
 use OCP\User\Backend\IGetHomeBackend;
 use OCP\User\Backend\IPasswordHashBackend;
 use OCP\User\Backend\IPropertyPermissionBackend;
@@ -44,58 +48,78 @@ use OCP\UserInterface;
 use OCP\Util;
 use Psr\Log\LoggerInterface;
 
-use function json_decode;
-use function json_encode;
-
 class User implements IUser {
-	private const CONFIG_KEY_MANAGERS = 'manager';
+	private const string CONFIG_KEY_MANAGERS = 'manager';
 	protected ?IAccountManager $accountManager = null;
 
-	public function __construct(private string $uid, private ?UserInterface $backend, private IEventDispatcher $dispatcher, private Emitter|Manager|null $emitter = null, ?IConfig $config = null, $urlGenerator = null)
+	public function __construct(
+        /** @var non-empty-string $uid */
+        private string $uid,
+        private ?UserInterface $backend,
+        private IEventDispatcher $dispatcher,
+        ?IConfig $config = null,
+        ?IUserConfig $userConfig = null,
+        ?IURLGenerator $urlGenerator = null,
+        ?IAssertion $assertion = null
+    )
     {
     }
 
-	public function getUID(): string
+	#[\Override]
+    public function getUID(): string
     {
     }
 
 	/**
 	 * Get the display name for the user, if no specific display name is set it will fallback to the user id
 	 */
-	public function getDisplayName(): string
+	#[\Override]
+    public function getDisplayName(): string
     {
     }
 
 	/**
-	 * Set the displayname for the user
+	 * Stored display name, or an empty string when none is set.
+	 */
+	#[\Override]
+    public function getDisplayLabel(): string
+    {
+    }
+
+	/**
+	 * Set the display name for the user.
 	 *
 	 * @param string $displayName
 	 *
 	 * @since 25.0.0 Throw InvalidArgumentException
 	 * @throws \InvalidArgumentException
 	 */
-	public function setDisplayName($displayName): bool
+	#[\Override]
+    public function setDisplayName($displayName): bool
     {
     }
 
 	/**
 	 * @inheritDoc
 	 */
-	public function setEMailAddress($mailAddress): void
+	#[\Override]
+    public function setEMailAddress($mailAddress): void
     {
     }
 
 	/**
 	 * @inheritDoc
 	 */
-	public function setSystemEMailAddress(string $mailAddress): void
+	#[\Override]
+    public function setSystemEMailAddress(string $mailAddress): void
     {
     }
 
 	/**
 	 * @inheritDoc
 	 */
-	public function setPrimaryEMailAddress(string $mailAddress): void
+	#[\Override]
+    public function setPrimaryEMailAddress(string $mailAddress): void
     {
     }
 
@@ -103,7 +127,8 @@ class User implements IUser {
 	 * returns the timestamp of the user's last login or 0 if the user did never
 	 * login
 	 */
-	public function getLastLogin(): int
+	#[\Override]
+    public function getLastLogin(): int
     {
     }
 
@@ -111,21 +136,24 @@ class User implements IUser {
 	 * returns the timestamp of the user's last login or 0 if the user did never
 	 * login
 	 */
-	public function getFirstLogin(): int
+	#[\Override]
+    public function getFirstLogin(): int
     {
     }
 
 	/**
 	 * updates the timestamp of the most recent login of this user
 	 */
-	public function updateLastLoginTimestamp(): bool
+	#[\Override]
+    public function updateLastLoginTimestamp(): bool
     {
     }
 
 	/**
 	 * Delete the user
 	 */
-	public function delete(): bool
+	#[\Override]
+    public function delete(): bool
     {
     }
 
@@ -135,72 +163,83 @@ class User implements IUser {
 	 * @param string $password
 	 * @param string $recoveryPassword for the encryption app to reset encryption keys
 	 */
-	public function setPassword($password, $recoveryPassword = null): bool
+	#[\Override]
+    public function setPassword($password, $recoveryPassword = null): bool
     {
     }
 
-	public function getPasswordHash(): ?string
+	#[\Override]
+    public function getPasswordHash(): ?string
     {
     }
 
-	public function setPasswordHash(string $passwordHash): bool
+	#[\Override]
+    public function setPasswordHash(string $passwordHash): bool
     {
     }
 
 	/**
 	 * Get the users home folder to mount
 	 */
-	public function getHome(): string
+	#[\Override]
+    public function getHome(): string
     {
     }
 
 	/**
 	 * Get the name of the backend class the user is connected with
 	 */
-	public function getBackendClassName(): string
+	#[\Override]
+    public function getBackendClassName(): string
     {
     }
 
-	public function getBackend(): ?UserInterface
+	#[\Override]
+    public function getBackend(): ?UserInterface
     {
     }
 
-	public function canChangeAvatar(): bool
+	#[\Override]
+    public function canChangeAvatar(): bool
     {
     }
 
-	public function canChangePassword(): bool
+	#[\Override]
+    public function canChangePassword(): bool
     {
     }
 
-	public function canChangeDisplayName(): bool
+	#[\Override]
+    public function canChangeDisplayName(): bool
     {
     }
 
-	public function canChangeEmail(): bool
+	#[\Override]
+    public function canChangeEmail(): bool
     {
     }
 
 	/**
 	 * @param IAccountManager::PROPERTY_*|IAccountManager::COLLECTION_* $property
 	 */
-	public function canEditProperty(string $property): bool
+	#[\Override]
+    public function canEditProperty(string $property): bool
     {
     }
 
 	/**
 	 * Check if the user is enabled
 	 */
-	public function isEnabled(): bool
+	#[\Override]
+    public function isEnabled(): bool
     {
     }
 
 	/**
 	 * set the enabled status for the user
-	 *
-	 * @return void
 	 */
-	public function setEnabled(bool $enabled = true)
+	#[\Override]
+    public function setEnabled(bool $enabled = true): void
     {
     }
 
@@ -209,21 +248,18 @@ class User implements IUser {
 	 *
 	 * @since 9.0.0
 	 */
-	public function getEMailAddress(): ?string
+	#[\Override]
+    public function getEMailAddress(): ?string
     {
     }
 
-	/**
-	 * @inheritDoc
-	 */
-	public function getSystemEMailAddress(): ?string
+	#[\Override]
+    public function getSystemEMailAddress(): ?string
     {
     }
 
-	/**
-	 * @inheritDoc
-	 */
-	public function getPrimaryEMailAddress(): ?string
+	#[\Override]
+    public function getPrimaryEMailAddress(): ?string
     {
     }
 
@@ -232,11 +268,13 @@ class User implements IUser {
 	 *
 	 * @since 9.0.0
 	 */
-	public function getQuota(): string
+	#[\Override]
+    public function getQuota(): string
     {
     }
 
-	public function getQuotaBytes(): int|float
+	#[\Override]
+    public function getQuotaBytes(): int|float
     {
     }
 
@@ -247,15 +285,18 @@ class User implements IUser {
 	 * @throws InvalidArgumentException
 	 * @since 9.0.0
 	 */
-	public function setQuota($quota): void
+	#[\Override]
+    public function setQuota($quota): void
     {
     }
 
-	public function getManagerUids(): array
+	#[\Override]
+    public function getManagerUids(): array
     {
     }
 
-	public function setManagerUids(array $uids): void
+	#[\Override]
+    public function setManagerUids(array $uids): void
     {
     }
 
@@ -265,7 +306,8 @@ class User implements IUser {
 	 * @param int $size
 	 * @since 9.0.0
 	 */
-	public function getAvatarImage($size): ?IImage
+	#[\Override]
+    public function getAvatarImage($size): ?IImage
     {
     }
 
@@ -274,7 +316,8 @@ class User implements IUser {
 	 *
 	 * @since 9.0.0
 	 */
-	public function getCloudId(): string
+	#[\Override]
+    public function getCloudId(): string
     {
     }
 
