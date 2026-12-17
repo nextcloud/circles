@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC;
 
 use OCP\IConfig;
@@ -41,6 +42,8 @@ class SystemConfig {
 		'trusted_proxies' => true,
 		'preview_imaginary_url' => true,
 		'preview_imaginary_key' => true,
+		'preview_ffmpeg_address' => true,
+		'preview_ffmpeg_key' => true,
 		'proxyuserpwd' => true,
 		'sentry.dsn' => true,
 		'sentry.public-dsn' => true,
@@ -107,6 +110,9 @@ class SystemConfig {
 				],
 			],
 		],
+		'eurooffice' => [
+			'jwt_secret' => true,
+		],
 		'onlyoffice' => [
 			'jwt_secret' => true,
 		],
@@ -130,8 +136,9 @@ class SystemConfig {
 	 *
 	 * @param string $key the key of the value, under which will be saved
 	 * @param mixed $value the value that should be stored
+	 * @return bool True if config.php was changed, false if it already contained the value
 	 */
-	public function setValue($key, $value)
+	public function setValue($key, $value): bool
     {
     }
 

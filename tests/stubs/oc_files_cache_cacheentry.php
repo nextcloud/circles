@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Files\Cache;
 
 use OCP\Files\Cache\ICacheEntry;
@@ -18,91 +19,107 @@ class CacheEntry implements ICacheEntry {
 	) {
 	}
 
-	public function offsetSet($offset, $value): void
+	#[\Override]
+    public function offsetSet($offset, $value): void
     {
     }
 
-	public function offsetExists($offset): bool
+	#[\Override]
+    public function offsetExists($offset): bool
     {
     }
 
-	public function offsetUnset($offset): void
+	#[\Override]
+    public function offsetUnset($offset): void
     {
     }
 
 	/**
 	 * @return mixed
 	 */
-	#[\ReturnTypeWillChange]
+	#[\Override]
+    #[\ReturnTypeWillChange]
     public function offsetGet($offset)
     {
     }
 
-	public function getId()
+	#[\Override]
+    public function getId()
     {
     }
 
-	public function getStorageId()
+	#[\Override]
+    public function getStorageId()
     {
     }
 
-
-	public function getPath()
+	#[\Override]
+    public function getPath()
     {
     }
 
-
-	public function getName()
+	#[\Override]
+    public function getName()
     {
     }
 
-
-	public function getMimeType(): string
+	#[\Override]
+    public function getMimeType(): string
     {
     }
 
-
-	public function getMimePart()
+	#[\Override]
+    public function getMimePart()
     {
     }
 
-	public function getSize()
+	#[\Override]
+    public function getSize()
     {
     }
 
-	public function getMTime()
+	#[\Override]
+    public function getMTime()
     {
     }
 
-	public function getStorageMTime()
+	#[\Override]
+    public function getStorageMTime()
     {
     }
 
-	public function getEtag()
+	#[\Override]
+    public function getEtag()
     {
     }
 
-	public function getPermissions(): int
+	#[\Override]
+    public function getPermissions(): int
     {
     }
 
-	public function isEncrypted()
+	#[\Override]
+    public function isEncrypted()
     {
     }
 
-	public function getMetadataEtag(): ?string
+	#[\Override]
+    public function getMetadataEtag(): ?string
     {
     }
 
-	public function getCreationTime(): ?int
+	#[\Override]
+    public function getCreationTime(): ?int
     {
     }
 
-	public function getUploadTime(): ?int
+	#[\Override]
+    public function getUploadTime(): ?int
     {
     }
 
-	public function getParentId(): int
+	#[\Override]
+    public function getParentId(): int
     {
     }
 
@@ -114,7 +131,8 @@ class CacheEntry implements ICacheEntry {
     {
     }
 
-	public function getUnencryptedSize(): int
+	#[\Override]
+    public function getUnencryptedSize(): int
     {
     }
 }

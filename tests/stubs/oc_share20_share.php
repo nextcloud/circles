@@ -1,10 +1,11 @@
 <?php
 
 /**
- * SPDX-FileCopyrightText: 2016-2024 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-FileCopyrightText: 2016-2026 Nextcloud GmbH and Nextcloud contributors
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Share20;
 
 use OCP\Constants;
@@ -15,11 +16,13 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\IUserManager;
+use OCP\Security\IHasher;
 use OCP\Server;
 use OCP\Share\Exceptions\IllegalIDChangeException;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use OCP\User\Exceptions\UserNotFoundException;
 use Override;
 
 class Share implements IShare {
@@ -50,6 +53,11 @@ class Share implements IShare {
     }
 
 	#[Override]
+    public function getProviderId(): string
+    {
+    }
+
+	#[Override]
     public function setNode(Node $node): self
     {
     }
@@ -62,376 +70,449 @@ class Share implements IShare {
 	/**
 	 * @inheritdoc
 	 */
-	public function setNodeId($fileId)
+	#[\Override]
+    public function setNodeId($fileId)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getNodeId(): int
+	#[\Override]
+    public function getNodeId(): int
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setNodeType($type)
+	#[\Override]
+    public function setNodeType($type)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getNodeType()
+	#[\Override]
+    public function getNodeType()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setShareType($shareType)
+	#[\Override]
+    public function setShareType($shareType)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getShareType()
+	#[\Override]
+    public function getShareType()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setSharedWith($sharedWith)
+	#[\Override]
+    public function setSharedWith($sharedWith)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getSharedWith()
+	#[\Override]
+    public function getSharedWith()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setSharedWithDisplayName($displayName)
+	#[\Override]
+    public function setSharedWithDisplayName($displayName)
+    {
+    }
+
+	/**
+	 * @param callable(IShare):?string $callback
+	 * @return $this
+	 */
+	public function setSharedWithDisplayNameCallback(callable $callback)
+    {
+    }
+
+	#[\Override]
+    public function getSharedWithDisplayName()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getSharedWithDisplayName()
+	#[\Override]
+    public function setSharedWithAvatar($src)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setSharedWithAvatar($src)
+	#[\Override]
+    public function getSharedWithAvatar()
+    {
+    }
+
+	#[\Override]
+    public function setPermissions(int $permissions): self
+    {
+    }
+
+	#[\Override]
+    public function getPermissions(): int
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getSharedWithAvatar()
+	#[\Override]
+    public function newAttributes(): IAttributes
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setPermissions($permissions)
+	#[\Override]
+    public function setAttributes(?IAttributes $attributes)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getPermissions()
+	#[\Override]
+    public function getAttributes(): ?IAttributes
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function newAttributes(): IAttributes
+	#[\Override]
+    public function setStatus(int $status): IShare
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setAttributes(?IAttributes $attributes)
+	#[\Override]
+    public function getStatus(): ?int
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getAttributes(): ?IAttributes
+	#[\Override]
+    public function setNote($note)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setStatus(int $status): IShare
+	#[\Override]
+    public function getNote()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getStatus(): int
+	#[\Override]
+    public function setLabel($label)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setNote($note)
+	#[\Override]
+    public function getLabel()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getNote()
+	#[\Override]
+    public function setExpirationDate($expireDate)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setLabel($label)
+	#[\Override]
+    public function getExpirationDate()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getLabel()
+	#[\Override]
+    public function setNoExpirationDate(bool $noExpirationDate)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setExpirationDate($expireDate)
+	#[\Override]
+    public function getNoExpirationDate(): bool
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getExpirationDate()
+	#[\Override]
+    public function isExpired()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setNoExpirationDate(bool $noExpirationDate)
+	#[\Override]
+    public function setSharedBy($sharedBy)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getNoExpirationDate(): bool
+	#[\Override]
+    public function getSharedBy()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function isExpired()
+	#[\Override]
+    public function setShareOwner($shareOwner)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setSharedBy($sharedBy)
+	#[\Override]
+    public function getShareOwner()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getSharedBy()
+	#[\Override]
+    public function setPassword($password)
+    {
+    }
+
+	#[\Override]
+    public function setPasswordHash(string $passwordHash): IShare
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setShareOwner($shareOwner)
+	#[\Override]
+    public function getPassword()
+    {
+    }
+
+	#[\Override]
+    public function isPasswordHashed(): bool
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getShareOwner()
+	#[\Override]
+    public function isPasswordProtected(): bool
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setPassword($password)
-    {
-    }
-
-	public function setPasswordHash(string $passwordHash): IShare
-    {
-    }
-
-	/**
-	 * @inheritdoc
-	 */
-	public function getPassword()
-    {
-    }
-
-	public function isPasswordHashed(): bool
+	#[\Override]
+    public function setPasswordExpirationTime(?\DateTimeInterface $passwordExpirationTime = null): IShare
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setPasswordExpirationTime(?\DateTimeInterface $passwordExpirationTime = null): IShare
+	#[\Override]
+    public function getPasswordExpirationTime(): ?\DateTimeInterface
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getPasswordExpirationTime(): ?\DateTimeInterface
+	#[\Override]
+    public function setSendPasswordByTalk(bool $sendPasswordByTalk)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setSendPasswordByTalk(bool $sendPasswordByTalk)
+	#[\Override]
+    public function getSendPasswordByTalk(): bool
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getSendPasswordByTalk(): bool
+	#[\Override]
+    public function setToken($token)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setToken($token)
+	#[\Override]
+    public function getToken()
+    {
+    }
+
+	#[\Override]
+    public function setParent(int $parent): self
+    {
+    }
+
+	#[\Override]
+    public function getParent(): ?int
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getToken()
+	#[\Override]
+    public function setTarget($target)
     {
     }
 
-	public function setParent(int $parent): self
-    {
-    }
-
-	public function getParent(): ?int
+	/**
+	 * Return the original target, if this share was moved
+	 */
+	#[\Override]
+    public function getOriginalTarget(): ?string
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setTarget($target)
+	#[\Override]
+    public function getTarget()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getTarget()
+	#[\Override]
+    public function setShareTime(\DateTime $shareTime)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setShareTime(\DateTime $shareTime)
+	#[\Override]
+    public function getShareTime()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getShareTime()
+	#[\Override]
+    public function setMailSend($mailSend)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setMailSend($mailSend)
+	#[\Override]
+    public function getMailSend()
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function getMailSend()
+	#[\Override]
+    public function setNodeCacheEntry(ICacheEntry $entry)
     {
     }
 
 	/**
 	 * @inheritdoc
 	 */
-	public function setNodeCacheEntry(ICacheEntry $entry)
+	#[\Override]
+    public function getNodeCacheEntry()
     {
     }
 
-	/**
-	 * @inheritdoc
-	 */
-	public function getNodeCacheEntry()
+	#[\Override]
+    public function setHideDownload(bool $hide): IShare
     {
     }
 
-	public function setHideDownload(bool $hide): IShare
+	#[\Override]
+    public function getHideDownload(): bool
     {
     }
 
-	public function getHideDownload(): bool
+	#[\Override]
+    public function setReminderSent(bool $reminderSent): IShare
     {
     }
 
-	public function setReminderSent(bool $reminderSent): IShare
+	#[\Override]
+    public function getReminderSent(): bool
     {
     }
 
-	public function getReminderSent(): bool
+	#[\Override]
+    public function canDownload(): bool
     {
     }
 
-	public function canDownload(): bool
-    {
-    }
-
-	public function canSeeContent(): bool
+	#[\Override]
+    public function canSeeContent(): bool
     {
     }
 }

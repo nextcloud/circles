@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Files\Mount;
 
 use OC\Files\Filesystem;
@@ -54,7 +55,8 @@ class MountPoint implements IMountPoint {
 	 *
 	 * @return string
 	 */
-	public function getMountPoint()
+	#[\Override]
+    public function getMountPoint()
     {
     }
 
@@ -63,28 +65,32 @@ class MountPoint implements IMountPoint {
 	 *
 	 * @param string $mountPoint new mount point
 	 */
-	public function setMountPoint($mountPoint)
+	#[\Override]
+    public function setMountPoint($mountPoint)
     {
     }
 
 	/**
 	 * @return IStorage|null
 	 */
-	public function getStorage()
+	#[\Override]
+    public function getStorage()
     {
     }
 
 	/**
 	 * @return string|null
 	 */
-	public function getStorageId()
+	#[\Override]
+    public function getStorageId()
     {
     }
 
 	/**
 	 * @return int
 	 */
-	public function getNumericStorageId()
+	#[\Override]
+    public function getNumericStorageId()
     {
     }
 
@@ -92,14 +98,16 @@ class MountPoint implements IMountPoint {
 	 * @param string $path
 	 * @return string
 	 */
-	public function getInternalPath($path)
+	#[\Override]
+    public function getInternalPath($path)
     {
     }
 
 	/**
 	 * @param callable $wrapper
 	 */
-	public function wrapStorage($wrapper)
+	#[\Override]
+    public function wrapStorage($wrapper)
     {
     }
 
@@ -110,7 +118,8 @@ class MountPoint implements IMountPoint {
 	 * @param mixed $default Default value for the mount option
 	 * @return mixed
 	 */
-	public function getOption($name, $default)
+	#[\Override]
+    public function getOption($name, $default)
     {
     }
 
@@ -119,7 +128,8 @@ class MountPoint implements IMountPoint {
 	 *
 	 * @return array
 	 */
-	public function getOptions()
+	#[\Override]
+    public function getOptions()
     {
     }
 
@@ -128,19 +138,23 @@ class MountPoint implements IMountPoint {
 	 *
 	 * @return int
 	 */
-	public function getStorageRootId()
+	#[\Override]
+    public function getStorageRootId()
     {
     }
 
-	public function getMountId()
+	#[\Override]
+    public function getMountId()
     {
     }
 
-	public function getMountType()
+	#[\Override]
+    public function getMountType()
     {
     }
 
-	public function getMountProvider(): string
+	#[\Override]
+    public function getMountProvider(): string
     {
     }
 }

@@ -9,17 +9,15 @@ declare(strict_types=1);
 
 namespace OC\AppFramework\Bootstrap;
 
+use OC\App\AppManager;
+use OC\Server;
 use OC\Support\CrashReport\Registry;
-use OC_App;
 use OCP\App\AppPathNotFoundException;
-use OCP\App\IAppManager;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootstrap;
-use OCP\AppFramework\QueryException;
 use OCP\Dashboard\IManager;
 use OCP\Diagnostics\IEventLogger;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IServerContainer;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -29,12 +27,12 @@ use function in_array;
 
 class Coordinator {
 	public function __construct(
-		private IServerContainer $serverContainer,
+		private Server $serverContainer,
 		private Registry $registry,
 		private IManager $dashboardManager,
 		private IEventDispatcher $eventDispatcher,
 		private IEventLogger $eventLogger,
-		private IAppManager $appManager,
+		private AppManager $appManager,
 		private LoggerInterface $logger,
 	) {
 	}
@@ -55,7 +53,7 @@ class Coordinator {
     {
     }
 
-	public function isBootable(string $appId)
+	public function isBootable(string $appId): bool
     {
     }
 }

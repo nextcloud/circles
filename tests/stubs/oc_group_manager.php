@@ -5,6 +5,7 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\Group;
 
 use OC\Hooks\PublicEmitter;
@@ -18,11 +19,11 @@ use OCP\Group\Backend\IGroupDetailsBackend;
 use OCP\Group\Events\BeforeGroupCreatedEvent;
 use OCP\Group\Events\GroupCreatedEvent;
 use OCP\GroupInterface;
-use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IUserSession;
 use OCP\Security\Ip\IRemoteAddress;
 use OCP\Server;
 use Psr\Log\LoggerInterface;
@@ -33,20 +34,15 @@ use function is_string;
  *
  * Hooks available in scope \OC\Group:
  * - preAddUser(\OC\Group\Group $group, \OC\User\User $user)
- * - postAddUser(\OC\Group\Group $group, \OC\User\User $user)
  * - preRemoveUser(\OC\Group\Group $group, \OC\User\User $user)
- * - postRemoveUser(\OC\Group\Group $group, \OC\User\User $user)
  * - preDelete(\OC\Group\Group $group)
- * - postDelete(\OC\Group\Group $group)
- * - preCreate(string $groupId)
- * - postCreate(\OC\Group\Group $group)
  *
  * @package OC\Group
  */
 class Manager extends PublicEmitter implements IGroupManager {
-	private const MAX_GROUP_LENGTH = 255;
+	private const int MAX_GROUP_LENGTH = 255;
 
-	public function __construct(private \OC\User\Manager $userManager, private IEventDispatcher $dispatcher, private LoggerInterface $logger, ICacheFactory $cacheFactory, private IRemoteAddress $remoteAddress)
+	public function __construct(private \OC\User\Manager $userManager, private IEventDispatcher $dispatcher, private LoggerInterface $logger, private DisplayNameCache $displayNameCache, private IRemoteAddress $remoteAddress, private IUserSession $userSession)
     {
     }
 
@@ -56,18 +52,26 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $backendClass Full classname including complete namespace
 	 * @return bool
 	 */
-	public function isBackendUsed($backendClass)
+	#[\Override]
+    public function isBackendUsed($backendClass)
     {
     }
 
 	/**
 	 * @param GroupInterface $backend
 	 */
-	public function addBackend($backend)
+	#[\Override]
+    public function addBackend($backend)
     {
     }
 
-	public function clearBackends()
+	#[\Override]
+    public function removeBackend(GroupInterface $backend): void
+    {
+    }
+
+	#[\Override]
+    public function clearBackends()
     {
     }
 
@@ -76,10 +80,10 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 *
 	 * @return GroupInterface[]
 	 */
-	public function getBackends()
+	#[\Override]
+    public function getBackends()
     {
     }
-
 
 	protected function clearCaches()
     {
@@ -89,7 +93,8 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $gid
 	 * @return IGroup|null
 	 */
-	public function get($gid)
+	#[\Override]
+    public function get($gid)
     {
     }
 
@@ -109,7 +114,7 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param array<string, string> $displayNames Array containing already know display name for a groupId
 	 * @return array<string, IGroup>
 	 */
-	protected function getGroupsObjects(array $gids, array $displayNames = []): array
+	public function getGroupsObjects(array $gids, array $displayNames = []): array
     {
     }
 
@@ -117,7 +122,8 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $gid
 	 * @return bool
 	 */
-	public function groupExists($gid)
+	#[\Override]
+    public function groupExists($gid)
     {
     }
 
@@ -125,11 +131,13 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $gid
 	 * @return IGroup|null
 	 */
-	public function createGroup($gid)
+	#[\Override]
+    public function createGroup($gid)
     {
     }
 
-	public function search(string $search, ?int $limit = null, ?int $offset = 0)
+	#[\Override]
+    public function search(string $search, ?int $limit = null, ?int $offset = 0)
     {
     }
 
@@ -137,7 +145,8 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param IUser|null $user
 	 * @return array<string, IGroup>
 	 */
-	public function getUserGroups(?IUser $user = null): array
+	#[\Override]
+    public function getUserGroups(?IUser $user = null): array
     {
     }
 
@@ -155,11 +164,13 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $userId
 	 * @return bool if admin
 	 */
-	public function isAdmin($userId)
+	#[\Override]
+    public function isAdmin($userId)
     {
     }
 
-	public function isDelegatedAdmin(string $userId): bool
+	#[\Override]
+    public function isDelegatedAdmin(string $userId): bool
     {
     }
 
@@ -170,11 +181,13 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $group
 	 * @return bool if in group
 	 */
-	public function isInGroup($userId, $group)
+	#[\Override]
+    public function isInGroup($userId, $group)
     {
     }
 
-	public function getUserGroupIds(IUser $user): array
+	#[\Override]
+    public function getUserGroupIds(IUser $user): array
     {
     }
 
@@ -182,7 +195,8 @@ class Manager extends PublicEmitter implements IGroupManager {
 	 * @param string $groupId
 	 * @return ?string
 	 */
-	public function getDisplayName(string $groupId): ?string
+	#[\Override]
+    public function getDisplayName(string $groupId): ?string
     {
     }
 
@@ -196,7 +210,8 @@ class Manager extends PublicEmitter implements IGroupManager {
     {
     }
 
-	public function displayNamesInGroup($gid, $search = '', $limit = -1, $offset = 0)
+	#[\Override]
+    public function displayNamesInGroup($gid, $search = '', $limit = -1, $offset = 0)
     {
     }
 

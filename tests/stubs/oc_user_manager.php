@@ -5,13 +5,16 @@
  * SPDX-FileCopyrightText: 2016 ownCloud, Inc.
  * SPDX-License-Identifier: AGPL-3.0-only
  */
+
 namespace OC\User;
 
 use OC\Hooks\PublicEmitter;
+use OC\KnownUser\KnownUserService;
 use OC\Memcache\WithLocalCache;
 use OCP\Config\IUserConfig;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Federation\ICloudId;
 use OCP\HintException;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -19,6 +22,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroup;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserBackend;
 use OCP\IUserManager;
@@ -29,26 +33,23 @@ use OCP\User\Backend\ICheckPasswordBackend;
 use OCP\User\Backend\ICountMappedUsersBackend;
 use OCP\User\Backend\ICountUsersBackend;
 use OCP\User\Backend\IGetRealUIDBackend;
+use OCP\User\Backend\IGetUserNameFromLoginNameBackend;
 use OCP\User\Backend\ILimitAwareCountUsersBackend;
 use OCP\User\Backend\IProvideEnabledStateBackend;
 use OCP\User\Backend\ISearchKnownUsersBackend;
 use OCP\User\Events\BeforeUserCreatedEvent;
 use OCP\User\Events\UserCreatedEvent;
+use OCP\User\Events\UserDeletedEvent;
+use OCP\User\Exceptions\UserNotFoundException;
 use OCP\UserInterface;
 use OCP\Util;
+use Override;
 use Psr\Log\LoggerInterface;
 
 /**
  * Class Manager
  *
  * Hooks available in scope \OC\User:
- * - preSetPassword(\OC\User\User $user, string $password, string $recoverPassword)
- * - postSetPassword(\OC\User\User $user, string $password, string $recoverPassword)
- * - preDelete(\OC\User\User $user)
- * - postDelete(\OC\User\User $user)
- * - preCreateUser(string $uid, string $password)
- * - postCreateUser(\OC\User\User $user, string $password)
- * - change(\OC\User\User $user)
  * - assignedUserId(string $uid)
  * - preUnassignedUserId(string $uid)
  * - postUnassignedUserId(string $uid)
@@ -65,33 +66,37 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * Get the active backends
 	 * @return UserInterface[]
 	 */
-	public function getBackends(): array
+	#[\Override]
+    public function getBackends(): array
     {
     }
 
-	public function registerBackend(UserInterface $backend): void
+	#[\Override]
+    public function registerBackend(UserInterface $backend): void
     {
     }
 
-	public function removeBackend(UserInterface $backend): void
+	#[\Override]
+    public function removeBackend(UserInterface $backend): void
     {
     }
 
-	public function clearBackends(): void
+	#[\Override]
+    public function clearBackends(): void
     {
     }
 
 	/**
-	 * get a user by user id
-	 *
-	 * @param string $uid
-	 * @return User|null Either the user or null if the specified user does not exist
+	 * {@inheritDoc}
+	 * @param list<string> $excludeBackends A list of IUserBackend::getBackendName() that need to be excluded from the search.
 	 */
-	public function get($uid)
+	#[\Override]
+    public function get($uid, array $excludeBackends = []): ?IUser
     {
     }
 
-	public function getDisplayName(string $uid): ?string
+	#[\Override]
+    public function getDisplayName(string $uid): ?string
     {
     }
 
@@ -107,13 +112,8 @@ class Manager extends PublicEmitter implements IUserManager {
     {
     }
 
-	/**
-	 * check if a user exists
-	 *
-	 * @param string $uid
-	 * @return bool
-	 */
-	public function userExists($uid)
+	#[\Override]
+    public function userExists(string $uid, array $excludeBackends = []): bool
     {
     }
 
@@ -124,7 +124,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @param string $password
 	 * @return IUser|false the User object on success, false otherwise
 	 */
-	public function checkPassword($loginName, $password)
+	#[\Override]
+    public function checkPassword($loginName, $password)
     {
     }
 
@@ -140,18 +141,21 @@ class Manager extends PublicEmitter implements IUserManager {
     {
     }
 
-	public function search($pattern, $limit = null, $offset = null)
+	#[\Override]
+    public function search($pattern, $limit = null, $offset = null)
     {
     }
 
-	public function searchDisplayName($pattern, $limit = null, $offset = null)
+	#[\Override]
+    public function searchDisplayName($pattern, $limit = null, $offset = null)
     {
     }
 
 	/**
 	 * @return IUser[]
 	 */
-	public function getDisabledUsers(?int $limit = null, int $offset = 0, string $search = ''): array
+	#[\Override]
+    public function getDisabledUsers(?int $limit = null, int $offset = 0, string $search = ''): array
     {
     }
 
@@ -164,7 +168,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @param int|null $offset
 	 * @return IUser[]
 	 */
-	public function searchKnownUsersByDisplayName(string $searcher, string $pattern, ?int $limit = null, ?int $offset = null): array
+	#[\Override]
+    public function searchKnownUsersByDisplayName(string $searcher, string $pattern, ?int $limit = null, ?int $offset = null): array
     {
     }
 
@@ -175,7 +180,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @throws \InvalidArgumentException
 	 * @throws HintException
 	 */
-	public function createUser($uid, $password): IUser|false
+	#[\Override]
+    public function createUser($uid, $password): IUser|false
     {
     }
 
@@ -184,7 +190,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @param string $password
 	 * @throws \InvalidArgumentException
 	 */
-	public function createUserFromBackend($uid, $password, UserInterface $backend): IUser|false
+	#[\Override]
+    public function createUserFromBackend($uid, $password, UserInterface $backend): IUser|false
     {
     }
 
@@ -193,11 +200,13 @@ class Manager extends PublicEmitter implements IUserManager {
 	 *
 	 * @return array<string, int> an array of backend class as key and count number as value
 	 */
-	public function countUsers(bool $onlyMappedUsers = false)
+	#[\Override]
+    public function countUsers(bool $onlyMappedUsers = false)
     {
     }
 
-	public function countUsersTotal(int $limit = 0, bool $onlyMappedUsers = false): int|false
+	#[\Override]
+    public function countUsersTotal(int $limit = 0, bool $onlyMappedUsers = false): int|false
     {
     }
 
@@ -222,7 +231,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 *                          in the preferences table will be affected
 	 * @since 9.0.0
 	 */
-	public function callForAllUsers(\Closure $callback, $search = '', $onlySeen = false)
+	#[\Override]
+    public function callForAllUsers(\Closure $callback, $search = '', $onlySeen = false)
     {
     }
 
@@ -232,7 +242,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @return int
 	 * @since 12.0.0
 	 */
-	public function countDisabledUsers(): int
+	#[\Override]
+    public function countDisabledUsers(): int
     {
     }
 
@@ -242,11 +253,13 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @return int
 	 * @since 11.0.0
 	 */
-	public function countSeenUsers()
+	#[\Override]
+    public function countSeenUsers()
     {
     }
 
-	public function callForSeenUsers(\Closure $callback)
+	#[\Override]
+    public function callForSeenUsers(\Closure $callback)
     {
     }
 
@@ -262,7 +275,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @return IUser[]
 	 * @since 9.1.0
 	 */
-	public function getByEmail($email): array
+	#[\Override]
+    public function getByEmail($email): array
     {
     }
 
@@ -272,7 +286,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @throws \InvalidArgumentException Message is an already translated string with a reason why the id is not valid
 	 * @since 26.0.0
 	 */
-	public function validateUserId(string $uid, bool $checkDataDirectory = false): void
+	#[\Override]
+    public function validateUserId(string $uid, bool $checkDataDirectory = false): void
     {
     }
 
@@ -284,7 +299,8 @@ class Manager extends PublicEmitter implements IUserManager {
 	 * @param string $search search users based on search params
 	 * @return list<string> list of user IDs
 	 */
-	public function getLastLoggedInUsers(?int $limit = null, int $offset = 0, string $search = ''): array
+	#[\Override]
+    public function getLastLoggedInUsers(?int $limit = null, int $offset = 0, string $search = ''): array
     {
     }
 
@@ -292,11 +308,33 @@ class Manager extends PublicEmitter implements IUserManager {
     {
     }
 
-	public function getSeenUsers(int $offset = 0, ?int $limit = null): \Iterator
+	#[\Override]
+    public function getSeenUsers(int $offset = 0, ?int $limit = null): \Iterator
     {
     }
 
-	public function getExistingUser(string $userId, ?string $displayName = null): IUser
+	#[\Override]
+    public function getExistingUser(string $userId, ?string $displayName = null): IUser
+    {
+    }
+
+	#[\Override]
+    public function getAvatarUrlLight(string $userId, int $size): string
+    {
+    }
+
+	#[\Override]
+    public function getAvatarUrlDark(string $userId, int $size): string
+    {
+    }
+
+	#[\Override]
+    public function getFederatedUser(ICloudId $cloudId): IUser
+    {
+    }
+
+	#[Override]
+    public function getUserNameFromLoginName(string $loginName): string
     {
     }
 }

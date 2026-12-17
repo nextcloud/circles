@@ -34,6 +34,7 @@ use OCP\Http\Client\LocalServerException;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use OCP\IUser;
 use OCP\IUserSession;
 use OCP\OCM\Exceptions\OCMArgumentException;
 use OCP\OCM\Exceptions\OCMProviderException;
@@ -49,7 +50,16 @@ class Storage extends DAV implements ISharedStorage, IDisableEncryptionStorage, 
 	private const int REFRESH_BACKOFF_SECONDS = 5;
 
 	/**
-	 * @param array{HttpClientService: IClientService, manager: ExternalShareManager, cloudId: ICloudId, mountpoint: string, token: string, access_token: ?string, access_token_expires: ?int}|array $options
+	 * @param array{
+	 *     HttpClientService: IClientService,
+	 *     manager: ExternalShareManager,
+	 *     cloudId: ICloudId,
+	 *     mountpoint: string,
+	 *     token: string,
+	 *     recipient: IUser,
+	 *     access_token: ?string,
+	 *     access_token_expires: ?int
+	 * }|array $options
 	 */
 	public function __construct($options)
     {
@@ -193,7 +203,7 @@ class Storage extends DAV implements ISharedStorage, IDisableEncryptionStorage, 
 	 *
 	 * @param string $ocmPermissions json encoded OCM permissions
 	 * @param string $path path to file
-	 * @return int
+	 * @return int-mask-of<Constants::PERMISSION_*>
 	 */
 	protected function ocmPermissions2ncPermissions(string $ocmPermissions, string $path): int
     {
@@ -201,6 +211,7 @@ class Storage extends DAV implements ISharedStorage, IDisableEncryptionStorage, 
 
 	/**
 	 * Calculate the default permissions in case no permissions are provided
+	 * @return int-mask-of<Constants::PERMISSION_*>
 	 */
 	protected function getDefaultPermissions(string $path): int
     {
