@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Roghnaigh ó Chomhaid Nextcloud",
     "Delete picture" : "Scrios pictiúr",
     "Description" : "Cur síos",
-    "Enter a description for the team" : "Cuir isteach cur síos don fhoireann",
     "Password protection" : "Cosaint pasfhocal",
     "Edit team picture" : "Cuir pictiúr foirne in eagar",
     "Apply" : "Cuir iarratas isteach",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Pasfhocal chun comhaid a rochtain",
     "Circles App Initialization" : "Ciorcail Aip Tosaigh",
     "No team folders found." : "Níor aimsíodh aon fhillteáin foirne.",
+    "Enter a description for the team" : "Cuir isteach cur síos don fhoireann",
     "Anyone can request membership" : "Is féidir le duine ar bith ballraíocht a iarraidh"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);");

@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Choose from Nextcloud Files",
     "Delete picture" : "Delete picture",
     "Description" : "Description",
-    "Enter a description for the team" : "Enter a description for the team",
     "Password protection" : "Password protection",
     "Edit team picture" : "Edit team picture",
     "Apply" : "Apply",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Password to access files",
     "Circles App Initialization" : "Circles App Initialisation",
     "No team folders found." : "No team folders found.",
+    "Enter a description for the team" : "Enter a description for the team",
     "Anyone can request membership" : "Anyone can request membership"
 },
 "nplurals=2; plural=(n != 1);");

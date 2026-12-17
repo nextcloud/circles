@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Nextcloud Filesから選択",
     "Delete picture" : "画像を削除",
     "Description" : "説明",
-    "Enter a description for the team" : "チームの説明を入力します",
     "Password protection" : "パスワード保護",
     "Edit team picture" : "チーム写真を編集する",
     "Apply" : "適用",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "ファイルアクセスのパスワード",
     "Circles App Initialization" : "Circleアプリの初期化",
     "No team folders found." : "チームフォルダーが見つかりません。",
+    "Enter a description for the team" : "チームの説明を入力します",
     "Anyone can request membership" : "誰でもメンバーへの参加をリクエストできます"
 },
 "nplurals=1; plural=0;");

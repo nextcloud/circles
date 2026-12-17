@@ -245,7 +245,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Pasirinkite iš „Nextcloud Failai“",
     "Delete picture" : "Ištrinti paveikslėlį",
     "Description" : "Aprašymas",
-    "Enter a description for the team" : "Įveskite komandos aprašą",
     "Password protection" : "Apsauga slaptažodžiu",
     "Edit team picture" : "Redaguoti komandos paveikslą",
     "Apply" : "Taikyti",
@@ -383,6 +382,7 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Slaptažodis, skirtas pasiekti failus, kuriuos su jumis bendrino %1$s",
     "Password to access files" : "Prieigos prie failų slaptažodis",
     "Circles App Initialization" : "Programėlės „Ratai“ inicijavimas",
+    "Enter a description for the team" : "Įveskite komandos aprašą",
     "Anyone can request membership" : "Narystės gali prašyti bet kas"
 },
 "nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);");

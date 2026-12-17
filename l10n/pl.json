@@ -315,7 +315,6 @@
     "Choose from Nextcloud Files" : "Wybierz z plików Nextcloud",
     "Delete picture" : "Usuń zdjęcie",
     "Description" : "Opis",
-    "Enter a description for the team" : "Wprowadź opis zespołu",
     "Password protection" : "Ochrona hasłem",
     "Edit team picture" : "Edytuj zdjęcie zespołu",
     "Apply" : "Zastosuj",
@@ -469,6 +468,7 @@
     "Password to access files" : "Hasło dostępu do plików",
     "Circles App Initialization" : "Inicjalizacja aplikacji Zespołów",
     "No team folders found." : "Nie znaleziono folderów zespołowych.",
+    "Enter a description for the team" : "Wprowadź opis zespołu",
     "Anyone can request membership" : "Każdy może poprosić o członkostwo"
 },"pluralForm" :"nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 }
