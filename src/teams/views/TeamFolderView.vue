@@ -8,14 +8,14 @@ import { mdiFolderOffOutline } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs'
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
-import { computed, ref } from 'vue'
+import { computed, ref, toRef, useTemplateRef } from 'vue'
 import { useStore } from 'vuex'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import TeamFolderWidget from '../components/TeamFolderWidget.vue'
 import { logger } from '../../logger.ts'
+import { useEmbeddedFiles } from '../composables/useEmbeddedFiles.ts'
 import { canCreateTeamFolder } from '../composables/useTeamActions.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 
@@ -34,12 +34,24 @@ const teamResources = computed(() => resourcesStore.forTeam(props.teamId))
 const loading = computed(() => !teamResources.value.folderChecked && !teamResources.value.folderError)
 const folderId = computed(() => teamResources.value.folder?.id ?? null)
 const mountPoint = computed(() => teamResources.value.folder?.mountPoint ?? null)
-const loadError = computed(() => teamResources.value.folderError)
+const hasFolder = computed(() => Boolean(folderId.value && mountPoint.value))
 const creating = ref(false)
 
 // Provided by the server: whether a team folder backend (the Team Folders
 // app) is available at all.
 const teamFolderProviderAvailable = Boolean(loadState('circles', 'teamFolderProviderAvailable', true))
+const filesContainer = useTemplateRef('filesContainer')
+const filesLayout = useTemplateRef('filesLayout')
+const { scriptsReady, embeddingFailed } = useEmbeddedFiles({
+	teamId: toRef(props, 'teamId'),
+	folderId,
+	mountPoint,
+	filesContainer,
+	filesLayout,
+	embeddingAvailable: teamFolderProviderAvailable,
+})
+const folderUnavailable = computed(() => teamResources.value.folderError
+	|| (hasFolder.value && (!teamFolderProviderAvailable || embeddingFailed.value)))
 
 const canCreate = computed(() => canCreateTeamFolder(circle.value))
 
@@ -75,13 +87,20 @@ async function createTeamFolder(): Promise<void> {
 		</div>
 
 		<NcEmptyContent
-			v-else-if="loadError"
+			v-else-if="folderUnavailable"
 			:name="t('circles', 'Team folder unavailable')"
 			:description="t('circles', 'Could not load the team folder. Please try again later.')" />
 
-		<TeamFolderWidget
-			v-else-if="mountPoint && folderId"
-			:mountPoint="mountPoint" />
+		<NcLoadingIcon
+			v-else-if="hasFolder && !scriptsReady"
+			:size="44" />
+
+		<div
+			v-else-if="hasFolder"
+			ref="filesLayout"
+			class="team-folder__embedded">
+			<div ref="filesContainer" class="team-folder__files" />
+		</div>
 
 		<NcEmptyContent
 			v-else
@@ -115,6 +134,17 @@ async function createTeamFolder(): Promise<void> {
 		display: flex;
 		align-items: center;
 		justify-content: center;
+	}
+
+	&__embedded {
+		flex: 1;
+		display: flex;
+		min-height: 0;
+	}
+
+	&__files {
+		flex: 1;
+		min-width: 0;
 	}
 }
 </style>

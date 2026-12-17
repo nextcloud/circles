@@ -22,6 +22,15 @@ interface TextEditorHandle {
 
 declare global {
 	interface Window {
+		OCP?: {
+			Files?: {
+				renderFilesApp?: (el: HTMLElement, viewId: string, options?: {
+					dir?: string
+					rootDir?: string
+					sidebarEl?: HTMLElement
+				}) => { destroy(): void }
+			}
+		}
 		OCA: {
 			Dashboard: {
 				register: (appid: string, callback: DashboardRegisterCallback) => void
