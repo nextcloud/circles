@@ -128,6 +128,8 @@ class LocalControllerTest extends TestCase {
 				// continue cleanup
 			}
 		}
+
+		$this->userSession->setUser(null);
 	}
 
 	private function actAs(string $userId): void {
