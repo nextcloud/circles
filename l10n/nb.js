@@ -307,7 +307,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Velg fra Nextcloud Filer",
     "Delete picture" : "Slett bilde",
     "Description" : "Beskrivelse",
-    "Enter a description for the team" : "Skriv inn en beskrivelse for laget",
     "Password protection" : "Passordbeskyttelse",
     "Edit team picture" : "Endre lagbilde",
     "Apply" : "Bruk",
@@ -455,6 +454,7 @@ OC.L10N.register(
     "Password to access files" : "Passord for tilgang til filer.",
     "Circles App Initialization" : "Initialisering av Circles App",
     "No team folders found." : "Ingen lagmapper funnet.",
+    "Enter a description for the team" : "Skriv inn en beskrivelse for laget",
     "Anyone can request membership" : "Alle kan be om medlemskap"
 },
 "nplurals=2; plural=(n != 1);");

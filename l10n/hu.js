@@ -307,7 +307,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Válasszon a Nextcloud Fájlokból",
     "Delete picture" : "Kép törlése",
     "Description" : "Leírás",
-    "Enter a description for the team" : "Adja meg a csapat leírását",
     "Password protection" : "Jelszavas védelem",
     "Edit team picture" : "Csapatkép szerkesztése",
     "Apply" : "Alkalmaz",
@@ -458,6 +457,7 @@ OC.L10N.register(
     "Password to access files" : "Jelszó a fájlok eléréséhez",
     "Circles App Initialization" : "Körök alkalmazás előkészítése",
     "No team folders found." : "Nem található csapatmappa.",
+    "Enter a description for the team" : "Adja meg a csapat leírását",
     "Anyone can request membership" : "Bárki kérheti a tagságot"
 },
 "nplurals=2; plural=(n != 1);");

@@ -295,7 +295,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Velja úr Nextcloud-skrám",
     "Delete picture" : "Eyða mynd",
     "Description" : "Lýsing",
-    "Enter a description for the team" : "Settu inn lýsingu á teyminu",
     "Password protection" : "Vörn með lykilorði",
     "Edit team picture" : "Breyta mynd fyrir teymið",
     "Apply" : "Virkja",
@@ -446,6 +445,7 @@ OC.L10N.register(
     "Password to access files" : "Lykilorð fyrir aðgang að skrám",
     "Circles App Initialization" : "Frumstilling Circles forrits",
     "No team folders found." : "Engar möppur fundust fyrir teymi.",
+    "Enter a description for the team" : "Settu inn lýsingu á teyminu",
     "Anyone can request membership" : "Hver sem er getur beðið um að verða meðlimur"
 },
 "nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);");

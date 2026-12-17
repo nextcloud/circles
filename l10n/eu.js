@@ -317,7 +317,6 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Aukeratu Nextcloud Fitxategietatik",
     "Delete picture" : "Ezabatu irudia",
     "Description" : "Deskripzioa",
-    "Enter a description for the team" : "Sartu lantaldearen deskribapena",
     "Password protection" : "Pasahitz bidezko babesa",
     "Edit team picture" : "Editatu lantaldearen irudia",
     "Apply" : "Aplikatu",
@@ -471,6 +470,7 @@ OC.L10N.register(
     "Password to access files" : "Fitxategiak atzitzeko pasahitza",
     "Circles App Initialization" : "Zirkuluak aplikazioaren hastapena",
     "No team folders found." : "Ez da talde-karpetarik aurkitu.",
+    "Enter a description for the team" : "Sartu lantaldearen deskribapena",
     "Anyone can request membership" : "Edonork eska dezake kidetza"
 },
 "nplurals=2; plural=(n != 1);");
