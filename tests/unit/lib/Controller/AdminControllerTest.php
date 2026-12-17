@@ -121,6 +121,8 @@ class AdminControllerTest extends TestCase {
 				// continue cleanup
 			}
 		}
+
+		$this->container->get(IUserSession::class)->setUser(null);
 	}
 
 	public function testCreate(): void {
