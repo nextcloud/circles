@@ -1,6 +1,7 @@
 OC.L10N.register(
     "circles",
     {
+    "Open" : "Otvoren",
     "Password protected" : "Zaštćeno lozinkom",
     "Local" : "Lokalno",
     "Federated" : "Federated",
