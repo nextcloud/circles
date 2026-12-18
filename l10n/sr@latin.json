@@ -1,4 +1,5 @@
 { "translations": {
+    "Open" : "Otvoren",
     "Password protected" : "Zaštćeno lozinkom",
     "Local" : "Lokalno",
     "Federated" : "Federated",

@@ -3,6 +3,7 @@ OC.L10N.register(
     {
     "Personal" : "Personleg",
     "System" : "System",
+    "Open" : "Ope",
     "Password protected" : "Passordverna",
     "Local" : "Lokal",
     "Federated" : "Federated",

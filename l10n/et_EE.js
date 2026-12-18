@@ -317,6 +317,7 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Vali Nextcloudi failirakendusest",
     "Delete picture" : "Kustuta pilt",
     "Description" : "Kirjeldus",
+    "Enter a description for the team (Markdown is supported)" : "Sisesta tiimi kirjeldus (võid kasutada ka Markdown-vormingut)",
     "Password protection" : "Kaitstud salasõnaga",
     "Edit team picture" : "Muuda tiimipilti",
     "Apply" : "Rakenda",

@@ -317,6 +317,7 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Escolha a partir do Nextcloud Arquivos",
     "Delete picture" : "Excluir foto",
     "Description" : "Descrição",
+    "Enter a description for the team (Markdown is supported)" : "Insira uma descrição para a equipe (Markdown é suportado)",
     "Password protection" : "Proteção por senha",
     "Edit team picture" : "Editar foto da equipe",
     "Apply" : "Aplicar",
