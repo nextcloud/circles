@@ -102,6 +102,11 @@ class CircleService {
 		$this->setup('app', Application::APP_ID);
 	}
 
+	/** @return list<string> */
+	public function getTeamIdsWithResourceInNavigation(string $providerId, string $resourceId): array {
+		return $this->circleRequest->getTeamIdsWithResourceInNavigation($providerId, $resourceId);
+	}
+
 	/**
 	 * @param string $name
 	 * @param FederatedUser|null $owner
