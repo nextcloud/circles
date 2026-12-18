@@ -12,7 +12,6 @@ e51c2e19a3f71eb21dbe34048aa33d86 lint-php-cs.yml
 b621c873118a42169de75356912e9621 phpunit-oci.yml
 0199bb30d51025ed6bf207eeaf7f1055 phpunit-pgsql.yml
 822b8e689f3140df74e7a711745cf55e phpunit-sqlite.yml
-c0309c46b2599b0b071961a28fa3e3e8 pr-feedback.yml
 af807299ccbec9756fe722607648bd46 psalm.yml
 b2c8f08ab0fb8ae3769f461a56689fc1 rector-apply.yml
 5e9f2d17ce026870ff3644530d2405f6 reuse.yml
