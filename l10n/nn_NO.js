@@ -37,6 +37,7 @@ OC.L10N.register(
     "Members" : "Medlemmar",
     "Move up" : "Flytt opp",
     "Move down" : "Flytt ned",
+    "Remove from favorites" : "Fjern frå favorittar",
     "Add to favorites" : "Legg til i favorittar",
     "Other" : "Anna",
     "Next" : "Neste",

@@ -317,6 +317,7 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Nextcloud Filesから選択",
     "Delete picture" : "画像を削除",
     "Description" : "説明",
+    "Enter a description for the team (Markdown is supported)" : "チームの説明を入力してください（Markdownに対応しています）",
     "Password protection" : "パスワード保護",
     "Edit team picture" : "チーム写真を編集する",
     "Apply" : "適用",
