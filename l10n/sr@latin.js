@@ -25,6 +25,8 @@ OC.L10N.register(
     "Connect" : "Poveži se",
     "Move up" : "Pomeri nagore",
     "Move down" : "Pomeri nadole",
+    "Remove from favorites" : "Izbaci iz omiljenih",
+    "Add to favorites" : "Dodaj u omiljene",
     "Other" : "Ostali",
     "Next" : "Sledeće",
     "Back" : "Nazad",
