@@ -317,6 +317,7 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "Roghnaigh ó Chomhaid Nextcloud",
     "Delete picture" : "Scrios pictiúr",
     "Description" : "Cur síos",
+    "Enter a description for the team (Markdown is supported)" : "Cuir isteach cur síos don fhoireann (tacaítear le Markdown)",
     "Password protection" : "Cosaint pasfhocal",
     "Edit team picture" : "Cuir pictiúr foirne in eagar",
     "Apply" : "Cuir iarratas isteach",
