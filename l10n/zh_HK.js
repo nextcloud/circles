@@ -317,6 +317,7 @@ OC.L10N.register(
     "Choose from Nextcloud Files" : "從 Nextcloud 檔案中選擇",
     "Delete picture" : "刪除圖片",
     "Description" : "描述",
+    "Enter a description for the team (Markdown is supported)" : "輸入團隊描述（支援 Markdown）",
     "Password protection" : "密碼保護",
     "Edit team picture" : "編輯團隊圖片",
     "Apply" : "使用",
