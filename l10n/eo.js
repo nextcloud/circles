@@ -89,6 +89,7 @@ OC.L10N.register(
     "Connect" : "Konekti",
     "Join" : "Aliĝi",
     "Members" : "Membroj",
+    "Move up" : "Movi supren",
     "Move down" : "Movi malsupren",
     "Remove from favorites" : "Malpliŝatigi",
     "Add to favorites" : "Aldoni al pliŝatataĵoj",
