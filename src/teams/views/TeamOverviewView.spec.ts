@@ -13,7 +13,7 @@ import { fetchTeamDashboardLayout, saveTeamDashboardLayout } from '../api.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 
 const replace = vi.hoisted(() => vi.fn())
-const mountTeamDashboard = vi.fn<NonNullable<Window['OCA']['Dashboard']['mountTeamDashboard']>>()
+const mountTeamDashboard = vi.fn<NonNullable<Window['OCA']['TeamDashboard']>['mount']>()
 const unmountDashboard = vi.fn()
 enableAutoUnmount(afterEach)
 vi.mock('vue-router', () => ({ useRouter: () => ({ replace }) }))
@@ -44,7 +44,7 @@ describe('TeamOverviewView', () => {
 	beforeEach(() => {
 		vi.resetAllMocks()
 		mountTeamDashboard.mockReturnValue(unmountDashboard)
-		vi.stubGlobal('OCA', { ...window.OCA, Dashboard: { mountTeamDashboard } })
+		vi.stubGlobal('OCA', { ...window.OCA, TeamDashboard: { mount: mountTeamDashboard } })
 		vi.mocked(fetchTeamDashboardLayout).mockResolvedValue(layout)
 	})
 
@@ -93,7 +93,7 @@ describe('TeamOverviewView', () => {
 	})
 
 	it('does not render and redirects a direct link when Dashboard is disabled', async () => {
-		vi.stubGlobal('OCA', { ...window.OCA, Dashboard: undefined })
+		vi.stubGlobal('OCA', { ...window.OCA, TeamDashboard: undefined })
 		vi.mocked(fetchTeamDashboardLayout).mockResolvedValue({ ...layout, available: false })
 		const { wrapper } = render()
 		await flushPromises()
@@ -103,7 +103,7 @@ describe('TeamOverviewView', () => {
 	})
 
 	it('shows an error instead of mounting when the bundle is missing', async () => {
-		vi.stubGlobal('OCA', { ...window.OCA, Dashboard: undefined })
+		vi.stubGlobal('OCA', { ...window.OCA, TeamDashboard: undefined })
 		const { wrapper } = render()
 		await flushPromises()
 		expect(mountTeamDashboard).not.toHaveBeenCalled()

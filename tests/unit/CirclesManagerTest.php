@@ -8,6 +8,7 @@
 namespace OCA\Circles\Tests;
 
 use OCA\Circles\CirclesManager;
+use OCA\Circles\Exceptions\MemberLevelException;
 use OCA\Circles\Model\Circle;
 use OCA\Circles\Model\FederatedUser;
 use OCA\Circles\Model\Member;
@@ -166,5 +167,35 @@ class CirclesManagerTest extends TestCase {
 		// Destroy circle as user 'admin'
 		$this->startSession('admin');
 		$this->circlesManager->destroyCircle($adminCircle->getSingleId());
+	}
+
+	public function testCanManageTeamResourceFollowsUpdateSettingPermission(): void {
+		$this->startSession('admin');
+		$circle = $this->circlesManager->createCircle($this->circleName);
+		$circleId = $circle->getSingleId();
+		$this->startSession('admin');
+		$this->circlesManager->addMember($circleId, $this->circlesManager->getLocalFederatedUser($this->userId));
+
+		$this->startSession('admin');
+		$this->assertTrue($this->circlesManager->canManageTeamResource($circleId, 'dashboard'));
+		$this->startSession('admin');
+		$this->circlesManager->updateSetting($circleId, 'app:dashboard:layout', '["a"]');
+
+		$this->startSession();
+		$this->assertFalse($this->circlesManager->canManageTeamResource($circleId, 'dashboard'));
+		$this->startSession();
+		try {
+			$this->circlesManager->updateSetting($circleId, 'app:dashboard:layout', '["b"]');
+			$this->fail('A member must not be able to update team settings');
+		} catch (MemberLevelException) {
+		}
+
+		$this->startSession('admin');
+		$this->assertSame('["a"]', $this->circlesManager->getCircle($circleId)->getSettings()['app:dashboard:layout'] ?? null);
+
+		$this->startSession('admin');
+		$this->circlesManager->destroyCircle($circleId);
+		$this->startSession();
+		$this->assertFalse($this->circlesManager->canManageTeamResource($circleId, 'dashboard'));
 	}
 }

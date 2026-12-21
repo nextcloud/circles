@@ -20,7 +20,10 @@ declare global {
 		OCA: {
 			Dashboard: {
 				register: (appid: string, callback: DashboardRegisterCallback) => void
-				mountTeamDashboard?: (el: HTMLElement, options: {
+			}
+			/** Present when the Dashboard app provides the team dashboard. */
+			TeamDashboard?: {
+				mount: (el: HTMLElement, options: {
 					teamId: string
 					loadLayout: () => Promise<TeamDashboardLayout>
 					saveLayout: (widgetIds: string[] | null) => Promise<void>

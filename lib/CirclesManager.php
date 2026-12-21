@@ -20,6 +20,7 @@ use OCA\Circles\Exceptions\FederatedUserNotFoundException;
 use OCA\Circles\Exceptions\InitiatorNotConfirmedException;
 use OCA\Circles\Exceptions\InitiatorNotFoundException;
 use OCA\Circles\Exceptions\InvalidIdException;
+use OCA\Circles\Exceptions\MemberLevelException;
 use OCA\Circles\Exceptions\MemberNotFoundException;
 use OCA\Circles\Exceptions\MembershipNotFoundException;
 use OCA\Circles\Exceptions\OwnerNotFoundException;
@@ -32,6 +33,7 @@ use OCA\Circles\Exceptions\UnknownRemoteException;
 use OCA\Circles\Exceptions\UserTypeNotFoundException;
 use OCA\Circles\Model\Circle;
 use OCA\Circles\Model\FederatedUser;
+use OCA\Circles\Model\Helpers\MemberHelper;
 use OCA\Circles\Model\Member;
 use OCA\Circles\Model\Membership;
 use OCA\Circles\Model\Probes\CircleProbe;
@@ -365,6 +367,29 @@ class CirclesManager {
 	 */
 	public function updateSetting(string $singleId, string $setting, ?string $value): void {
 		$this->circleService->updateSetting($singleId, $setting, $value);
+	}
+
+	/**
+	 * Whether the current session user may manage an app's data or resources in a team.
+	 *
+	 * Currently team admins and owners may, the same rule as {@see updateSetting()}.
+	 *
+	 * @param string $appId App that owns the data or resource
+	 * @param string|null $resourceId App-local resource ID, or null for the app's data in the team
+	 * @since 36.0.0
+	 */
+	public function canManageTeamResource(string $singleId, string $appId, ?string $resourceId = null): bool {
+		$probe = new CircleProbe();
+		$probe->mustBeMember();
+
+		try {
+			$circle = $this->circleService->getCircle($singleId, $probe);
+			(new MemberHelper($circle->getInitiator()))->mustBeAdmin();
+		} catch (CircleNotFoundException|InitiatorNotFoundException|MemberLevelException) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**

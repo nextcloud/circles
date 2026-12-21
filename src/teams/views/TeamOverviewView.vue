@@ -16,7 +16,7 @@ const store = useTeamResourcesStore()
 const router = useRouter()
 const resources = computed(() => store.forTeam(props.teamId))
 const host = useTemplateRef<HTMLDivElement>('host')
-const mountTeamDashboard = window.OCA.Dashboard?.mountTeamDashboard
+const mountTeamDashboard = window.OCA.TeamDashboard?.mount
 
 watch(() => props.teamId, (teamId) => {
 	if (!mountTeamDashboard || store.forTeam(teamId).dashboard?.available === false) {
