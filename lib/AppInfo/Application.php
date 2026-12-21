@@ -59,7 +59,6 @@ use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\Config\IMountProviderCollection;
-use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeDeletedEvent;
 use OCP\Files\Events\Node\NodeRenamedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
@@ -142,7 +141,6 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(DestroyingCircleEvent::class, ListenerFilesDestroyingCircle::class);
 
 		// Node events
-		$context->registerEventListener(NodeCreatedEvent::class, NodeEventListener::class);
 		$context->registerEventListener(NodeDeletedEvent::class, NodeEventListener::class);
 		$context->registerEventListener(NodeRenamedEvent::class, NodeEventListener::class);
 		$context->registerEventListener(NodeWrittenEvent::class, NodeEventListener::class);
