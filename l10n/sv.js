@@ -66,7 +66,7 @@ OC.L10N.register(
     "Password protected" : "Lösenordsskyddad",
     "No Owner" : "Ingen ägare",
     "Hidden" : "Dold",
-    "Backend" : "Backend",
+    "Backend" : "Serverdel",
     "Local" : "Lokal",
     "Root" : "Rot",
     "Team invite" : "Teaminbjudan",
