@@ -13,7 +13,6 @@ use OCA\Circles\Db\ShareWrapperRequest;
 use OCA\Circles\Service\ShareWrapperService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
-use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeDeletedEvent;
 use OCP\Files\Events\Node\NodeRenamedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
@@ -25,7 +24,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Event listener for file/folder operations to invalidate team share cache
  *
- * @template-implements IEventListener<NodeCreatedEvent|NodeDeletedEvent|NodeRenamedEvent|NodeWrittenEvent>
+ * Creations are handled through the NodeWrittenEvent that always follows a NodeCreatedEvent.
+ *
+ * @template-implements IEventListener<NodeDeletedEvent|NodeRenamedEvent|NodeWrittenEvent>
  */
 class NodeEventListener implements IEventListener {
 	public function __construct(
@@ -36,8 +37,7 @@ class NodeEventListener implements IEventListener {
 	}
 
 	public function handle(Event $event): void {
-		if (!($event instanceof NodeCreatedEvent
-			|| $event instanceof NodeDeletedEvent
+		if (!($event instanceof NodeDeletedEvent
 			|| $event instanceof NodeRenamedEvent
 			|| $event instanceof NodeWrittenEvent)) {
 			return;
@@ -57,50 +57,35 @@ class NodeEventListener implements IEventListener {
 	 * This ensures cache is cleared when files in team-shared folders are modified
 	 */
 	private function invalidateCacheForNode(Node $node): void {
-		$affectedCircles = [];
-		$visitedNodeIds = [];
-
-		// Check if this node is directly shared with circles
-		try {
-			$shares = $this->shareWrapperRequest->getSharesByFileId($node->getId(), false);
-			foreach ($shares as $share) {
-				$affectedCircles[$share->getSharedWith()] = true;
-			}
-			$visitedNodeIds[$node->getId()] = true;
-		} catch (\Exception $e) {
-			$this->logger->error('Failed to get shares for node ' . $node->getId() . ': ' . $e->getMessage());
-		}
+		$fileIds = [$node->getId() => true];
 
 		// Check parent folders (file might be inside a shared folder)
 		try {
 			$current = $node;
-
-			while (true) {
+			while ($this->hasShareableParent($current)) {
 				$parent = $current->getParent();
 
-				// Stop if we've reached the root (parent is null or same as current)
-				if ($parent === null || $parent->getId() === $current->getId()) {
-					break;
-				}
-
 				// Detect infinite loop: if we've already visited this node ID, stop
-				if (isset($visitedNodeIds[$parent->getId()])) {
+				if (isset($fileIds[$parent->getId()])) {
 					$this->logger->debug('Detected cycle in folder hierarchy at node ' . $parent->getId());
 					break;
 				}
 
-				$visitedNodeIds[$parent->getId()] = true;
-
-				// Check if parent is shared
-				$parentShares = $this->shareWrapperRequest->getSharesByFileId($parent->getId(), false);
-				foreach ($parentShares as $share) {
-					$affectedCircles[$share->getSharedWith()] = true;
-				}
-
+				$fileIds[$parent->getId()] = true;
 				$current = $parent;
 			}
 		} catch (NotFoundException|NotPermittedException $e) {
 			$this->logger->debug('Stopped parent traversal: ' . $e->getMessage());
+		}
+
+		$affectedCircles = [];
+		try {
+			foreach ($this->shareWrapperRequest->getSharesByFileIds(array_keys($fileIds), false, true) as $share) {
+				$affectedCircles[$share->getSharedWith()] = true;
+			}
+		} catch (\Exception $e) {
+			$this->logger->error('Failed to get shares for node ' . $node->getId() . ': ' . $e->getMessage());
+			return;
 		}
 
 		// Invalidate cache for all affected circles
@@ -112,8 +97,15 @@ class NodeEventListener implements IEventListener {
 			$this->logger->debug(
 				'Invalidated cache for node ' . $node->getId()
 				. ' affecting ' . count($affectedCircles) . ' circle(s), '
-				. 'traversed ' . count($visitedNodeIds) . ' level(s)'
+				. 'traversed ' . count($fileIds) . ' level(s)'
 			);
 		}
+	}
+
+	/**
+	 * Whether the parent of the node can be shared: a user's files folder and the folders above it cannot
+	 */
+	private function hasShareableParent(Node $node): bool {
+		return preg_match('#^/[^/]+/files/[^/]+/#', $node->getPath()) === 1;
 	}
 }
