@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "Wachtwoord voor toegang tot bestanden",
     "Circles App Initialization" : "Circles App Initialisatie",
     "No team folders found." : "Geen teammappen gevonden.",
-    "Enter a description for the team" : "Beschrijving voor het team invoeren",
-    "Anyone can request membership" : "Iedereen kan lidmaatschap aanvragen"
+    "Enter a description for the team" : "Beschrijving voor het team invoeren"
 },
 "nplurals=2; plural=(n != 1);");

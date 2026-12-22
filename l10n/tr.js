@@ -470,7 +470,6 @@ OC.L10N.register(
     "Password to access files" : "Dosyalara erişim parolası",
     "Circles App Initialization" : "Takımlar uygulaması başlatılıyor",
     "No team folders found." : "Herhangi bir takım klasörü bulunamadı.",
-    "Enter a description for the team" : "Takım için bir açıklama yazın",
-    "Anyone can request membership" : "Herkes üyelik isteğinde bulunabilir"
+    "Enter a description for the team" : "Takım için bir açıklama yazın"
 },
 "nplurals=2; plural=(n > 1);");

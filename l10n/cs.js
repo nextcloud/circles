@@ -336,7 +336,6 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Heslo pro přístup k souborům, které vám nasdílel(a) %1$s",
     "Password to access files" : "Heslo pro přístup k souborům",
     "Circles App Initialization" : "Inicializace aplikace okruhy",
-    "No team folders found." : "Nebyly nalezeny žádné týmové složky.",
-    "Anyone can request membership" : "O členství si může požádat kdokoli"
+    "No team folders found." : "Nebyly nalezeny žádné týmové složky."
 },
 "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;");

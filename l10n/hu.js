@@ -457,7 +457,6 @@ OC.L10N.register(
     "Password to access files" : "Jelszó a fájlok eléréséhez",
     "Circles App Initialization" : "Körök alkalmazás előkészítése",
     "No team folders found." : "Nem található csapatmappa.",
-    "Enter a description for the team" : "Adja meg a csapat leírását",
-    "Anyone can request membership" : "Bárki kérheti a tagságot"
+    "Enter a description for the team" : "Adja meg a csapat leírását"
 },
 "nplurals=2; plural=(n != 1);");

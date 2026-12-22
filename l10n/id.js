@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "Kata sandi untuk mengakses file",
     "Circles App Initialization" : "Inisialisasi Aplikasi Circles",
     "No team folders found." : "Tidak ditemukan folder tim.",
-    "Enter a description for the team" : "Masukkan deskripsi untuk tim",
-    "Anyone can request membership" : "Siapa pun dapat mengajukan permintaan keanggotaan"
+    "Enter a description for the team" : "Masukkan deskripsi untuk tim"
 },
 "nplurals=1; plural=0;");
