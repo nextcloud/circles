@@ -141,27 +141,26 @@ export const PUBLIC_CIRCLE_CONFIG = {
 	},
 }
 
-// Represents the picker options (label is used lower case in a list of options: Search users, groups, teams, ...)
-// labelStandalone is used as heading for the member list where we need it starting captialized
+// Represents the picker options: label is the group heading, addLabel the heading above the search results
 export const CIRCLES_MEMBER_GROUPING = [
 	{
 		id: `picker-${ShareType.User}`,
-		label: t('circles', 'users'),
-		labelStandalone: t('circles', 'Users'),
+		label: t('circles', 'Users'),
+		addLabel: t('circles', 'Add users'),
 		share: ShareType.User,
 		type: MEMBER_TYPE_USER,
 	},
 	{
 		id: `picker-${ShareType.Group}`,
-		label: t('circles', 'groups'),
-		labelStandalone: t('circles', 'Groups'),
+		label: t('circles', 'Groups'),
+		addLabel: t('circles', 'Add groups'),
 		share: ShareType.Group,
 		type: MEMBER_TYPE_GROUP,
 	},
 	{
 		id: `picker-${ShareType.Remote}`,
-		label: t('circles', 'federated users'),
-		labelStandalone: t('circles', 'Federated users'),
+		label: t('circles', 'Federated users'),
+		addLabel: t('circles', 'Add federated users'),
 		share: ShareType.Remote,
 		type: MEMBER_TYPE_USER,
 	},
@@ -173,23 +172,23 @@ export const CIRCLES_MEMBER_GROUPING = [
 	// },
 	{
 		id: `picker-${ShareType.Team}`,
-		label: t('circles', 'teams'),
-		labelStandalone: t('circles', 'Teams'),
+		label: t('circles', 'Teams'),
+		addLabel: t('circles', 'Add teams'),
 		share: ShareType.Team,
 		type: MEMBER_TYPE_CIRCLE,
 	},
 	{
 		id: `picker-${ShareType.Email}`,
-		label: t('circles', 'email addresses'),
-		labelStandalone: t('circles', 'Email addresses'),
+		label: t('circles', 'Email addresses'),
+		addLabel: t('circles', 'Add email addresses'),
 		share: ShareType.Email,
 		type: MEMBER_TYPE_MAIL,
 	},
 	// TODO: implement SHARE_TYPE_CONTACT
 	{
 		id: 'picker-contact',
-		label: t('circles', 'contacts'),
-		labelStandalone: t('circles', 'Contacts'),
+		label: t('circles', 'Contacts'),
+		addLabel: t('circles', 'Add contacts'),
 		share: ShareType.Email,
 		type: MEMBER_TYPE_CONTACT,
 	},
