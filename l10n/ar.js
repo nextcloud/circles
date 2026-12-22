@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "كلمة مرورٍ للوصول إلى ملفاتٍ",
     "Circles App Initialization" : "بدء تشغيل تطبيق الدوائر Circles App",
     "No team folders found." : "لم يتم العثور على مجلدات فرق.",
-    "Enter a description for the team" : "أدخل وصفًا للفريق",
-    "Anyone can request membership" : "يمكن لأي شخص طلب العضوية"
+    "Enter a description for the team" : "أدخل وصفًا للفريق"
 },
 "nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;");

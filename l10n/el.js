@@ -343,7 +343,6 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Συνθηματικό για πρόσβαση στα αρχεία που κοινοποιήθηκαν σε εσάς από τον/την %1$s",
     "Password to access files" : "Συνθηματικό για πρόσβαση στα αρχεία",
     "Circles App Initialization" : "Αρχικοποίηση της εφαρμογής Circles",
-    "Enter a description for the team" : "Εισαγάγετε μια περιγραφή για την ομάδα",
-    "Anyone can request membership" : "Οποιοσδήποτε μπορεί να υποβάλει αίτημα συμμετοχής"
+    "Enter a description for the team" : "Εισαγάγετε μια περιγραφή για την ομάδα"
 },
 "nplurals=2; plural=(n != 1);");

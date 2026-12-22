@@ -470,7 +470,6 @@ OC.L10N.register(
     "Password to access files" : "Hasło dostępu do plików",
     "Circles App Initialization" : "Inicjalizacja aplikacji Zespołów",
     "No team folders found." : "Nie znaleziono folderów zespołowych.",
-    "Enter a description for the team" : "Wprowadź opis zespołu",
-    "Anyone can request membership" : "Każdy może poprosić o członkostwo"
+    "Enter a description for the team" : "Wprowadź opis zespołu"
 },
 "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);");
