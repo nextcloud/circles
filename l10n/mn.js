@@ -467,7 +467,6 @@ OC.L10N.register(
     "Password to access files" : "Файлуудад хандах нууц үг",
     "Circles App Initialization" : "Circles апп эхлүүлэлт",
     "No team folders found." : "Багийн хавтас олдсонгүй.",
-    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу",
-    "Anyone can request membership" : "Хэн ч гишүүнчлэл хүсэх боломжтой"
+    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу"
 },
 "nplurals=2; plural=(n != 1);");

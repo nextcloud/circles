@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "Senha para acessar arquivos",
     "Circles App Initialization" : "Inicialização do Aplicativo Círculos",
     "No team folders found." : "Nenhuma pasta de equipe encontrada.",
-    "Enter a description for the team" : "Insira uma descrição para a equipe",
-    "Anyone can request membership" : "Qualquer pessoa pode solicitar adesão"
+    "Enter a description for the team" : "Insira uma descrição para a equipe"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

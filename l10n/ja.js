@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "ファイルアクセスのパスワード",
     "Circles App Initialization" : "Circleアプリの初期化",
     "No team folders found." : "チームフォルダーが見つかりません。",
-    "Enter a description for the team" : "チームの説明を入力します",
-    "Anyone can request membership" : "誰でもメンバーへの参加をリクエストできます"
+    "Enter a description for the team" : "チームの説明を入力します"
 },
 "nplurals=1; plural=0;");
