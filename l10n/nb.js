@@ -454,7 +454,6 @@ OC.L10N.register(
     "Password to access files" : "Passord for tilgang til filer.",
     "Circles App Initialization" : "Initialisering av Circles App",
     "No team folders found." : "Ingen lagmapper funnet.",
-    "Enter a description for the team" : "Skriv inn en beskrivelse for laget",
-    "Anyone can request membership" : "Alle kan be om medlemskap"
+    "Enter a description for the team" : "Skriv inn en beskrivelse for laget"
 },
 "nplurals=2; plural=(n != 1);");

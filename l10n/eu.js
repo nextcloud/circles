@@ -470,7 +470,6 @@ OC.L10N.register(
     "Password to access files" : "Fitxategiak atzitzeko pasahitza",
     "Circles App Initialization" : "Zirkuluak aplikazioaren hastapena",
     "No team folders found." : "Ez da talde-karpetarik aurkitu.",
-    "Enter a description for the team" : "Sartu lantaldearen deskribapena",
-    "Anyone can request membership" : "Edonork eska dezake kidetza"
+    "Enter a description for the team" : "Sartu lantaldearen deskribapena"
 },
 "nplurals=2; plural=(n != 1);");

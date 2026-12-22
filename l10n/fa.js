@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "رمز عبور برای دسترسی به فایل‌ها",
     "Circles App Initialization" : "راه‌اندازی اپ حلقه‌ها",
     "No team folders found." : "هیچ پوشه تیمی یافت نشد.",
-    "Enter a description for the team" : "توضیحاتی برای تیم وارد کنید",
-    "Anyone can request membership" : "هر کسی می‌تواند درخواست عضویت دهد"
+    "Enter a description for the team" : "توضیحاتی برای تیم وارد کنید"
 },
 "nplurals=2; plural=(n > 1);");

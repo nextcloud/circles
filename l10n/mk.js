@@ -470,7 +470,6 @@ OC.L10N.register(
     "Password to access files" : "Лозинка за пристап до датотеките",
     "Circles App Initialization" : "Иницијализација на апликацијата Circles",
     "No team folders found." : "Не се пронајдени тимски папки.",
-    "Enter a description for the team" : "Внеси опис за тимот",
-    "Anyone can request membership" : "Секој може да побара членство"
+    "Enter a description for the team" : "Внеси опис за тимот"
 },
 "nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;");

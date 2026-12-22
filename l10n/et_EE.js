@@ -471,7 +471,6 @@ OC.L10N.register(
     "Password to access files" : "Salasõna ligipääsuks failidele",
     "Circles App Initialization" : "Tiimide rakenduse valmendamine",
     "No team folders found." : "Ühtegi tiimikausta ei leidu.",
-    "Enter a description for the team" : "Lisa tiimi kirjeldus",
-    "Anyone can request membership" : "Kõik võivad paluda võimalust liituda"
+    "Enter a description for the team" : "Lisa tiimi kirjeldus"
 },
 "nplurals=2; plural=(n != 1);");
