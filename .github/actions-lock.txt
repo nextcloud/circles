@@ -14,11 +14,11 @@ c19a590abea036b5134419d8a045539a lint-eslint.yml
 8354963ed4fb8e953c7487887cf8b839 phpunit-sqlite.yml
 c0309c46b2599b0b071961a28fa3e3e8 pr-feedback.yml
 58d55b805a7e91980b16749623677f69 psalm.yml
-88c38f5b804530a52706b3ef4f54b246 rector-apply.yml
+75954484649bb5b8cc7fb1ac784674cf rector-apply.yml
 5e9f2d17ce026870ff3644530d2405f6 reuse.yml
-b80caa55ba1b5c2e290781536246b098 sync-workflow-templates.yml
+b98678f4eb572e57fe3e06eee6196b0c sync-workflow-templates.yml
 abcb8206c3f6c5a9dc86cccf57846bfc update-nextcloud-ocp-approve-merge.yml
-3b926d34635c4641a7f4e0af584f5c4a update-nextcloud-ocp.yml
+4f220db49d09bed9e424cd10602c68fa update-nextcloud-ocp.yml
 3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
 9dad14cb3593202357410f219a1e1e1d dependabot-approve-merge.yml
 0ff0efd6f3f30dba409986cfa0855be3 fixup.yml
