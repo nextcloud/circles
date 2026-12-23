@@ -21,8 +21,10 @@ import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
 import { logger } from '../../logger.ts'
+import { fetchCreationStoragePools } from '../api.ts'
 import { useTeamsStore } from '../store.ts'
 
 /** Minimal shape accepted by `NcDialog`'s `buttons` prop. */
@@ -78,6 +80,15 @@ const teamFolderProvisioningEnabled = Boolean(loadState('circles', 'teamFolderPr
 /** Default on: teams are meant to come with a space. Advanced on step 1 can opt out. */
 const createTeamFolder = ref(true)
 const showAdvanced = ref(false)
+const folderQuotaExceeded = ref(false)
+
+if (teamFolderProvisioningEnabled) {
+	fetchCreationStoragePools()
+		.then((options) => {
+			folderQuotaExceeded.value = options?.folderQuotaExceeded === true
+		})
+		.catch((error) => logger.error('Failed to check the storage pool for team creation', { error }))
+}
 
 // --- Step 2: initial member selection (restored legacy feature) ------------
 
@@ -208,7 +219,11 @@ async function createTeam(): Promise<false | void> {
 
 	submitting.value = true
 	try {
-		const team = await store.createTeam(name.value, createTeamFolder.value)
+		const team = await store.createTeam(name.value, createTeamFolder.value, '', (code) => {
+			showWarning(code === 'storage_pool_exceeded'
+				? t('circles', 'Team created, but its folder could not be created because the storage pool has insufficient quota.')
+				: t('circles', 'Team created, but its folder could not be created.'))
+		})
 		if (!team) {
 			throw new Error('Team creation did not return a team')
 		}
@@ -271,6 +286,7 @@ const buttons = computed<DialogButton[]>(() => {
 			label: t('circles', 'Create team'),
 			type: 'submit',
 			variant: 'primary',
+			disabled: submitting.value,
 			callback: createTeam,
 		},
 	]
@@ -304,6 +320,10 @@ function onFormSubmit(): void {
 					:error="!!nameError"
 					:helperText="nameError"
 					:placeholder="t('circles', 'e.g. Design')" />
+
+				<NcNoteCard v-if="folderQuotaExceeded && createTeamFolder" type="warning">
+					{{ t('circles', 'There is not enough storage left in your storage pool. The team will be created without a team folder.') }}
+				</NcNoteCard>
 
 				<div v-if="teamFolderProvisioningEnabled" class="team-wizard__advanced">
 					<NcButton
