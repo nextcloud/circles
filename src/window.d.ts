@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import type { TeamDashboardLayout } from './teams/types.ts'
+
 interface DashboardRegisterContext {
 	id: string
 	title: string
@@ -25,6 +27,15 @@ declare global {
 		OCA: {
 			Dashboard: {
 				register: (appid: string, callback: DashboardRegisterCallback) => void
+			}
+			/** Present when the Dashboard app provides the team dashboard. */
+			TeamDashboard?: {
+				mount: (el: HTMLElement, options: {
+					teamId: string
+					loadLayout: () => Promise<TeamDashboardLayout>
+					saveLayout: (widgetIds: string[] | null) => Promise<void>
+					onUnavailable: () => void
+				}) => () => void
 			}
 			/** Present when the Text app is enabled. */
 			Text?: {

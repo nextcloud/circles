@@ -13,7 +13,9 @@ use OCA\Circles\AppInfo\Application;
 use OCA\Circles\Service\ConfigService;
 use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\TeamFolderPolicy;
+use OCA\Circles\Service\TeamSettingsService;
 use OCA\Text\Event\LoadEditor;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -40,6 +42,7 @@ class PageController extends Controller {
 		private IEventDispatcher $eventDispatcher,
 		private IUserSession $userSession,
 		private PermissionService $permissionService,
+		private IAppManager $appManager,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -67,7 +70,12 @@ class PageController extends Controller {
 			),
 		);
 
-		Util::addScript(Application::APP_ID, 'teams-main');
+		$loadDashboard = TeamSettingsService::isDashboardAvailable($this->appManager);
+		if ($loadDashboard) {
+			Util::addScript('dashboard', 'team-dashboard-widget');
+			Util::addStyle('dashboard', 'team-dashboard-widget');
+		}
+		Util::addScript(Application::APP_ID, 'teams-main', $loadDashboard ? 'dashboard' : 'core');
 		Util::addStyle(Application::APP_ID, 'teams-main');
 
 		// Load the Text editor so team pages can be edited inline on their

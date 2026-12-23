@@ -32,7 +32,29 @@ vi.mock('./team-page/services/collaborationAutocompletion.js', () => ({
 	getSuggestions: vi.fn(),
 }))
 
-const { createTeam, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams } = await import('./api.ts')
+const { createTeam, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams, fetchTeamDashboardLayout, saveTeamDashboardLayout } = await import('./api.ts')
+
+describe('team dashboard API', () => {
+	beforeEach(() => vi.clearAllMocks())
+
+	it('loads the shared layout and saves explicit or automatic selections', async () => {
+		vi.mocked(axios.get).mockResolvedValue({ data: { ocs: { data: { widgetIds: null, canEdit: true } } } })
+		vi.mocked(axios.put).mockResolvedValue({ data: { ocs: { data: { widgetIds: [], canEdit: true } } } })
+		expect(await fetchTeamDashboardLayout('team')).toEqual({ widgetIds: null, canEdit: true, available: true })
+		expect(axios.get).toHaveBeenCalledWith('/ocs/apps/dashboard/api/v1/teams/{teamId}/layout', { signal: undefined })
+		await saveTeamDashboardLayout('team', [])
+		expect(axios.put).toHaveBeenLastCalledWith('/ocs/apps/dashboard/api/v1/teams/{teamId}/layout', { widgetIds: [] })
+		await saveTeamDashboardLayout('team', null)
+		expect(axios.put).toHaveBeenLastCalledWith('/ocs/apps/dashboard/api/v1/teams/{teamId}/layout', { widgetIds: null })
+	})
+
+	it('reports the dashboard as unavailable when the endpoint is missing', async () => {
+		vi.mocked(axios.get).mockRejectedValue({ response: { status: 404 } })
+		expect(await fetchTeamDashboardLayout('team')).toEqual({ widgetIds: null, canEdit: false, available: false })
+		vi.mocked(axios.get).mockRejectedValue({ response: { status: 500 } })
+		await expect(fetchTeamDashboardLayout('team')).rejects.toMatchObject({ response: { status: 500 } })
+	})
+})
 
 describe('fetchTeams', () => {
 	it('splits active members from discoverable teams', async () => {
