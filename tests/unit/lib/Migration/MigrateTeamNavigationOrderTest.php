@@ -128,4 +128,45 @@ final class MigrateTeamNavigationOrderTest extends TestCase {
 		$this->assertSame(['other' => 'teamsTabOrder'], $this->settings(255));
 		$this->assertSame([null, '', ' '], $this->connection->executeQuery('SELECT settings FROM oc_circles_circle WHERE id <= 3 ORDER BY id')->fetchFirstColumn());
 	}
+
+	public function testAddsTeamOwnedResourcesShownAsTabs(): void {
+		$this->connection->executeStatement('CREATE TABLE oc_deck_boards (id INTEGER PRIMARY KEY, team_id TEXT, archived INTEGER, deleted_at INTEGER)');
+		$this->connection->executeStatement("INSERT INTO oc_deck_boards VALUES (7, 'plain', 0, 0), (8, 'plain', 1, 0), (9, 'plain', 0, 1700000000), (10, NULL, 0, 0), (11, 'nosettings', 0, 0), (12, 'reordered', 0, 0), (13, 'navigated', 0, 0), (14, 'plain', NULL, NULL), (15, 'reordered', 0, 0), (16, 'removed', 0, 0)");
+		$this->connection->executeStatement('CREATE TABLE oc_collectives (id INTEGER PRIMARY KEY, circle_unique_id TEXT, trash_timestamp INTEGER)');
+		$this->connection->executeStatement("INSERT INTO oc_collectives VALUES (20, 'plain', NULL), (21, 'nosettings', 1700000000)");
+		$this->insertCircle(1, 'plain', ['other' => 'preserved']);
+		$this->connection->executeStatement("INSERT INTO oc_circles_circle VALUES (2, 'nosettings', NULL)");
+		$this->insertCircle(3, 'reordered', ['teamsTabOrder' => '["deck-15","home"]']);
+		$this->insertCircle(4, 'navigated', ['teamsNavigation' => '["home"]']);
+		$this->insertCircle(5, 'noresources', ['other' => 'preserved']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('warning');
+
+		$migration = new MigrateTeamNavigationOrder(new ConnectionAdapter($this->connection));
+		$migration->run($output);
+		$migration->run($output);
+
+		$this->assertSame([
+			'other' => 'preserved',
+			'teamsNavigation' => '["team-folder","home","deck-7","deck-14","collectives-20"]',
+		], $this->settings(1));
+		$this->assertSame(['teamsNavigation' => '["team-folder","home","deck-11"]'], $this->settings(2));
+		$this->assertSame(['teamsNavigation' => '["deck-15","home","deck-12"]'], $this->settings(3));
+		$this->assertSame(['teamsNavigation' => '["home"]'], $this->settings(4));
+		$this->assertSame(['other' => 'preserved'], $this->settings(5));
+	}
+
+	public function testDeckWithoutTeamOwnedBoardsIsIgnored(): void {
+		$this->connection->executeStatement('CREATE TABLE oc_deck_boards (id INTEGER PRIMARY KEY, archived INTEGER, deleted_at INTEGER)');
+		$this->connection->executeStatement('INSERT INTO oc_deck_boards VALUES (7, 0, 0)');
+		$this->insertCircle(1, 'team', ['teamsTabOrder' => '["board-7","home"]']);
+		$this->insertCircle(2, 'other', ['other' => 'preserved']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->never())->method('warning');
+
+		(new MigrateTeamNavigationOrder(new ConnectionAdapter($this->connection)))->run($output);
+
+		$this->assertSame(['teamsNavigation' => '["deck-7","home"]'], $this->settings(1));
+		$this->assertSame(['other' => 'preserved'], $this->settings(2));
+	}
 }
