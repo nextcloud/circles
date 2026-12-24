@@ -21,12 +21,10 @@ OC.L10N.register(
     "Open %s" : "Open %s",
     "Unlimited" : "Onbeperkte",
     "Cancel" : "Cancel",
-    "Default quota" : "Verstekkwota",
-    "Saving…" : "Bewaar…",
-    "Save" : "Save",
+    "Delete" : "Delete",
     "Add" : "Voeg toe",
     "Name" : "Naam",
-    "Delete" : "Delete",
+    "Default quota" : "Verstekkwota",
     "Actions" : "Aksies",
     "Reconnect" : "Herverbind",
     "Connect" : "Verbind",
@@ -37,6 +35,7 @@ OC.L10N.register(
     "Modified" : "Gewysig",
     "Home" : "Tuis",
     "Description" : "Beskrywing",
+    "Save" : "Save",
     "Pending" : "Hangend",
     "Add to {team}" : "Voeg by {team}",
     "Favorites" : "Gunstelinge",
@@ -47,6 +46,7 @@ OC.L10N.register(
     "Users" : "Gebruikers",
     "Groups" : "Groepe",
     "No files in here" : "Geen lêers hier nie",
-    "No entries found in this folder" : "Geen inskrwyings in hierdie gids gevind"
+    "No entries found in this folder" : "Geen inskrwyings in hierdie gids gevind",
+    "Saving…" : "Bewaar…"
 },
 "nplurals=2; plural=(n != 1);");
