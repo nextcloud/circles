@@ -5,7 +5,7 @@
 
 <template>
 	<h4 v-if="source.heading" :key="source.id" class="entity-picker__option-caption">
-		{{ t('circles', 'Add {type}', { type: source.label.toLowerCase() }) }}
+		{{ source.addLabel ?? source.label }}
 	</h4>
 
 	<NcListItem

@@ -21,7 +21,7 @@
 					<input
 						ref="input"
 						v-model="searchQuery"
-						:placeholder="t('circles', 'Search {types}', { types: searchPlaceholderTypes })"
+						:placeholder="searchPlaceholder"
 						class="entity-picker__search-input"
 						type="search"
 						@input="onSearch">
@@ -142,6 +142,14 @@ export default {
 		loading: {
 			type: Boolean,
 			default: false,
+		},
+
+		/**
+		 * Placeholder of the search input
+		 */
+		searchPlaceholder: {
+			type: String,
+			default: '',
 		},
 
 		/**
@@ -272,19 +280,6 @@ export default {
 		},
 
 		/**
-		 * Formatted search input placeholder based on
-		 * available types
-		 *
-		 * @return {string}
-		 */
-		searchPlaceholderTypes() {
-			const types = this.dataTypes
-				.map((type) => type.label)
-				.join(', ')
-			return `${types}…`
-		},
-
-		/**
 		 * Available data based on current search if query
 		 * is valid, returns default full data et otherwise
 		 *
@@ -318,6 +313,7 @@ export default {
 					{
 						id: type.id,
 						label: type.label,
+						addLabel: type.addLabel,
 						heading: true,
 					},
 					...dataSet,
