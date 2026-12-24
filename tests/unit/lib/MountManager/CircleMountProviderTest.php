@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\Circles\Tests\MountManager;
 
 use OC\Files\Storage\StorageFactory;
-use OCA\Circles\Db\MountPointRequest;
 use OCA\Circles\Db\MountRequest;
 use OCA\Circles\Model\Federated\RemoteInstance;
 use OCA\Circles\Model\FederatedUser;
 use OCA\Circles\Model\Member;
 use OCA\Circles\Model\Mount;
 use OCA\Circles\MountManager\CircleMountProvider;
+use OCA\Circles\Repository\MountpointRepository;
 use OCA\Circles\Service\ConfigService;
 use OCA\Circles\Service\FederatedUserService;
 use OCA\Files_Sharing\External\Manager as ExternalShareManager;
@@ -65,7 +65,7 @@ class CircleMountProviderTest extends TestCase {
 			$this->rootFolder,
 			Server::get(ICloudIdManager::class),
 			$this->mountRequest,
-			$this->createMock(MountPointRequest::class),
+			$this->createMock(MountpointRepository::class),
 			$this->federatedUserService,
 			$configService,
 			$this->createMock(LoggerInterface::class),
