@@ -25,15 +25,18 @@
     "Open %s" : "Ldi %s",
     "Team folders" : "Ikaramen n terbaɛt",
     "Unlimited" : "War talast",
+    "Everyone" : "Yal yiwen",
     "Group" : "Agraw",
+    "Unknown" : "Arussin",
+    "{used} of {total} used" : "{used} ɣef {total} i yettwasqedcen",
+    "{size} used" : "yettwaseqdec {size}",
     "Cancel" : "Semmet",
-    "Saving…" : "Asekles…",
-    "Save" : "Sekles",
+    "Delete" : "Kkes",
     "Add" : "Rnu",
     "Name" : "Nom",
     "Type" : "Anaw",
     "Options" : "Tixtiṛiyin",
-    "Delete" : "Kkes",
+    "Default" : "Amezwer",
     "Actions" : "Tigawin",
     "Connect" : "Qqen",
     "Join" : "Semlil",
@@ -53,6 +56,7 @@
     "name" : "isem",
     "description" : "aglam",
     "Description" : "Aglam",
+    "Save" : "Sekles",
     "Apply" : "Snes",
     "Create link" : "Snulfu-d aseɣwen",
     "Copy link" : "Nɣel aseɣwen",
@@ -74,6 +78,7 @@
     "Groups" : "Igrawen",
     "Contacts" : "Inermisen",
     "No files in here" : "Ulac ifuyla da",
-    "No entries found in this folder" : "Ulac inekcumen i yettwafen deg ukaram-a"
+    "No entries found in this folder" : "Ulac inekcumen i yettwafen deg ukaram-a",
+    "Saving…" : "Asekles…"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

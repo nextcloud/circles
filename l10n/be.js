@@ -60,14 +60,12 @@ OC.L10N.register(
     "https://…" : "https://…",
     "Group" : "Група",
     "Cancel" : "Cancel",
-    "Default quota" : "Прадвызначаная квота",
-    "Select default quota" : "Выберыце прадвызначаную квоту",
-    "Save" : "Save",
+    "Delete" : "Delete",
     "Add" : "Дадаць",
     "Name" : "Назва",
     "Type" : "Тып",
+    "Default quota" : "Прадвызначаная квота",
     "Options" : "Параметры",
-    "Delete" : "Delete",
     "Storage quota" : "Квота сховішча",
     "Actions" : "Дзеянні",
     "Reconnect" : "Перазлучыцца",
@@ -100,6 +98,7 @@ OC.L10N.register(
     "Delete page" : "Выдаліць старонку",
     "name" : "імя",
     "Description" : "Апісанне",
+    "Save" : "Save",
     "Password protection" : "Абарона паролем",
     "Apply" : "Прымяніць",
     "Create link" : "Стварыць спасылку",
@@ -130,6 +129,7 @@ OC.L10N.register(
     "Contacts" : "Кантакты",
     "No files in here" : "Тут няма файлаў",
     "No entries found in this folder" : "У гэтай папцы не знойдзена запісаў",
-    "Circles App Initialization" : "Ініцыялізацыя праграмы Кругі"
+    "Circles App Initialization" : "Ініцыялізацыя праграмы Кругі",
+    "Select default quota" : "Выберыце прадвызначаную квоту"
 },
 "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);");

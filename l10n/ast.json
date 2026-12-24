@@ -125,14 +125,12 @@
     "Unlimited" : "Ensin llende",
     "Group" : "Grupu",
     "Cancel" : "Cancel",
-    "Default quota" : "Cuota predeterminada",
-    "Saving…" : "Guardando…",
-    "Save" : "Save",
+    "Delete" : "Delete",
     "Add" : "Amestar",
     "Name" : "Nome",
     "Type" : "Tipu",
+    "Default quota" : "Cuota predeterminada",
     "Options" : "Opciones",
-    "Delete" : "Delete",
     "Actions" : "Aiciones",
     "Reconnect" : "Volver conectar",
     "Connect" : "Coneutar",
@@ -147,6 +145,7 @@
     "Add groups" : "Amestar grupos",
     "Add emails" : "Amestar direiciones de corréu electróniques",
     "Add teams" : "Amestar equipos",
+    "Other" : "Otra",
     "Next" : "Siguiente",
     "Back" : "Atrás",
     "Team name" : "Nome del equipu",
@@ -163,6 +162,7 @@
     "Could not delete the page" : "Nun se pudo desaniciar la páxina",
     "Please select a valid png or jpg file" : "Seleiciona un ficheru PNG o JPEG válidu",
     "Description" : "Descripción",
+    "Save" : "Save",
     "Password protection" : "Proteición con contraseña",
     "Apply" : "Aplicar",
     "Copy link" : "Copiar l'enllaz",
@@ -201,6 +201,7 @@
     "%1$s shared multiple files with you. You should have already received a separate email with a link to access them." : "%1$s compartió múltiples ficheros contigo. Hubiesti recibir un corréu electrónicu con un enllaz p'acceder a elli.",
     "Password to access files shared to you by %1$s" : "Contraseña p'acceder a los ficheros que %1$s compartió contigo",
     "Password to access files" : "Contraseña p'acceder a los ficheros",
-    "Circles App Initialization" : "Aniciu de l'aplicación Círculos"
+    "Circles App Initialization" : "Aniciu de l'aplicación Círculos",
+    "Saving…" : "Guardando…"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
