@@ -66,12 +66,15 @@
     "Open »%s«" : "გახსენით »%s«",
     "%s on %s" : "%s %s-ზე",
     "Unlimited" : "ულიმიტო",
+    "Everyone" : "ყველა",
+    "Unknown" : "უცნობია",
+    "{used} of {total} used" : "გამოყენებულია {used} სულ {total}-იდან ",
+    "{size} used" : "მოხმარებულია {size}",
     "Cancel" : "Cancel",
-    "Default quota" : "საწყისი კვოტა",
-    "Saving…" : "მიმდინარეობს დამახსოვრება...",
-    "Save" : "Save",
-    "Name" : "სახელი",
     "Delete" : "Delete",
+    "Name" : "სახელი",
+    "Default quota" : "საწყისი კვოტა",
+    "Default" : "საწყისი პარამეტრები",
     "Actions" : "მოქმედებები",
     "Connect" : "დაკავშირება",
     "Members" : "წევრები",
@@ -82,6 +85,7 @@
     "Modified" : "შეიცვალა",
     "Home" : "სახლი",
     "Description" : "აღწერილობა",
+    "Save" : "Save",
     "Apply" : "გამოყენება",
     "Search {types}" : "{types} ძებნა",
     "No results" : "შედეგები არაა",
@@ -98,6 +102,7 @@
     "No entries found in this folder" : "ამ დირექტორიაში შენატანები ვერ იქნა ნაპოვნი",
     "%s shared »%s« with you." : "%s მომხმარებელმა თქვენთან გააზიარა »%s«.",
     "Password to access »%s«" : "პაროლი წვდომისთვის »%s«",
-    "Click the button below to open it." : "გასახსნელად დააჭირეთ ქვემოთ მყოფ ღილაკს."
+    "Click the button below to open it." : "გასახსნელად დააჭირეთ ქვემოთ მყოფ ღილაკს.",
+    "Saving…" : "მიმდინარეობს დამახსოვრება..."
 },"pluralForm" :"nplurals=2; plural=(n!=1);"
 }
