@@ -37,6 +37,8 @@ class ShareWrapperService {
 
 	public const CACHE_SHARED_WITH = 'circles/getSharedWith';
 	public const CACHE_SHARED_WITH_TTL = 900;
+	private const CACHE_GENERATION = 'generation';
+	private const CACHE_GENERATION_TTL = 86400;
 
 	private ICache $cache;
 
@@ -332,14 +334,7 @@ class ShareWrapperService {
 	 * If singleId is empty, clears the entire cache
 	 */
 	public function clearCache(string $singleId): void {
-		if ($singleId === '') {
-			$this->cache->clear('');
-			return;
-		}
-
-		// Clear all cache entries for this singleId by using it as a prefix
-		// Cache keys format: singleId#nodeId#probeSum or singleId#pathHash#forChildren#probeSum
-		$this->cache->clear($singleId . '#');
+		$this->renewGeneration($singleId === '' ? self::CACHE_GENERATION : self::CACHE_GENERATION . '#' . $singleId);
 	}
 
 	/**
@@ -347,7 +342,7 @@ class ShareWrapperService {
 	 */
 	public function clearCacheList(array $clear): void {
 		foreach ($clear as $item) {
-			$this->cache->clear($item);
+			$this->clearCache($item);
 		}
 	}
 
@@ -357,10 +352,10 @@ class ShareWrapperService {
 	 */
 	public function clearCacheForCircle(string $circleId): void {
 		// Since we can't easily determine all singleIds affected by a circle,
-		// we clear the entire cache. This is inefficient but ensures consistency.
+		// we clear the entire cache.
 		// A better approach would be to iterate over all circle members,
 		// but that would require circular dependency with MembershipService.
-		$this->cache->clear('');
+		$this->clearCache('');
 	}
 
 	/**
@@ -371,7 +366,7 @@ class ShareWrapperService {
 		// Since cache keys include nodeId but we can't use it as a prefix,
 		// we need to clear the entire cache.
 		// TODO: Implement a reverse index (nodeId -> singleIds) for efficient invalidation
-		$this->cache->clear('');
+		$this->clearCache('');
 	}
 
 	/**
@@ -394,7 +389,7 @@ class ShareWrapperService {
 		?string $probeSum,
 	): string {
 		$pathHash = md5($path);
-		return $federatedUser->getSingleId() . '#'
+		return $this->getKeyPrefix($federatedUser->getSingleId())
 			. $pathHash . '#'
 			. (int)$forChildren . '#'
 			. $probeSum;
@@ -405,8 +400,29 @@ class ShareWrapperService {
 		int $nodeId,
 		string $probeSum,
 	): string {
-		return $federatedUser->getSingleId() . '#'
+		return $this->getKeyPrefix($federatedUser->getSingleId())
 			. $nodeId . '#'
 			. $probeSum;
+	}
+
+	/**
+	 * Cache keys include the current generation of the whole cache and of the user,
+	 * so that renewing a generation invalidates entries without scanning the cache for them
+	 */
+	private function getKeyPrefix(string $singleId): string {
+		return $this->getGeneration(self::CACHE_GENERATION) . '#'
+			. $this->getGeneration(self::CACHE_GENERATION . '#' . $singleId) . '#'
+			. $singleId . '#';
+	}
+
+	private function getGeneration(string $key): string {
+		$generation = $this->cache->get($key);
+		return is_string($generation) ? $generation : $this->renewGeneration($key);
+	}
+
+	private function renewGeneration(string $key): string {
+		$generation = bin2hex(random_bytes(8));
+		$this->cache->set($key, $generation, self::CACHE_GENERATION_TTL);
+		return $generation;
 	}
 }
