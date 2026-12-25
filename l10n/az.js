@@ -18,6 +18,7 @@ OC.L10N.register(
     "Unknown filetype" : "Fayl tipi bəlli deyil.",
     "Open %s" : "%s faylını açın",
     "Unlimited" : "Limitsiz",
+    "Everyone" : "Hamı",
     "Group" : "Qrup",
     "Cancel" : "Cancel",
     "Delete" : "Delete",
