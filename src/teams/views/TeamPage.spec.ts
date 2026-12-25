@@ -1,0 +1,79 @@
+/*!
+ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+import { flushPromises, shallowMount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
+import { expect, it, vi } from 'vitest'
+import TeamPage from './TeamPage.vue'
+import { fetchTabOrder, fetchTeamResources } from '../api.ts'
+import { useTeamResourcesStore } from '../resourcesStore.ts'
+
+vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
+vi.mock('vuex', () => ({ useStore: () => ({ getters: { getCircle: () => ({ isMember: true }) }, dispatch: vi.fn() }) }))
+const router = vi.hoisted(() => ({
+	currentRoute: { value: { name: 'team-app', params: { teamId: 'team', providerId: 'deck', entryId: '7' } } },
+	replace: vi.fn(),
+	push: vi.fn(),
+}))
+vi.mock('vue-router', () => ({ useRouter: () => router }))
+vi.mock('../team-page/services/circles.ts', () => ({ joinCircle: vi.fn() }))
+vi.mock('../api.ts', () => ({
+	getTeamFolder: vi.fn(async () => null),
+	fetchTeamResources: vi.fn(),
+	fetchTabOrder: vi.fn(),
+}))
+
+function mountTeamPage() {
+	vi.mocked(fetchTabOrder).mockResolvedValueOnce({
+		order: ['deck-7'],
+		entries: [{ id: 'deck-7', providerId: 'deck', entryId: '7' }],
+		providers: { deck: { entries: [{ id: '7', label: 'Board', url: '/board', provider: { id: 'deck', name: 'Deck' } }], createActions: [] } },
+		providerInfo: [{ id: 'deck', name: 'Deck' }],
+		errors: [],
+	})
+	const pinia = createPinia()
+	const wrapper = shallowMount(TeamPage, {
+		props: { teamId: 'team' },
+		global: { plugins: [pinia], mocks: { $route: { path: '/team/team/app/deck/7' } }, stubs: { RouterView: true } },
+	})
+	return { wrapper, resources: useTeamResourcesStore(pinia) }
+}
+
+it('loads app navigation while shared resources are pending and keeps it available if they fail', async () => {
+	let failResources!: (error: Error) => void
+	vi.mocked(fetchTeamResources).mockImplementationOnce(() => new Promise((resolve, reject) => {
+		failResources = reject
+	}))
+	const { wrapper, resources } = mountTeamPage()
+	await flushPromises()
+	expect(resources.entries('team').map(({ navigationId }) => navigationId)).toEqual(['deck-7'])
+
+	failResources(new Error('offline'))
+	await flushPromises()
+	expect(resources.forTeam('team').resourcesChecked).toBe(false)
+	expect(resources.errors('team')).toEqual([])
+	expect(fetchTabOrder).toHaveBeenCalledOnce()
+	wrapper.unmount()
+})
+
+it('stays on the current app route when its entry disappears on refresh', async () => {
+	vi.mocked(fetchTeamResources).mockResolvedValue([])
+	const { wrapper, resources } = mountTeamPage()
+	await flushPromises()
+	expect(resources.entries('team').map(({ navigationId }) => navigationId)).toEqual(['deck-7'])
+
+	vi.mocked(fetchTabOrder).mockResolvedValueOnce({
+		order: [],
+		entries: [],
+		providers: { deck: { entries: [], createActions: [] } },
+		providerInfo: [{ id: 'deck', name: 'Deck' }],
+		errors: [],
+	})
+	await resources.refresh('team')
+	expect(resources.entries('team')).toEqual([])
+	expect(router.replace).not.toHaveBeenCalled()
+	expect(router.push).not.toHaveBeenCalled()
+	wrapper.unmount()
+})

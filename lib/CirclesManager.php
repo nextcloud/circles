@@ -71,6 +71,10 @@ class CirclesManager {
 	) {
 	}
 
+	public function isResourceInTeamNavigation(string $teamId, string $providerId, string $resourceId): bool {
+		return $this->circleService->isResourceInTeamNavigation($teamId, $providerId, $resourceId);
+	}
+
 	/**
 	 * @param string $federatedId
 	 * @param int $type

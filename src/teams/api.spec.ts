@@ -32,7 +32,19 @@ vi.mock('./team-page/services/collaborationAutocompletion.js', () => ({
 	getSuggestions: vi.fn(),
 }))
 
-const { createTeam, fetchCreationStoragePools, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams, getStoragePools, setStoragePoolLimit, assignTeamStoragePool } = await import('./api.ts')
+const { createTeam, fetchCreationStoragePools, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams, getStoragePools, setStoragePoolLimit, assignTeamStoragePool, fetchTabOrder, resolveTeamReferences } = await import('./api.ts')
+
+describe('resolveTeamReferences', () => {
+	it('batches unique absolute local URLs without prefetching external links', async () => {
+		const url = new URL('/f/42', window.location.href).href
+		const signal = new AbortController().signal
+		vi.mocked(axios.post).mockResolvedValueOnce({ data: { ocs: { data: { references: { [url]: null } } } } })
+
+		await expect(resolveTeamReferences(['/f/42', url, 'https://example.net/f/42', 'javascript:void(0)'], signal))
+			.resolves.toEqual({ [url]: null })
+		expect(axios.post).toHaveBeenCalledWith('/ocs/references/resolve', { references: [url], limit: 1 }, expect.objectContaining({ signal }))
+	})
+})
 
 describe('fetchTeams', () => {
 	it('splits active members from discoverable teams', async () => {
@@ -230,5 +242,18 @@ describe('favorite teams API', () => {
 			.mockRejectedValueOnce(new Error('favorites unavailable'))
 		const overview = await fetchTeams()
 		expect(overview.teams.map((team) => [team.id, team.isFavorite])).toEqual([['A', false]])
+	})
+})
+
+describe('Team app navigation API', () => {
+	beforeEach(() => vi.resetAllMocks())
+
+	it('fetches all provider navigation in one team-scoped request', async () => {
+		const result = { order: [], entries: [{ id: 'team-folder' }, { id: 'home' }], providers: { example: { entries: [], createActions: [] } }, errors: ['broken'] }
+		const signal = new AbortController().signal
+		vi.mocked(axios.get).mockResolvedValueOnce({ data: { ocs: { data: result } } })
+
+		await expect(fetchTabOrder('team', signal)).resolves.toEqual(result)
+		expect(axios.get).toHaveBeenCalledExactlyOnceWith('/ocs/apps/circles/teams/{circleId}/tab-order', { signal })
 	})
 })

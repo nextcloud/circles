@@ -7,7 +7,8 @@
 import { mdiAccountClockOutline, mdiAccountGroupOutline, mdiAlertCircleOutline } from '@mdi/js'
 import { showError } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
@@ -22,10 +23,12 @@ const props = defineProps<{
 }>()
 
 const store = useStore()
+const router = useRouter()
 
 const loading = ref(true)
 const circle = computed(() => store.getters.getCircle(props.teamId))
 const isMember = computed(() => Boolean(circle.value?.isMember))
+const isTeamAdmin = computed(() => Boolean(circle.value?.isAdmin || circle.value?.isOwner))
 
 // This route component owns the team scope, so it is the single loader of
 // the per-team resources; the sidebar and the child views only read the
@@ -33,12 +36,19 @@ const isMember = computed(() => Boolean(circle.value?.isMember))
 // loading (membership — and with it most permissions — arrives with it).
 // A switch back to a cached team revalidates.
 const resourcesStore = useTeamResourcesStore()
-watch([() => props.teamId, isMember], ([id, member], previous) => {
-	const changedTeam = previous === undefined || previous[0] !== id
+watch([() => props.teamId, isMember, isTeamAdmin], ([id, member, admin], previous) => {
+	const isTeamChanged = previous === undefined || previous[0] !== id
+	const isRoleChanged = previous !== undefined && previous[2] !== admin
+	if (previous?.[0] && (isTeamChanged || !member || isRoleChanged)) {
+		resourcesStore.unloadTeam(previous[0])
+	}
 	if (id && member) {
-		resourcesStore.loadTeam(id, changedTeam)
+		loadResources(id, isTeamChanged)
 	}
 }, { immediate: true })
+onBeforeUnmount(() => {
+	resourcesStore.unloadTeam(props.teamId)
+})
 
 /** Load the circle and its members into the Vuex store. */
 async function loadCircle(): Promise<void> {
@@ -71,6 +81,27 @@ async function onRequestJoin(): Promise<void> {
 	} finally {
 		joining.value = false
 	}
+}
+
+/**
+ *
+ * @param id Team to load
+ * @param refresh Whether to revalidate native resources
+ */
+async function loadResources(id: string, refresh: boolean): Promise<void> {
+	await Promise.all([
+		resourcesStore.loadTeam(id, refresh),
+		resourcesStore.loadAppNavigation({
+			teamId: id,
+			isAdmin: isTeamAdmin.value,
+			refresh: () => loadResources(id, true),
+			open: (providerId, entryId) => {
+				if (props.teamId === id) {
+					router.push({ name: 'team-app', params: { teamId: id, providerId, entryId } })
+				}
+			},
+		}),
+	])
 }
 </script>
 

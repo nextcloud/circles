@@ -11,6 +11,8 @@ import { router } from './teams/router.ts'
 import LegacyGlobalMixin from './teams/team-page/mixins/LegacyGlobalMixin.js'
 import store from './teams/team-page/store/index.ts'
 
+import '@nextcloud/dialogs/style.css'
+
 logger.debug('Mounting Teams app')
 
 const app = createApp(App)
