@@ -202,6 +202,8 @@ OC.L10N.register(
     "Create board" : "Crea lavagna",
     "Please select a valid png or jpg file" : "Scegli un file png o jpg valido",
     "name" : "nome",
+    "Choose from Nextcloud Files" : "Scegli da Nextcloud Files",
+    "Delete picture" : "Elimina immagine",
     "Description" : "Descrizione",
     "Save" : "Save",
     "Password protection" : "Protezione password",

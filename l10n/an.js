@@ -9,6 +9,7 @@ OC.L10N.register(
     "Invalid image" : "Imachen no valida",
     "Unknown filetype" : "Tipo de fichero esconoxiu",
     "Open %s" : "Ubrir %s",
+    "Everyone" : "Cualsiquiera",
     "Group" : "Grupo",
     "Cancel" : "Cancel",
     "Delete" : "Delete",
