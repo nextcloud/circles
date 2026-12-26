@@ -176,6 +176,7 @@ OC.L10N.register(
     "Show members" : "Mostra els membres",
     "Home" : "Inici",
     "Team folder" : "Carpeta d'equip",
+    "New page" : "Pàgina nova",
     "Could not create the page" : "No s'ha pogut crear la pàgina",
     "Could not rename the page" : "No s'ha pogut canviar el nom de la pàgina",
     "Delete page" : "Supresió de la pàgina",

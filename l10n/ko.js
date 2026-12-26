@@ -121,6 +121,7 @@ OC.L10N.register(
     "Move up" : "위로 이동",
     "Move down" : "아래로 이동",
     "Remove from favorites" : "즐겨찾기에서 삭제",
+    "Add to favorites" : "즐겨찾기에 추가",
     "Add users" : "사용자 추가",
     "Add groups" : "그룹 추가",
     "Add emails" : "이메일 추가",
