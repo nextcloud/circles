@@ -6,6 +6,7 @@ OC.L10N.register(
     "Local" : "Lokalno",
     "Federated" : "Federated",
     "Email address" : "Adresa e-pošte",
+    "Contact" : "Kontakt",
     "Team" : "Tim",
     "Moderator" : "Moderator",
     "Owner" : "Owner",
