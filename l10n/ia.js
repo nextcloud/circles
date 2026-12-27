@@ -11,6 +11,7 @@ OC.L10N.register(
     "Root" : "Root",
     "Federated" : "Federated",
     "Email address" : "Adresse de e-posta",
+    "Contact" : "Contacto",
     "Team" : "Equipa",
     "Owner" : "Owner",
     "Accept" : "Acceptar",
