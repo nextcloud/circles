@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace OCA\Circles\Controller;
 
 use Exception;
+use OCA\Circles\AppInfo\Application;
 use OCA\Circles\AuditLog\Operation;
+use OCA\Circles\Exceptions\CircleNotFoundException;
 use OCA\Circles\Exceptions\FederatedUserException;
 use OCA\Circles\Exceptions\FederatedUserNotFoundException;
 use OCA\Circles\Exceptions\FrontendException;
@@ -42,9 +44,11 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Http\FileDisplayResponse;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\OCS\OCSException;
 use OCP\AppFramework\OCSController;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserSession;
 
 /**
@@ -69,6 +73,7 @@ class LocalController extends OCSController {
 		private AvatarService $avatarService,
 		private ConfigService $configService,
 		private AuditLogService $auditLogService,
+		private IURLGenerator $urlGenerator,
 	) {
 		parent::__construct($appName, $request);
 		$this->setup('app', 'circles');
@@ -515,29 +520,32 @@ class LocalController extends OCSController {
 
 	/**
 	 * No CSRF check so the avatar can be loaded by plain image elements;
-	 * the endpoint only reads the picture and checks membership itself.
+	 * the endpoint only reads the picture and checks the user can see the team.
+	 * Every miss gets the same response, so hidden teams look like unknown ids.
+	 *
+	 * @param bool $fallback redirect to the generic team icon instead of returning 404
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	#[BruteForceProtection(action: 'circleAvatar')]
-	public function circleAvatar(string $circleId): FileDisplayResponse|DataResponse {
+	public function circleAvatar(string $circleId, bool $fallback = false): FileDisplayResponse|DataResponse|RedirectResponse {
 		try {
 			$this->setCurrentFederatedUser();
 
-			$this->permissionService->userMustBeMember($this->userSession->getUser()->getUID(), $circleId);
+			try {
+				$file = $this->avatarService->getAvatar($circleId);
+			} catch (CircleNotFoundException) {
+				$file = null;
+			}
 
-			$file = $this->avatarService->getAvatar($circleId);
 			if ($file === null) {
-				return new DataResponse([], Http::STATUS_NOT_FOUND);
+				return $fallback
+					? new RedirectResponse($this->urlGenerator->imagePath(Application::APP_ID, 'circles.svg'))
+					: new DataResponse([], Http::STATUS_NOT_FOUND);
 			}
 
 			$response = new FileDisplayResponse($file, Http::STATUS_OK, ['Content-Type' => $file->getMimeType()]);
 			$response->cacheFor(60 * 60 * 24, false, true);
 
-			return $response;
-		} catch (InsufficientPermissionException $e) {
-			$response = new DataResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-			$response->throttle();
 			return $response;
 		} catch (Exception $e) {
 			$this->e($e, ['circleId' => $circleId]);
