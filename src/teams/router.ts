@@ -10,6 +10,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from './views/HomeView.vue'
 import JoinInvitation from './views/JoinInvitation.vue'
 import PageView from './views/PageView.vue'
+import TeamAppView from './views/TeamAppView.vue'
 import TeamFolderView from './views/TeamFolderView.vue'
 import TeamHomeView from './views/TeamHomeView.vue'
 import TeamLandingView from './views/TeamLandingView.vue'
@@ -60,6 +61,12 @@ const routes: RouteRecordRaw[] = [
 				name: 'team-page',
 				path: 'page/:fileId',
 				component: PageView,
+				props: true,
+			},
+			{
+				name: 'team-app',
+				path: 'app/:providerId/:entryId',
+				component: TeamAppView,
 				props: true,
 			},
 			{

@@ -5,46 +5,40 @@
 
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
-import type { TeamPage } from '../api.ts'
+import type { TeamNavigationResource } from '../resourcesStore.ts'
+import type { TeamAppNavigationAction, TeamNavigationEntryRef, TeamPage } from '../types.ts'
 
-import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiBookOpenPageVariantOutline, mdiCogOutline, mdiFileDocument, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiShareVariant, mdiShareVariantOutline, mdiTextBoxPlusOutline, mdiTrashCanOutline, mdiViewDashboardOutline } from '@mdi/js'
+import { mdiAccountMultiple, mdiAccountMultipleOutline, mdiArrowTopRight, mdiCogOutline, mdiFileDocument, mdiFileDocumentOutline, mdiFolder, mdiFolderOutline, mdiFolderPlusOutline, mdiPlus, mdiShareVariant, mdiShareVariantOutline, mdiTextBoxPlusOutline, mdiTrashCanOutline } from '@mdi/js'
 import { showConfirmation, showError, showSuccess } from '@nextcloud/dialogs'
 import { t } from '@nextcloud/l10n'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import NcActionButton from '@nextcloud/vue/components/NcActionButton'
-import NcActionCaption from '@nextcloud/vue/components/NcActionCaption'
-import NcActions from '@nextcloud/vue/components/NcActions'
 import NcActionSeparator from '@nextcloud/vue/components/NcActionSeparator'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationCaption from '@nextcloud/vue/components/NcAppNavigationCaption'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
-import NcButton from '@nextcloud/vue/components/NcButton'
-import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import TeamAppIcon from './TeamAppIcon.vue'
 import TeamHeader from './TeamHeader.vue'
 import TeamSettingsDialog from './TeamSettingsDialog.vue'
 import { logger } from '../../logger.ts'
-import { createCollective, createDeckBoard, createTeamPage, deleteTeamPage, renameTeamPage } from '../api.ts'
-import collectivesIcon from '../assets/collectives.svg?raw'
-import deckIcon from '../assets/deck.svg?raw'
+import { createTeamPage, deleteTeamPage, renameTeamPage } from '../api.ts'
 import { canCreateTeamFolder, useTeamActions } from '../composables/useTeamActions.ts'
+import { appEntryRoute, isReferenceEntry } from '../firstTab.ts'
 import { useTeamResourcesStore } from '../resourcesStore.ts'
 import { useTeamsStore } from '../store.ts'
 
-interface NavigationEntry {
+type NavigationEntry = {
 	id: string
 	label: string
-	/** MDI icon path; the filled variant when the entry is the active tab. */
 	icon?: string
-	/** Inline SVG markup (the app's own icon), used instead of `icon`. */
-	iconSvg?: string
 	to?: RouteLocationRaw
-	href?: string
-	/** Set for page entries, which carry per-entry actions. */
+	openInNewTab?: boolean
 	page?: TeamPage
+	resource?: TeamNavigationResource
 }
 
 const route = useRoute()
@@ -59,11 +53,9 @@ const teamId = computed(() => String(route.params.teamId ?? ''))
 const circle = computed(() => (teamId.value ? store.getters.getCircle(teamId.value) : null))
 
 const teamsStore = useTeamsStore()
-const team = computed(() => teamsStore.getTeam(teamId.value))
-const { canManage, isTeamAdmin } = useTeamActions(() => team.value)
+const { canManage, isTeamAdmin } = useTeamActions(() => teamsStore.getTeam(teamId.value))
 
 const settingsOpen = ref(false)
-
 const enabledApps = (window as unknown as { OC?: { appswebroots?: Record<string, unknown> } }).OC?.appswebroots ?? {}
 
 // Per-team resource state (folder, resources, pages, order) lives in the
@@ -72,215 +64,108 @@ const enabledApps = (window as unknown as { OC?: { appswebroots?: Record<string,
 // the mutations below.
 const resourcesStore = useTeamResourcesStore()
 const teamResources = computed(() => resourcesStore.forTeam(teamId.value))
-
-// Pessimistic defaults: a create option only appears once the corresponding
-// resource is confirmed to be missing (or, for pages, to exist).
 const teamFolder = computed(() => teamResources.value.folder)
-const teamFolderChecked = computed(() => teamResources.value.folderChecked)
-const collective = computed(() => teamResources.value.resources.find((resource) => resource.provider.id === 'collectives') ?? null)
-const resourcesChecked = computed(() => teamResources.value.resourcesChecked)
-const creating = ref(false)
 
 // Team pages: markdown files in the team folder's hidden pages subfolder,
 // pinned as navigation entries.
 const pages = computed(() => teamResources.value.pages)
 
-// Deck boards attached to the team itself, pinned as navigation entries;
-// personally-shared boards stay in "Shared with the team".
-const boards = computed(() => teamResources.value.boards)
-
-// Transient inline input at the end of the list, summoned by the create
-// menu's "New page" option.
 const addingPage = ref(false)
 const newPageName = ref('')
 const newPageInput = ref<{ focus?: () => void } | null>(null)
+const creating = ref(false)
 
-// Team-level entry order, shared by all members and shown in the saved
-// sequence; entries the order does not know yet (e.g. new pages) go last.
-const entryOrder = computed(() => teamResources.value.tabOrder)
 // While a drag is in progress the entries follow this order live.
-const dragOrder = ref<string[] | null>(null)
+const dragOrder = ref<TeamNavigationEntryRef[] | null>(null)
 const draggedId = ref<string | null>(null)
 
-const entries = computed<NavigationEntry[]>(() => {
-	const items: NavigationEntry[] = [
-		{
-			id: 'team-folder',
-			label: t('circles', 'Team folder'),
-			icon: route.name === 'team-folder' ? mdiFolder : mdiFolderOutline,
-			to: { name: 'team-folder', params: { teamId: teamId.value } },
-		},
-	]
-	if (collective.value) {
-		items.push({
-			id: 'collective',
-			label: t('circles', 'Collective'),
-			iconSvg: collectivesIcon,
-			href: collective.value.url,
-		})
-	}
-	for (const board of boards.value) {
-		items.push({
-			id: `board-${board.id}`,
-			label: board.title,
-			iconSvg: deckIcon,
-			href: board.url,
-		})
-	}
-	for (const page of pages.value) {
-		const active = route.name === 'team-page' && route.params.fileId === String(page.fileId)
-		items.push({
-			id: `page-${page.fileId}`,
-			label: page.title,
-			icon: active ? mdiFileDocument : mdiFileDocumentOutline,
-			to: { name: 'team-page', params: { teamId: teamId.value, fileId: String(page.fileId) } },
-			page,
-		})
-	}
-	items.push({
-		id: 'home',
-		label: t('circles', 'Shared with the team'),
-		icon: route.name === 'team-home' ? mdiShareVariant : mdiShareVariantOutline,
-		to: { name: 'team-home', params: { teamId: teamId.value } },
-	})
-	return items
+let navigationActive = true
+watch(teamId, () => {
+	dragOrder.value = null
+	draggedId.value = null
+})
+onBeforeUnmount(() => {
+	navigationActive = false
 })
 
-/** The entries in team-level order (live order while a drag is in progress). */
 const orderedEntries = computed<NavigationEntry[]>(() => {
-	const order = dragOrder.value ?? entryOrder.value
-	if (order.length === 0) {
-		return entries.value
-	}
-	const position = new Map(order.map((id, index) => [id, index]))
-	const known = entries.value
-		.filter((entry) => position.has(entry.id))
-		.sort((a, b) => position.get(a.id)! - position.get(b.id)!)
-	const unknown = entries.value.filter((entry) => !position.has(entry.id))
-	return [...known, ...unknown]
+	const appEntries = new Map(resourcesStore.entries(teamId.value).map((entry) => [entry.navigationId, entry]))
+	const dragging = dragOrder.value
+	const navigation = dragging
+		? [...dragging, ...teamResources.value.tabOrder.filter(({ id }) => !dragging.some((entry) => entry.id === id))]
+		: teamResources.value.tabOrder
+	return navigation.flatMap((item): NavigationEntry[] => {
+		if (item.id === 'team-folder') {
+			return [{
+				id: 'team-folder',
+				label: t('circles', 'Team folder'),
+				icon: route.name === 'team-folder' ? mdiFolder : mdiFolderOutline,
+				to: { name: 'team-folder', params: { teamId: teamId.value } },
+			}]
+		}
+		if (item.id === 'home') {
+			return [{
+				id: 'home',
+				label: t('circles', 'Shared with the team'),
+				icon: route.name === 'team-home' ? mdiShareVariant : mdiShareVariantOutline,
+				to: { name: 'team-home', params: { teamId: teamId.value } },
+			}]
+		}
+		const page = teamResources.value.pages.find((page) => item.id === `page-${page.fileId}`)
+		if (page) {
+			return [{
+				id: item.id,
+				label: page.title,
+				icon: route.name === 'team-page' && route.params.fileId === String(page.fileId) ? mdiFileDocument : mdiFileDocumentOutline,
+				page,
+				to: { name: 'team-page', params: { teamId: teamId.value, fileId: String(page.fileId) } },
+			}]
+		}
+		const entry = appEntries.get(item.id)
+		if (!entry) {
+			return []
+		}
+		const openInNewTab = !isReferenceEntry(entry)
+		return [{
+			id: entry.navigationId,
+			label: entry.label,
+			resource: entry,
+			openInNewTab,
+			to: openInNewTab ? undefined : appEntryRoute(teamId.value, entry),
+		}]
+	})
 })
-
-// Reordering entries changes the team-level order, so team admins and above
-// only — the server enforces the same level on the save endpoint.
-const canReorder = computed(() => isTeamAdmin.value)
-
-const showTeamFolderOption = computed(() => teamFolderChecked.value
-	&& teamFolder.value === null && canCreateTeamFolder(circle.value))
-const showCollectiveOption = computed(() => enabledApps.collectives !== undefined
-	&& isTeamAdmin.value
-	&& resourcesChecked.value && collective.value === null)
-// Pages live in the team folder, so the option requires one to exist.
-// Creating and deleting pages is reserved for team admins and owners.
-const showPageOption = computed(() => enabledApps.text !== undefined
-	&& isTeamAdmin.value
-	&& teamFolder.value !== null)
-// A team can have any number of boards, so the option only needs the app.
-const showBoardOption = computed(() => enabledApps.deck !== undefined
-	&& isTeamAdmin.value)
-
-interface CreateMenuEntry {
-	id: string
-	icon: string
-	label: string
-	action: () => void | Promise<void>
-}
-
-// The create menu is offered twice — next to the caption and as the
-// "Add to team" button at the end of the list — so its entries are data.
-const createMenuEntries = computed<CreateMenuEntry[]>(() => {
-	const items: CreateMenuEntry[] = []
-	if (showTeamFolderOption.value) {
-		items.push({ id: 'folder', icon: mdiFolderPlusOutline, label: t('circles', 'Create team folder'), action: onCreateTeamFolder })
+const createMenuEntries = computed<TeamAppNavigationAction[]>(() => {
+	const items = [...resourcesStore.actions(teamId.value)]
+	const creatingTeamId = teamId.value
+	if (enabledApps.text !== undefined && isTeamAdmin.value && teamFolder.value !== null) {
+		items.push({ id: 'page', icon: mdiTextBoxPlusOutline, label: t('circles', 'New page'), run: onNewPageFromMenu })
 	}
-	if (showCollectiveOption.value) {
-		items.push({ id: 'collective', icon: mdiBookOpenPageVariantOutline, label: t('circles', 'Create collective'), action: onCreateCollective })
-	}
-	if (showPageOption.value) {
-		items.push({ id: 'page', icon: mdiTextBoxPlusOutline, label: t('circles', 'New page'), action: onNewPageFromMenu })
-	}
-	if (showBoardOption.value) {
-		items.push({ id: 'board', icon: mdiViewDashboardOutline, label: t('circles', 'New Deck board'), action: onNewBoardFromMenu })
+	if (teamResources.value.folderChecked && !teamFolder.value && canCreateTeamFolder(circle.value)) {
+		items.unshift({
+			id: 'folder',
+			label: t('circles', 'Create team folder'),
+			icon: mdiFolderPlusOutline,
+			run: async () => {
+				await resourcesStore.createFolder(creatingTeamId)
+				if (!navigationActive || teamId.value !== creatingTeamId) {
+					return
+				}
+				await resourcesStore.refresh(creatingTeamId)
+				if (navigationActive && teamId.value === creatingTeamId) {
+					await router.push({ name: 'team-folder', params: { teamId: creatingTeamId } })
+				}
+			},
+		})
 	}
 	return items
 })
-
-const showCreateMenu = computed(() => Boolean(circle.value?.isMember)
-	&& createMenuEntries.value.length > 0)
-
-/** Create the team folder and show its navigation entry. */
-async function onCreateTeamFolder(): Promise<void> {
-	creating.value = true
-	try {
-		await resourcesStore.createFolder(teamId.value)
-		if (route.name !== 'team-folder') {
-			await router.push({ name: 'team-folder', params: { teamId: teamId.value } })
-		}
-	} catch (error) {
-		logger.error('Could not create the team folder', { error, teamId: teamId.value })
-		showError(t('circles', 'Could not create the team folder'))
-	} finally {
-		creating.value = false
-	}
-}
-
-/** Create a collective named after the team. */
-async function onCreateCollective(): Promise<void> {
-	creating.value = true
-	try {
-		const name = circle.value.sanitizedName || circle.value.name || circle.value.displayName
-		if (!name) {
-			throw new Error('Cannot create collective: team has no valid name')
-		}
-		await createCollective(name)
-		// Re-fetch to pick up the new collective's URL, which makes its entry appear.
-		await resourcesStore.ensureResources(teamId.value, true)
-		showSuccess(t('circles', 'Collective "{name}" created and linked to the team', { name }))
-	} catch (error) {
-		logger.error('Could not create the collective', { error, teamId: teamId.value })
-		showError(t('circles', 'Could not create the collective'))
-	} finally {
-		creating.value = false
-	}
-}
 
 /** Show and focus the inline name input for a new page. */
 async function onNewPageFromMenu(): Promise<void> {
 	addingPage.value = true
 	await nextTick()
 	newPageInput.value?.focus?.()
-}
-
-// Dialog naming a new Deck board, summoned by the create menu.
-const boardDialogOpen = ref(false)
-const newBoardName = ref('')
-
-/** Open the naming dialog for a new Deck board. */
-function onNewBoardFromMenu(): void {
-	newBoardName.value = ''
-	boardDialogOpen.value = true
-}
-
-/** Create the Deck board named in the dialog; deck links it to the team. */
-async function onCreateBoard(): Promise<void> {
-	const title = newBoardName.value.trim()
-	if (!title) {
-		return
-	}
-	creating.value = true
-	try {
-		await createDeckBoard(teamId.value, title)
-		boardDialogOpen.value = false
-		// The board lands among the resources (its team share) and from
-		// there among the boards, which pin it as a navigation entry.
-		await resourcesStore.ensureResources(teamId.value, true)
-		await resourcesStore.ensureBoards(teamId.value, true)
-		showSuccess(t('circles', 'Deck board "{name}" created', { name: title }))
-	} catch (error) {
-		logger.error('Could not create the Deck board', { error, teamId: teamId.value })
-		showError(t('circles', 'Could not create the Deck board'))
-	} finally {
-		creating.value = false
-	}
 }
 
 /** Create the page named in the inline input. */
@@ -402,17 +287,73 @@ async function onDeletePage(page: TeamPage): Promise<void> {
 }
 
 /**
+ * Rename an app-owned resource.
+ *
+ * @param entry Navigation entry to rename
+ * @param name New label
+ */
+async function onRenameResource(entry: TeamNavigationResource, name: string): Promise<void> {
+	name = name.trim()
+	if (!entry.providerId || !entry.id || !entry.canRename || !name || name === entry.label) {
+		return
+	}
+	const id = teamId.value
+	const { providerId, id: entryId } = entry
+	await resourcesStore.run({
+		id: 'rename-resource',
+		label: t('circles', 'Rename resource'),
+		run: () => resourcesStore.renameResource(id, providerId, entryId, name),
+	})
+}
+
+/**
+ * Confirm deletion of an app-owned resource and refresh the navigation.
+ *
+ * @param entry Resource to delete
+ */
+async function onDeleteResource(entry: TeamNavigationResource): Promise<void> {
+	const id = teamId.value
+	if (!entry.providerId || !entry.id || !entry.canDelete) {
+		return
+	}
+	const { providerId, id: entryId } = entry
+	const confirmed = await showConfirmation({
+		name: t('circles', 'Delete resource'),
+		text: t('circles', 'Are you sure you want to delete "{name}"? This may be permanent.', { name: entry.label }),
+		labelConfirm: t('circles', 'Delete resource'),
+		labelReject: t('circles', 'Cancel'),
+		severity: 'error',
+	})
+	if (!confirmed) {
+		return
+	}
+	await resourcesStore.run({
+		id: 'delete-resource',
+		label: t('circles', 'Delete resource'),
+		run: async () => {
+			await resourcesStore.deleteResource(id, providerId, entryId)
+			if (teamId.value === id && route.name === 'team-app'
+				&& route.params.providerId === providerId && route.params.entryId === entryId) {
+				await router.push({ name: 'team-folder', params: { teamId: id } })
+			}
+			await resourcesStore.refreshResource(id, providerId)
+		},
+	})
+}
+
+/**
  * Start dragging an entry (admins and above only).
  *
  * @param entry - The dragged entry
  * @param event - The dragstart event
  */
 function onEntryDragStart(entry: NavigationEntry, event: DragEvent): void {
-	if (!canReorder.value) {
+	if (!isTeamAdmin.value) {
 		return
 	}
 	draggedId.value = entry.id
-	dragOrder.value = orderedEntries.value.map((item) => item.id)
+	const visible = new Set(orderedEntries.value.map(({ id }) => id))
+	dragOrder.value = teamResources.value.tabOrder.filter(({ id }) => visible.has(id))
 	if (event.dataTransfer) {
 		event.dataTransfer.effectAllowed = 'move'
 		// Firefox refuses to start a drag without data
@@ -455,8 +396,8 @@ function onEntryDragOver(entry: NavigationEntry, event: DragEvent): void {
 		return
 	}
 
-	const from = order.indexOf(draggedId.value)
-	const over = order.indexOf(entry.id)
+	const from = order.findIndex(({ id }) => id === draggedId.value)
+	const over = order.findIndex(({ id }) => id === entry.id)
 	if (from === -1 || over === -1) {
 		return
 	}
@@ -469,8 +410,8 @@ function onEntryDragOver(entry: NavigationEntry, event: DragEvent): void {
 		to--
 	}
 	if (to !== from) {
-		order.splice(from, 1)
-		order.splice(to, 0, draggedId.value)
+		const [dragged] = order.splice(from, 1)
+		order.splice(to, 0, dragged!)
 	}
 }
 
@@ -479,7 +420,7 @@ async function onEntryDragEnd(): Promise<void> {
 	const order = dragOrder.value
 	draggedId.value = null
 	dragOrder.value = null
-	if (!order || order.join('\n') === orderedEntries.value.map((entry) => entry.id).join('\n')) {
+	if (!order || order.map(({ id }) => id).join('\n') === teamResources.value.tabOrder.map(({ id }) => id).join('\n')) {
 		return
 	}
 	try {
@@ -490,6 +431,7 @@ async function onEntryDragEnd(): Promise<void> {
 		showError(t('circles', 'Could not save the navigation order'))
 	}
 }
+
 </script>
 
 <template>
@@ -507,29 +449,27 @@ async function onEntryDragEnd(): Promise<void> {
 
 		<template #list>
 			<NcAppNavigationCaption
-				class="team-navigation__caption"
 				:name="t('circles', 'Team resources')"
 				:aria-label="t('circles', 'Create team resources')">
-				<template v-if="showCreateMenu" #actionsTriggerIcon>
+				<template v-if="isTeamAdmin" #actionsTriggerIcon>
 					<NcIconSvgWrapper :path="mdiPlus" :size="20" />
 				</template>
-				<template v-if="showCreateMenu" #actions>
+				<template v-if="isTeamAdmin" #actions>
 					<NcActionButton
 						v-for="entry in createMenuEntries"
 						:key="entry.id"
 						closeAfterClick
-						:disabled="creating"
-						@click="entry.action">
+						:disabled="resourcesStore.busy || creating"
+						@click="resourcesStore.run(entry)">
 						<template #icon>
-							<NcIconSvgWrapper :path="entry.icon" :size="20" />
+							<span class="team-navigation__action-icon" aria-hidden="true">
+								<TeamAppIcon :icon="entry.icon ?? (entry.iconSvg ? undefined : mdiPlus)" :svg="entry.iconSvg" />
+							</span>
 						</template>
 						{{ entry.label }}
 					</NcActionButton>
-
-					<NcActionCaption :name="t('circles', 'More coming soon')" />
 				</template>
 			</NcAppNavigationCaption>
-
 			<NcAppNavigationItem
 				v-for="entry in orderedEntries"
 				:key="entry.id"
@@ -537,36 +477,46 @@ async function onEntryDragEnd(): Promise<void> {
 				:class="{ 'team-navigation__entry--dragging': entry.id === draggedId }"
 				:name="entry.label"
 				:to="entry.to"
-				:href="entry.href"
-				:editable="Boolean(entry.page) && isTeamAdmin"
-				:editLabel="t('circles', 'Rename page')"
-				:editPlaceholder="t('circles', 'Page name')"
-				:draggable="canReorder"
-				@update:name="onRenamePage(entry.page!, $event)"
+				:href="entry.to ? undefined : entry.resource?.url"
+				:editable="isTeamAdmin && (Boolean(entry.page) || entry.resource?.canRename === true)"
+				:editLabel="entry.page ? t('circles', 'Rename page') : t('circles', 'Rename resource')"
+				:editPlaceholder="entry.page ? t('circles', 'Page name') : t('circles', 'Resource name')"
+				:target="entry.openInNewTab ? '_blank' : undefined"
+				:rel="entry.openInNewTab ? 'noopener noreferrer' : undefined"
+				:draggable="isTeamAdmin"
+				@update:name="entry.page ? onRenamePage(entry.page, $event) : entry.resource && onRenameResource(entry.resource, $event)"
 				@dragstart="onEntryDragStart(entry, $event)"
 				@dragover="onEntryDragOver(entry, $event)"
 				@drop.prevent
 				@dragend="onEntryDragEnd">
 				<template #icon>
-					<NcIconSvgWrapper v-if="entry.iconSvg" :svg="entry.iconSvg" :size="20" />
-					<NcIconSvgWrapper v-else :path="entry.icon" :size="20" />
+					<TeamAppIcon
+						:icon="entry.resource?.iconEmoji || entry.icon"
+						:svg="entry.resource?.iconSvg || (!entry.resource?.iconURL ? entry.resource?.provider.icon : undefined)"
+						:url="entry.resource?.iconURL" />
 				</template>
-
-				<!-- External entries (the collective) open outside the app -->
-				<template v-if="entry.href" #counter>
+				<template v-if="entry.resource?.url && entry.openInNewTab" #counter>
 					<NcIconSvgWrapper inline :path="mdiArrowTopRight" :size="16" />
 				</template>
-
-				<template v-if="entry.page && isTeamAdmin" #actions>
-					<NcActionButton closeAfterClick @click="onDeletePage(entry.page)">
+				<template v-if="isTeamAdmin && (entry.page || entry.resource?.canDelete)" #actions>
+					<NcActionButton v-if="entry.page" closeAfterClick @click="onDeletePage(entry.page)">
 						<template #icon>
 							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
 						</template>
 						{{ t('circles', 'Delete page') }}
 					</NcActionButton>
+					<NcActionButton
+						v-else-if="entry.resource?.canDelete"
+						closeAfterClick
+						:disabled="resourcesStore.busy"
+						@click="onDeleteResource(entry.resource)">
+						<template #icon>
+							<NcIconSvgWrapper :path="mdiTrashCanOutline" :size="20" />
+						</template>
+						{{ t('circles', 'Delete resource') }}
+					</NcActionButton>
 				</template>
 			</NcAppNavigationItem>
-
 			<li v-if="addingPage" class="team-navigation__new-page">
 				<NcTextField
 					ref="newPageInput"
@@ -580,33 +530,10 @@ async function onEntryDragEnd(): Promise<void> {
 					@keyup.enter="submitNewPage"
 					@keyup.esc="cancelNewPage" />
 			</li>
-
-			<li v-if="showCreateMenu" class="team-navigation__add">
-				<NcActions
-					:menuName="t('circles', 'Add to team')"
-					variant="tertiary"
-					wide>
-					<template #icon>
-						<NcIconSvgWrapper :path="mdiPlus" :size="20" />
-					</template>
-
-					<NcActionButton
-						v-for="entry in createMenuEntries"
-						:key="entry.id"
-						closeAfterClick
-						:disabled="creating"
-						@click="entry.action">
-						<template #icon>
-							<NcIconSvgWrapper :path="entry.icon" :size="20" />
-						</template>
-						{{ entry.label }}
-					</NcActionButton>
-
-					<NcActionCaption :name="t('circles', 'More coming soon')" />
-				</NcActions>
+			<li v-if="teamResources.orderError" class="team-navigation__provider-error">
+				{{ t('circles', 'Could not load team navigation. Reload the page to try again.') }}
 			</li>
 		</template>
-
 		<!-- Members and settings pinned at the bottom, like Talk's settings entry -->
 		<template #footer>
 			<ul v-if="circle?.isMember" class="team-navigation__footer">
@@ -636,31 +563,18 @@ async function onEntryDragEnd(): Promise<void> {
 		v-if="settingsOpen && circle"
 		v-model:open="settingsOpen"
 		:circle="circle" />
-
-	<NcDialog
-		v-model:open="boardDialogOpen"
-		:name="t('circles', 'New Deck board')"
-		size="small">
-		<NcTextField
-			v-model="newBoardName"
-			:label="t('circles', 'Board name')"
-			:disabled="creating"
-			@keyup.enter="onCreateBoard" />
-		<template #actions>
-			<NcButton :disabled="creating" @click="boardDialogOpen = false">
-				{{ t('circles', 'Cancel') }}
-			</NcButton>
-			<NcButton
-				variant="primary"
-				:disabled="creating || !newBoardName.trim()"
-				@click="onCreateBoard">
-				{{ t('circles', 'Create board') }}
-			</NcButton>
-		</template>
-	</NcDialog>
 </template>
 
 <style lang="scss" scoped>
+.team-navigation__action-icon {
+	display: flex;
+	flex: 0 0 var(--default-clickable-area);
+	align-items: center;
+	justify-content: center;
+	width: var(--default-clickable-area);
+	height: var(--default-clickable-area);
+}
+
 .team-navigation__team-header {
 	padding: calc(2 * var(--default-grid-baseline));
 	padding-block-end: var(--default-grid-baseline);
@@ -675,18 +589,19 @@ async function onEntryDragEnd(): Promise<void> {
 	padding: var(--default-grid-baseline) calc(2 * var(--default-grid-baseline));
 }
 
-.team-navigation__add {
-	list-style: none;
-	padding-block: var(--default-grid-baseline);
+.team-navigation__provider-error {
+	padding: calc(2 * var(--default-grid-baseline));
+	overflow-wrap: anywhere;
+}
 
-	// NcActions forwards `wide` to the trigger but not `alignment`, so the
-	// wrapper is aligned by hand: start-aligned like the entries, nudged to
-	// line the icon up with theirs, in the entries' subdued color.
-	:deep(.button-vue__wrapper) {
-		justify-content: start;
-		margin-inline-start: -6px;
-		color: var(--color-text-maxcontrast);
-	}
+.team-navigation__entry :deep(.app-navigation-entry:has(> .app-navigation-entry-link:focus-visible)) {
+	box-shadow: 0 0 0 4px var(--color-main-background);
+	outline: 2px solid var(--color-main-text);
+}
+
+.team-navigation__entry :deep(.app-navigation-entry > .app-navigation-entry-link:focus-visible) {
+	box-shadow: none;
+	outline: none;
 }
 
 .team-navigation__footer {
