@@ -278,7 +278,7 @@ class TeamFolderPolicy {
 	/**
 	 * Prefer the largest pool that can still finance the folder, otherwise the largest pool.
 	 *
-	 * @template T of array{id: string}
+	 * @template T of array{id: string, ...}
 	 * @param list<T> $candidates Sorted by pool size, largest first
 	 * @param array<string, TeamFolderStoragePool> $pools
 	 * @return T|null
