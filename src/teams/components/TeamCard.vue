@@ -12,7 +12,7 @@ import NcActionButton from '@nextcloud/vue/components/NcActionButton'
 import NcActions from '@nextcloud/vue/components/NcActions'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
-import TeamAvatar from './TeamAvatar.vue'
+import TeamAvatar, { getAvatarUrl } from './TeamAvatar.vue'
 
 const props = withDefaults(defineProps<{
 	team: Team
@@ -86,6 +86,7 @@ function preventActionsDrag(event: DragEvent) {
 						:class="$style.teamCardMember">
 						<NcAvatar
 							:user="member.isUser ? member.userId ?? undefined : undefined"
+							:url="member.isTeam ? getAvatarUrl(member.id) : undefined"
 							:displayName="member.displayName"
 							:isNoUser="!member.isUser"
 							:size="28"

@@ -7,6 +7,8 @@
 import type Member from '../team-page/models/member.ts'
 
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import { getAvatarUrl } from './TeamAvatar.vue'
+import { MemberTypes } from '../team-page/models/constants.ts'
 
 defineProps<{
 	/** The members to show as avatars (already capped to the available width). */
@@ -22,6 +24,7 @@ defineProps<{
 			v-for="member in members"
 			:key="member.singleId"
 			:user="member.isUser ? member.userId : undefined"
+			:url="member.userType === MemberTypes.CIRCLE ? getAvatarUrl(member.singleId) : undefined"
 			:displayName="member.displayName"
 			:isNoUser="!member.isUser"
 			:size="24"

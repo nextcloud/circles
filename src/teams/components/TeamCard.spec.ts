@@ -25,8 +25,8 @@ function makeTeam(overrides: Partial<Team> = {}): Team {
 		memberCount: 2,
 		myRole: 'member',
 		members: [
-			{ id: 'm1', userId: 'alice', displayName: 'Alice', isUser: true, role: 'member' },
-			{ id: 'm2', userId: 'bob', displayName: 'Bob', isUser: true, role: 'member' },
+			{ id: 'm1', userId: 'alice', displayName: 'Alice', isUser: true, isTeam: false, role: 'member' },
+			{ id: 'm2', userId: 'bob', displayName: 'Bob', isUser: true, isTeam: false, role: 'member' },
 		],
 		resources: [],
 		...overrides,
@@ -157,10 +157,24 @@ describe('TeamCard content', () => {
 			userId: `user${index}`,
 			displayName: `User ${index}`,
 			isUser: true,
+			isTeam: false,
 			role: 'member',
 		}))
 		const wrapper = mountCard({}, makeTeam({ members, memberCount: 8 }))
 
 		expect(wrapper.findAllComponents({ name: 'NcAvatar' })).toHaveLength(5)
+	})
+
+	it('passes the team picture url for nested team members only', () => {
+		const wrapper = mountCard({}, makeTeam({
+			members: [
+				{ id: 'm1', userId: 'alice', displayName: 'Alice', isUser: true, isTeam: false, role: 'member' },
+				{ id: 'team2', userId: null, displayName: 'Nested', isUser: false, isTeam: true, role: 'member' },
+			],
+		}))
+		const [alice, nested] = wrapper.findAllComponents({ name: 'NcAvatar' })
+
+		expect(nested.props('url')).toContain('/apps/circles/circles/team2/avatar')
+		expect(alice.props('url')).toBeUndefined()
 	})
 })

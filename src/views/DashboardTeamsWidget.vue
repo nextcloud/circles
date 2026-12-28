@@ -63,9 +63,11 @@ async function loadTeams(isLoadMore: boolean = false) {
 			// @ts-expect-error TODO: we should add types to the ocs response
 			members: (team.members || []).map((member) => ({
 				userId: member.userId || member.singleId,
+				singleId: member.singleId,
 				displayName: member.displayName,
 				type: member.type,
 				isUser: member.type === 1, // TYPE_USER = 1
+				isTeam: member.isTeam,
 				url: generateUrl(`/u/${member.userId || member.singleId}`),
 			})),
 			resources: team.resources || [],

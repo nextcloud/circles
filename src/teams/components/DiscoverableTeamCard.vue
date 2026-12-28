@@ -7,9 +7,9 @@
 import type { DiscoverableTeam } from '../types.ts'
 
 import { n, t } from '@nextcloud/l10n'
-import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import TeamAvatar from './TeamAvatar.vue'
 
 defineProps<{
 	team: DiscoverableTeam
@@ -23,14 +23,10 @@ const emit = defineEmits<{ join: [] }>()
 <template>
 	<article :aria-label="team.displayName" :class="$style.discoverableTeamCard">
 		<div :class="$style.discoverableTeamCardHead">
-			<!-- Initials only: the avatar endpoint rejects non-members. -->
-			<NcAvatar
+			<TeamAvatar
+				:circleId="team.id"
 				:displayName="team.displayName"
-				isNoUser
-				:size="44"
-				hideStatus
-				disableMenu
-				disableTooltip />
+				:size="44" />
 			<span :class="$style.discoverableTeamCardName">{{ team.displayName }}</span>
 		</div>
 

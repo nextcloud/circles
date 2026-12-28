@@ -367,7 +367,7 @@ async function expectFitsViewport(locator: Locator, viewportWidth: number): Prom
 }
 
 function isProtectedCircleRequest(url: string, circleIds: Set<string>): boolean {
-	const match = new URL(url).pathname.match(/\/apps\/circles\/circles\/([^/]+)(?:\/avatar)?\/?$/)
+	const match = new URL(url).pathname.match(/\/apps\/circles\/circles\/([^/]+)\/?$/)
 	return match !== null && circleIds.has(decodeURIComponent(match[1]))
 }
 

@@ -9,6 +9,7 @@ interface ATeamMember {
 	displayName: string
 	type: number
 	isUser: boolean
+	isTeam?: boolean
 	url: string
 }
 
