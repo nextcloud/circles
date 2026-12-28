@@ -21,6 +21,7 @@ use OCP\Collaboration\Collaborators\ISearchPlugin;
 use OCP\Collaboration\Collaborators\ISearchResult;
 use OCP\Collaboration\Collaborators\SearchResultType;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\Share\IShare;
 
 /**
@@ -42,6 +43,7 @@ class CollaboratorSearchPlugin implements ISearchPlugin {
 		private IRequest $request,
 		private FederatedUserService $federatedUserService,
 		private CircleService $circleService,
+		private IURLGenerator $urlGenerator,
 	) {
 		$this->setup('app', Application::APP_ID);
 	}
@@ -120,6 +122,7 @@ class CollaboratorSearchPlugin implements ISearchPlugin {
 		return [
 			'label' => $circle->getDisplayName(),
 			'shareWithDescription' => $this->circleService->getDefinition($circle),
+			'avatar' => $this->urlGenerator->linkToOCSRouteAbsolute('circles.Local.circleAvatar', ['circleId' => $circle->getSingleId()]),
 			'value' => [
 				'shareType' => IShare::TYPE_CIRCLE,
 				'shareWith' => $circle->getSingleId(),
