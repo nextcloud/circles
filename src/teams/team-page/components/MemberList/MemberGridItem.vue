@@ -7,10 +7,11 @@
 	<div :class="$style.memberGridItem">
 		<NcAvatar
 			v-if="isTeam"
+			:url="teamPictureUrl"
 			:display-name="member.displayName"
 			:is-no-user="true"
 			:size="32">
-			<template #icon>
+			<template v-if="!teamPictureUrl" #icon>
 				<IconAccountGroupOutline :size="20" />
 			</template>
 		</NcAvatar>
@@ -89,9 +90,10 @@ import IconCloseOutline from 'vue-material-design-icons/CloseOutline.vue'
 import IconExitToApp from 'vue-material-design-icons/ExitToApp.vue'
 import IconShieldCheckOutline from 'vue-material-design-icons/ShieldCheckOutline.vue'
 import IconDeleteOutline from 'vue-material-design-icons/TrashCanOutline.vue'
+import { getAvatarUrl } from '../../../components/TeamAvatar.vue'
 import RouterMixin from '../../mixins/RouterMixin.js'
 import Circle from '../../models/circle.ts'
-import { CIRCLES_MEMBER_LEVELS, MemberLevels, MemberStatus } from '../../models/constants.ts'
+import { CIRCLES_MEMBER_LEVELS, MemberLevels, MemberStatus, MemberTypes } from '../../models/constants.ts'
 import { changeMemberLevel } from '../../services/circles.ts'
 
 export default {
@@ -127,6 +129,7 @@ export default {
 	data() {
 		return {
 			loading: false,
+			teamPictureUrl: undefined,
 		}
 	},
 
@@ -251,6 +254,20 @@ export default {
 			}
 			return CIRCLES_MEMBER_LEVELS[this.member.level] || null
 		},
+	},
+
+	mounted() {
+		if (this.member.userType !== MemberTypes.CIRCLE) {
+			return
+		}
+
+		// NcAvatar falls back to initials, not the icon, so only pass it a picture that loads
+		const url = getAvatarUrl(this.member.singleId)
+		const image = new Image()
+		image.onload = () => {
+			this.teamPictureUrl = url
+		}
+		image.src = url
 	},
 
 	methods: {
