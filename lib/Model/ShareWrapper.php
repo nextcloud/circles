@@ -14,7 +14,6 @@ use JsonSerializable;
 use OC\Files\Cache\Cache;
 use OC\Share20\Share;
 use OC\Share20\ShareAttributes;
-use OCA\Circles\AppInfo\Application;
 use OCA\Circles\Entity\ShareToken;
 use OCA\Circles\ShareByCircleProvider;
 use OCA\Circles\Tools\Db\IQueryRow;
@@ -475,10 +474,10 @@ class ShareWrapper extends ManagedModel implements IDeserializable, IQueryRow, J
 
 		$share->setSharedWithDisplayName($display);
 
-		$icon = $urlGenerator->getAbsoluteURL(
-			$urlGenerator->imagePath(Application::APP_ID, 'circles.svg')
-		);
-		$share->setSharedWithAvatar($icon);
+		$share->setSharedWithAvatar($urlGenerator->linkToOCSRouteAbsolute(
+			'circles.Local.circleAvatar',
+			['circleId' => $circle->getSingleId(), 'fallback' => 1]
+		));
 	}
 
 	/**

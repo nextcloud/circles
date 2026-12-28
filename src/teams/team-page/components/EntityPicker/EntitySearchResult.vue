@@ -17,6 +17,7 @@
 		<template #icon>
 			<NcAvatar
 				:user="source.shareType === ShareType.User ? source.user : undefined"
+				:url="source.shareType === ShareType.Team ? getAvatarUrl(source.shareWith) : undefined"
 				:display-name="source.label"
 				:is-no-user="source.shareType !== ShareType.User"
 				:size="32"
@@ -34,6 +35,7 @@
 import { ShareType } from '@nextcloud/sharing'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
 import NcListItem from '@nextcloud/vue/components/NcListItem'
+import { getAvatarUrl } from '../../../components/TeamAvatar.vue'
 
 export default {
 	name: 'EntitySearchResult',
@@ -65,6 +67,7 @@ export default {
 	setup() {
 		return {
 			ShareType,
+			getAvatarUrl,
 		}
 	},
 

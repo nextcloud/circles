@@ -34,7 +34,7 @@ vi.mock('../api.ts', () => ({ fetchTeams, joinTeam, setTeamFavorite, reorderFavo
 vi.mock('../../logger.ts', () => ({ logger: { error: loggerError, warn: vi.fn() } }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: routerPush }) }))
 vi.mock('@nextcloud/dialogs', () => ({ showError, showSuccess }))
-vi.mock('@nextcloud/router', () => ({ imagePath: () => '/teams-illustration.svg' }))
+vi.mock('@nextcloud/router', () => ({ imagePath: () => '/teams-illustration.svg', generateOcsUrl: (path: string) => `/ocs${path}` }))
 vi.mock('@nextcloud/vue/composables/useIsDarkTheme', () => ({ useIsDarkTheme: () => false }))
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...await importOriginal<typeof L10n>(),

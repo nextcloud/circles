@@ -10,7 +10,7 @@ import { FileType } from '@nextcloud/files'
 import { defaultRootPath, getClient, getDefaultPropfind, resultToNode } from '@nextcloud/files/dav'
 import { generateOcsUrl } from '@nextcloud/router'
 import { logger } from '../logger.ts'
-import { SHARES_TYPES_MEMBER_MAP } from './team-page/models/constants.ts'
+import { MemberTypes, SHARES_TYPES_MEMBER_MAP } from './team-page/models/constants.ts'
 import { getRecommendations, getSuggestions } from './team-page/services/collaborationAutocompletion.js'
 
 /** `Circle::CFG_OPEN`: anyone can join or request to join. */
@@ -45,6 +45,8 @@ interface RawMember {
 	displayName: string
 	userType?: number
 	type?: number
+	isTeam?: boolean
+	basedOn?: { source: number }
 	level?: number
 }
 
@@ -167,6 +169,7 @@ function mapPreviewMember(raw: RawMember): Member {
 		userId: raw.userId ?? null,
 		displayName: raw.displayName,
 		isUser: raw.type === 1,
+		isTeam: raw.isTeam === true,
 		role: 'member',
 	}
 }
@@ -182,6 +185,8 @@ function mapFullMember(raw: RawMember): Member {
 		userId: raw.userId ?? null,
 		displayName: raw.displayName,
 		isUser: raw.userType === 1,
+		// groups are members of type circle as well, only the source tells them apart
+		isTeam: raw.basedOn?.source === MemberTypes.CIRCLE,
 		role: levelToRole(raw.level),
 	}
 }

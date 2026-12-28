@@ -10,6 +10,7 @@ import { mdiAccountMultiplePlusOutline, mdiChevronDown, mdiChevronRight, mdiClos
 import { showError, showSuccess, showWarning } from '@nextcloud/dialogs'
 import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
+import { ShareType } from '@nextcloud/sharing'
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
@@ -23,6 +24,7 @@ import NcListItem from '@nextcloud/vue/components/NcListItem'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import { getAvatarUrl } from './TeamAvatar.vue'
 import { logger } from '../../logger.ts'
 import { fetchCreationStoragePools } from '../api.ts'
 import { useTeamsStore } from '../store.ts'
@@ -375,6 +377,7 @@ function onFormSubmit(): void {
 						<template #icon>
 							<NcAvatar
 								:user="candidate.isUser ? candidate.shareWith : undefined"
+								:url="candidate.shareType === ShareType.Team ? getAvatarUrl(candidate.shareWith) : undefined"
 								:displayName="candidate.displayName"
 								:isNoUser="!candidate.isUser"
 								:size="24"
@@ -408,6 +411,7 @@ function onFormSubmit(): void {
 								<template #icon>
 									<NcAvatar
 										:user="candidate.isUser ? candidate.shareWith : undefined"
+										:url="candidate.shareType === ShareType.Team ? getAvatarUrl(candidate.shareWith) : undefined"
 										:displayName="candidate.displayName"
 										:isNoUser="!candidate.isUser"
 										:size="32"

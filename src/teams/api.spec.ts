@@ -24,6 +24,7 @@ vi.mock('../logger.ts', () => ({
 }))
 
 vi.mock('./team-page/models/constants.ts', () => ({
+	MemberTypes: { CIRCLE: 16 },
 	SHARES_TYPES_MEMBER_MAP: {},
 }))
 
@@ -32,7 +33,7 @@ vi.mock('./team-page/services/collaborationAutocompletion.js', () => ({
 	getSuggestions: vi.fn(),
 }))
 
-const { createTeam, fetchCreationStoragePools, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams, getStoragePools, setStoragePoolLimit, assignTeamStoragePool } = await import('./api.ts')
+const { createTeam, fetchCreationStoragePools, fetchTeamMembers, fetchTeams, joinTeam, setTeamFavorite, reorderFavoriteTeams, getStoragePools, setStoragePoolLimit, assignTeamStoragePool } = await import('./api.ts')
 
 describe('fetchTeams', () => {
 	it('splits active members from discoverable teams', async () => {
@@ -107,6 +108,51 @@ describe('fetchTeams', () => {
 				members: [{ id: 'alice', userId: 'alice', displayName: 'Alice', isUser: true, role: 'member' }],
 			},
 		])
+	})
+
+	it('marks nested teams in member previews', async () => {
+		vi.mocked(axios.get)
+			.mockResolvedValueOnce({ data: { ocs: { data: [{ id: 'outer', name: 'Outer', displayName: 'Outer', initiator: { level: 1, status: 'Member' } }] } } })
+			.mockResolvedValueOnce({
+				data: {
+					ocs: {
+						data: [{
+							singleId: 'outer',
+							members: [
+								{ singleId: 'alice', userId: 'alice', displayName: 'Alice', type: 1, isTeam: false },
+								{ singleId: 'group', userId: 'admins', displayName: 'Admins', type: 16, isTeam: false },
+								{ singleId: 'nested', userId: 'Nested', displayName: 'Nested', type: 16, isTeam: true },
+							],
+							resources: [],
+						}],
+					},
+				},
+			})
+			.mockResolvedValueOnce({ data: { ocs: { data: { circleIds: [] } } } })
+
+		const [team] = (await fetchTeams()).teams
+
+		expect(team.members.map((member) => member.isTeam)).toEqual([false, false, true])
+	})
+})
+
+describe('fetchTeamMembers', () => {
+	it('marks nested teams', async () => {
+		vi.mocked(axios.get).mockResolvedValueOnce({
+			data: {
+				ocs: {
+					data: [
+						{ singleId: 'alice', userId: 'alice', displayName: 'Alice', userType: 1, basedOn: { source: 1 }, level: 1 },
+						{ singleId: 'group', userId: 'admins', displayName: 'Admins', userType: 16, basedOn: { source: 2 }, level: 1 },
+						{ singleId: 'nested', userId: 'Nested', displayName: 'Nested', userType: 16, basedOn: { source: 16 }, level: 1 },
+					],
+				},
+			},
+		})
+
+		const members = await fetchTeamMembers('outer')
+
+		expect(members.map((member) => member.isTeam)).toEqual([false, false, true])
 	})
 })
 

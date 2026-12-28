@@ -49,7 +49,7 @@ class AvatarService {
 	 * @throws \RuntimeException
 	 */
 	public function getAvatar(string $circleId): ?ISimpleFile {
-		// throws CircleNotFoundException if requesting user is not member
+		// throws CircleNotFoundException if the requesting user can't see the team
 		$this->circleService->getCircle($circleId);
 
 		try {

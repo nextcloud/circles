@@ -23,8 +23,14 @@ use OCA\Circles\Service\PermissionService;
 use OCA\Circles\Service\SearchService;
 use OCA\Circles\Tools\Traits\TDeserialize;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\DataResponse;
+use OCP\AppFramework\Http\FileDisplayResponse;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\OCS\OCSException;
+use OCP\Files\IAppData;
+use OCP\Files\NotFoundException;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -51,6 +57,7 @@ class LocalControllerTest extends TestCase {
 	private AuditLogService&MockObject $auditLogService;
 	private string $circleId = '';
 	private array $circlesToCleanup = [];
+	private array $avatarsToCleanup = [];
 	private static array $usersToCleanup = [];
 
 	public static function setUpBeforeClass(): void {
@@ -93,6 +100,7 @@ class LocalControllerTest extends TestCase {
 			$this->container->get(AvatarService::class),
 			$this->container->get(ConfigService::class),
 			$this->auditLogService,
+			$this->container->get(IURLGenerator::class),
 		);
 
 		// Create a circle as TEST_USER_1 (owner)
@@ -129,7 +137,26 @@ class LocalControllerTest extends TestCase {
 			}
 		}
 
+		$appData = $this->container->get(IAppData::class);
+		foreach ($this->avatarsToCleanup as $circleId) {
+			try {
+				$appData->getFolder('circle-avatar')->getFolder($circleId)->delete();
+			} catch (NotFoundException) {
+			}
+		}
+
 		$this->userSession->setUser(null);
+	}
+
+	private function seedAvatar(string $circleId): void {
+		$appData = $this->container->get(IAppData::class);
+		try {
+			$folder = $appData->getFolder('circle-avatar');
+		} catch (NotFoundException) {
+			$folder = $appData->newFolder('circle-avatar');
+		}
+		$folder->newFolder($circleId)->newFile('circle-avatar.png', 'picture');
+		$this->avatarsToCleanup[] = $circleId;
 	}
 
 	private function actAs(string $userId): void {
@@ -290,7 +317,7 @@ class LocalControllerTest extends TestCase {
 		$this->assertNull($listedCircle['initiator']);
 	}
 
-	public function testNonMemberCannotReadVisibleTeamDetailsOrAvatar(): void {
+	public function testNonMemberCannotReadVisibleTeamDetails(): void {
 		$circle = $this->localController->create(
 			'test-visible-restricted-' . bin2hex(random_bytes(4)),
 			createTeamFolder: false,
@@ -304,7 +331,48 @@ class LocalControllerTest extends TestCase {
 		$this->actAs(self::TEST_USER_2);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->localController->circleDetails($circleId)->getStatus());
-		$this->assertSame(Http::STATUS_FORBIDDEN, $this->localController->circleAvatar($circleId)->getStatus());
+	}
+
+	/**
+	 * @dataProvider dataForCircleAvatarAccess
+	 */
+	public function testCircleAvatarAccess(bool $asMember, bool $visible, bool $hasPicture, bool $fallback, string $expectedClass, int $expectedStatus): void {
+		$circleId = $this->localController->create(
+			'test-avatar-' . bin2hex(random_bytes(4)),
+			createTeamFolder: false,
+		)->getData()['id'];
+		$this->circlesToCleanup[] = $circleId;
+		if ($visible) {
+			$this->localController->editConfig($circleId, Circle::CFG_VISIBLE);
+		}
+		if ($hasPicture) {
+			$this->seedAvatar($circleId);
+		}
+		if (!$asMember) {
+			$this->actAs(self::TEST_USER_2);
+		}
+
+		$response = $this->localController->circleAvatar($circleId, $fallback);
+
+		$this->assertFalse($response->isThrottled());
+		$this->assertInstanceOf($expectedClass, $response);
+		$this->assertSame($expectedStatus, $response->getStatus());
+		if ($response instanceof RedirectResponse) {
+			$this->assertSame(
+				$this->container->get(IURLGenerator::class)->imagePath(Application::APP_ID, 'circles.svg'),
+				$response->getRedirectURL(),
+			);
+		}
+	}
+
+	public static function dataForCircleAvatarAccess(): array {
+		return [
+			'member, hidden team' => [true, false, true, false, FileDisplayResponse::class, Http::STATUS_OK],
+			'non-member, visible team' => [false, true, true, false, FileDisplayResponse::class, Http::STATUS_OK],
+			'non-member, hidden team' => [false, false, true, false, DataResponse::class, Http::STATUS_NOT_FOUND],
+			'non-member, hidden team, fallback' => [false, false, true, true, RedirectResponse::class, Http::STATUS_SEE_OTHER],
+			'member, no picture' => [true, false, false, false, DataResponse::class, Http::STATUS_NOT_FOUND],
+		];
 	}
 
 	public function testMemberAdd(): void {

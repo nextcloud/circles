@@ -7,6 +7,7 @@
 import type { ITeamMember } from '../types.ts'
 
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+import { getAvatarUrl } from '../teams/components/TeamAvatar.vue'
 
 defineProps<{
 	members: ITeamMember[]
@@ -19,6 +20,7 @@ defineProps<{
 			<li v-for="member in members.slice(0, 5)" :key="member.userId || member.singleId" class="team-members__item">
 				<NcAvatar
 					:user="member.isUser ? member.userId : undefined"
+					:url="member.isTeam && member.singleId ? getAvatarUrl(member.singleId) : undefined"
 					:displayName="member.displayName"
 					:isNoUser="!member.isUser"
 					:size="36"

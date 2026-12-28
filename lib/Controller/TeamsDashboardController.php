@@ -11,6 +11,7 @@ namespace OCA\Circles\Controller;
 
 use OCA\Circles\Exceptions\FrontendException;
 use OCA\Circles\FileSharingTeamResourceProvider;
+use OCA\Circles\Model\Member;
 use OCA\Circles\Model\ModelManager;
 use OCA\Circles\Model\Probes\CircleProbe;
 use OCA\Circles\Service\CircleService;
@@ -81,6 +82,8 @@ class TeamsDashboardController extends OCSController {
 							'userId' => $member->getUserId(),
 							'displayName' => $member->getDisplayName(),
 							'type' => $member->getUserType(),
+							// groups are members of type circle as well, only the source tells them apart
+							'isTeam' => $member->getBasedOn()?->getSource() === Member::TYPE_CIRCLE,
 						];
 					}
 				} catch (\Exception $e) {

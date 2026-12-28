@@ -8,18 +8,13 @@ import type { DiscoverableTeam } from '../types.ts'
 import { shallowMount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import DiscoverableTeamCard from './DiscoverableTeamCard.vue'
+import TeamAvatar from './TeamAvatar.vue'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	t: (_app: string, text: string) => text,
 	n: (_app: string, _singular: string, _plural: string, count: number) => `${count} members`,
 }))
-
-const NcAvatarStub = {
-	name: 'NcAvatar',
-	props: ['displayName', 'isNoUser', 'size', 'hideStatus', 'disableMenu', 'disableTooltip'],
-	template: '<div />',
-}
 
 const NcButtonWithIconStub = {
 	name: 'NcButton',
@@ -86,16 +81,11 @@ describe('DiscoverableTeamCard', () => {
 		expect(wrapper.findComponent({ name: 'NcLoadingIcon' }).exists()).toBe(false)
 	})
 
-	it('has no link and gives NcAvatar no member-only props', () => {
-		const wrapper = shallowMount(DiscoverableTeamCard, {
-			props: { team },
-			global: { stubs: { NcAvatar: NcAvatarStub } },
-		})
-		const avatar = wrapper.findComponent({ name: 'NcAvatar' })
+	it('shows the team picture without linking to the team', () => {
+		const wrapper = shallowMount(DiscoverableTeamCard, { props: { team } })
 
 		expect(wrapper.find('a').exists()).toBe(false)
 		expect(wrapper.findComponent({ name: 'RouterLink' }).exists()).toBe(false)
-		expect(avatar.vm.$attrs).not.toHaveProperty('url')
-		expect(avatar.vm.$attrs).not.toHaveProperty('user')
+		expect(wrapper.findComponent(TeamAvatar).props('circleId')).toBe(team.id)
 	})
 })

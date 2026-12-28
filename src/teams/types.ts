@@ -15,6 +15,7 @@ export interface Member {
 	userId: string | null
 	displayName: string
 	isUser: boolean
+	isTeam: boolean
 	role: TeamRole
 }
 
