@@ -198,8 +198,7 @@ OC.L10N.register(
     "Could not rename the page" : "Não foi possível renomear a página",
     "Delete page" : "Remover página",
     "Could not delete the page" : "Não foi possível remover página",
-    "Board name" : "Nome do quadro",
-    "Create board" : "Criar quadro",
+    "Delete resource" : "Excluir recurso",
     "Please select a valid png or jpg file" : "Escolha ficheiro png ou jpg válido",
     "name" : "nome",
     "description" : "descrição",
@@ -224,6 +223,7 @@ OC.L10N.register(
     "No teams found" : "Nenhum grupo encontrado",
     "Loading" : "A carregar",
     "Go back" : "Voltar",
+    "Open {name}" : "Abrir {name}",
     "Group folders" : "Pastas de grupo",
     "Join or create teams to see them here." : "Junte-se ou crie equipes para vê-las aqui.",
     "Loading…" : "A carregar…",
@@ -254,6 +254,8 @@ OC.L10N.register(
     "Password to access files" : "Palavra passe para aceder aos ficheiros",
     "Circles App Initialization" : "Inicialização da App Circles",
     "Select default quota" : "Selecionar a cota padrão",
-    "Saving…" : "A guardar..."
+    "Saving…" : "A guardar...",
+    "Board name" : "Nome do quadro",
+    "Create board" : "Criar quadro"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

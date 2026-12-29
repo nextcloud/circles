@@ -103,7 +103,6 @@ OC.L10N.register(
     "Size" : "Grando",
     "Modified" : "Modifita",
     "Home" : "Hejmo",
-    "Create board" : "Krei tabulon",
     "Description" : "Priskribo",
     "Save" : "Save",
     "Password protection" : "Protektita per pasvorto",
@@ -115,6 +114,7 @@ OC.L10N.register(
     "Favorites" : "Plej ŝatataj",
     "Loading" : "Ŝargado",
     "Go back" : "Reveni",
+    "Open {name}" : "Malfermi {name}",
     "Group folders" : "Grupdosierujoj",
     "Loading…" : "Ŝargado...",
     "User" : "Uzanto",
@@ -128,6 +128,7 @@ OC.L10N.register(
     "%s shared »%s« with you." : "%s kunhavigis „%s“ kun vi.",
     "Click the button below to open it." : "Alklaku la butonon ĉi-sube por malfermi ĝin.",
     "Select default quota" : "Elekti defaŭltan kvoton",
-    "Saving…" : "Konservado..."
+    "Saving…" : "Konservado...",
+    "Create board" : "Krei tabulon"
 },
 "nplurals=2; plural=(n != 1);");

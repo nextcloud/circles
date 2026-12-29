@@ -138,8 +138,6 @@ OC.L10N.register(
     "Modified" : "수정한 날짜",
     "Unknown date" : "알 수 없는 날짜",
     "Home" : "집",
-    "Board name" : "보드 이름",
-    "Create board" : "새 게시판 만들기",
     "Please select a valid png or jpg file" : "올바른 PNG 또는 JPG 파일을 선택하십시오",
     "name" : "이름",
     "Description" : "설명",
@@ -158,6 +156,7 @@ OC.L10N.register(
     "Favorites" : "즐겨찾기",
     "Loading" : "불러오는 중",
     "Go back" : "뒤로 가기",
+    "Open {name}" : "{name} 열기",
     "Group folders" : "그룹 폴더",
     "Loading…" : "불러오는 중…",
     "Recently contacted" : "최근 연락함",
@@ -178,6 +177,8 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "%1$s님이 공유한 파일에 접근하기 위한 암호",
     "Password to access files" : "파일에 접근하기 위한 암호",
     "Select default quota" : "기본 할당량 설정",
-    "Saving…" : "저장 중…"
+    "Saving…" : "저장 중…",
+    "Board name" : "보드 이름",
+    "Create board" : "새 게시판 만들기"
 },
 "nplurals=1; plural=0;");

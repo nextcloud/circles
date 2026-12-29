@@ -200,8 +200,7 @@ OC.L10N.register(
     "Could not rename the page" : "Non foi posíbel cambiar o nome da páxina",
     "Delete page" : "Eliminar páxina",
     "Could not delete the page" : "Non foi posíbel eliminar a páxina",
-    "Board name" : "Nome do taboleiro",
-    "Create board" : "Crear taboleiro",
+    "Delete resource" : "Eliminar un recurso",
     "Please select a valid png or jpg file" : "Seleccione un ficheiro png ou jpg válido",
     "name" : "nome",
     "description" : "descrición",
@@ -226,6 +225,7 @@ OC.L10N.register(
     "No teams found" : "Non se atopou ningún equipo",
     "Loading" : "Cargando",
     "Go back" : "Volver",
+    "Open {name}" : "Abrir {name}",
     "Group folders" : "Cartafoles de grupo",
     "Join or create teams to see them here." : "Únase ou cree equipos para velos aquí.",
     "Failed to load teams" : "Produciuse un fallo ao cargar os equipos",
@@ -258,6 +258,8 @@ OC.L10N.register(
     "Password to access files" : "Contrasinal para acceder aos ficheiros",
     "Circles App Initialization" : "Preparación da aplicación Círculos",
     "Select default quota" : "Seleccionar a cota predeterminada",
-    "Saving…" : "Gardando…"
+    "Saving…" : "Gardando…",
+    "Board name" : "Nome do taboleiro",
+    "Create board" : "Crear taboleiro"
 },
 "nplurals=2; plural=(n != 1);");

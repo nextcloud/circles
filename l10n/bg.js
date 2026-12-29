@@ -146,7 +146,6 @@ OC.L10N.register(
     "Could not rename the page" : "Страницата не можа да се преименува",
     "Delete page" : "Изтриване на страница",
     "Could not delete the page" : "Неуспешно изтриване на страницата",
-    "Board name" : "Име на табло",
     "Please select a valid png or jpg file" : "Моля, изберете валиден png или jpg файл",
     "name" : "име",
     "Description" : "Описание",
@@ -191,6 +190,7 @@ OC.L10N.register(
     "Password to access files" : "Парола за достъп до файлове",
     "Circles App Initialization" : "Инициализация на приложението Circles /кръгове/",
     "Select default quota" : "Изберете стандартна квота",
-    "Saving…" : "Запазване..."
+    "Saving…" : "Запазване...",
+    "Board name" : "Име на табло"
 },
 "nplurals=2; plural=(n != 1);");

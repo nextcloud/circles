@@ -198,8 +198,7 @@ OC.L10N.register(
     "Could not rename the page" : "Impossibile rinominare la pagina",
     "Delete page" : "Elimina la pagina",
     "Could not delete the page" : "Non è stato possibile eliminare la pagina",
-    "Board name" : "Nome della lavagna",
-    "Create board" : "Crea lavagna",
+    "Delete resource" : "Elimina risorsa",
     "Please select a valid png or jpg file" : "Scegli un file png o jpg valido",
     "name" : "nome",
     "Choose from Nextcloud Files" : "Scegli da Nextcloud Files",
@@ -225,6 +224,7 @@ OC.L10N.register(
     "No teams found" : "Nessun  team trovato",
     "Loading" : "Caricamento",
     "Go back" : "Indietro",
+    "Open {name}" : "Apri {name}",
     "Group folders" : "Cartelle di gruppo",
     "Join or create teams to see them here." : "Unisciti o crea dei team per vederli qui.",
     "Failed to load teams" : "Impossibile caricare i team",
@@ -255,6 +255,8 @@ OC.L10N.register(
     "Password to access files" : "Password per accedere ai file",
     "Circles App Initialization" : "Inizializzazione applicazione Cerchie",
     "Select default quota" : "Seleziona la quota predefinita",
-    "Saving…" : "Salvataggio…"
+    "Saving…" : "Salvataggio…",
+    "Board name" : "Nome della lavagna",
+    "Create board" : "Crea lavagna"
 },
 "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

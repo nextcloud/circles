@@ -101,6 +101,7 @@ OC.L10N.register(
     "New page" : "Новая старонка",
     "Could not rename the page" : "Не ўдалося перайменаваць старонку",
     "Delete page" : "Выдаліць старонку",
+    "Delete resource" : "Выдаліць рэсурс",
     "name" : "імя",
     "Description" : "Апісанне",
     "Save" : "Save",

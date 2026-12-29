@@ -133,7 +133,6 @@ OC.L10N.register(
     "Size" : "Mannària",
     "Modified" : "Modificadu",
     "Home" : "Pàgina printzipale",
-    "Board name" : "Nùmene de sa lavagna",
     "name" : "nùmene",
     "Description" : "Descritzione",
     "Save" : "Save",
@@ -147,6 +146,7 @@ OC.L10N.register(
     "Favorites" : "Preferidos",
     "Loading" : "Carrighende",
     "Go back" : "In segus",
+    "Open {name}" : "Aberi {name}",
     "Group folders" : "Cartellas de grupu",
     "Loading…" : "Carrighende…",
     "All contacts" : "Totu is cuntatos",
@@ -172,6 +172,7 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Crae pro intrare in is archìvios cumpartzidos cun tegus dae %1$s",
     "Password to access files" : "Crae pro intrare in is archìvios",
     "Select default quota" : "Seletziona cuota predefinida",
-    "Saving…" : "Sarvende..."
+    "Saving…" : "Sarvende...",
+    "Board name" : "Nùmene de sa lavagna"
 },
 "nplurals=2; plural=(n != 1);");
