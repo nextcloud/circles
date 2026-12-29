@@ -65,6 +65,7 @@ OC.L10N.register(
     "Favorites" : "Favorits",
     "Loading" : "Cargament",
     "Go back" : "Revenir en arrière",
+    "Open {name}" : "Dobrir {name}",
     "Loading…" : "Telecargament…",
     "Recently contacted" : "Contactat recentament",
     "User" : "Utilizator",

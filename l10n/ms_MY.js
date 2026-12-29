@@ -64,6 +64,7 @@ OC.L10N.register(
     "Favorites" : "Favorites",
     "Loading" : "Memuatkan",
     "Go back" : "Kembali",
+    "Open {name}" : "Buka{name}",
     "User" : "User",
     "Email" : "Email",
     "Users" : "Pengguna",

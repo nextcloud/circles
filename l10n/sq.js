@@ -98,6 +98,7 @@ OC.L10N.register(
     "Favorites" : "Favorites",
     "Loading" : "Po ngarkohet",
     "Go back" : "Shko prapa",
+    "Open {name}" : "Hap {name}",
     "Group folders" : "Dosjet e grupit",
     "Loading…" : "Duke u ngarkuar…",
     "User" : "Përdorues",

@@ -162,8 +162,6 @@ OC.L10N.register(
     "Could not rename the page" : "Strani ni mogoče preimenovati.",
     "Delete page" : "Izbriši stran",
     "Could not delete the page" : "Strani ni mogoče izbrisati",
-    "Board name" : "Ime zbirke",
-    "Create board" : "Ustvari zbirko",
     "Please select a valid png or jpg file" : "Izbrati je treba veljavno datoteko png ali jpg.",
     "name" : "ime",
     "Choose from Nextcloud Files" : "Izberi iz datotek Nextcloud",
@@ -184,6 +182,7 @@ OC.L10N.register(
     "No teams found" : "Ni oblikovanih skupin",
     "Loading" : "Poteka nalaganje ...",
     "Go back" : "Skoči nazaj",
+    "Open {name}" : "Odpri {name}",
     "Group folders" : "Skupinske mape",
     "Loading…" : "Poteka nalaganje …",
     "User" : "Uporabnik",
@@ -209,6 +208,8 @@ OC.L10N.register(
     "Password to access files" : "Geslo za dostop do datotek",
     "Circles App Initialization" : "Zaganjanje programa Krogi",
     "Select default quota" : "Izbor količinske omejitve",
-    "Saving…" : "Poteka shranjevanje ..."
+    "Saving…" : "Poteka shranjevanje ...",
+    "Board name" : "Ime zbirke",
+    "Create board" : "Ustvari zbirko"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);");

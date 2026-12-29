@@ -67,6 +67,7 @@ OC.L10N.register(
     "Add to {team}" : " {team}ni qo`shish",
     "Favorites" : "Sevimlilar",
     "Loading" : "Yuklanmoqda",
+    "Open {name}" : "Ochiq {name}",
     "Group folders" : "Group folders",
     "Loading…" : "Yuklanmoqda...",
     "All contacts" : "Barcha kontaktlar",

@@ -114,6 +114,7 @@ OC.L10N.register(
     "Favorites" : "Favoritos",
     "Loading" : "Cargando",
     "Go back" : "Regresar",
+    "Open {name}" : "Abierto {name}",
     "Group folders" : "Carpetas de grupo",
     "Loading…" : "Cargando",
     "User" : "Ususario",

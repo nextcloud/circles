@@ -178,6 +178,7 @@ OC.L10N.register(
     "No teams found" : "No se encontraron equipos",
     "Loading" : "Cargando",
     "Go back" : "Regresar",
+    "Open {name}" : "Abrir {name}",
     "Group folders" : "Carpetas de grupo",
     "Loading…" : "Cargando...",
     "Recently contacted" : "Contactado recientemente",

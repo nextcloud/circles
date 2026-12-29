@@ -191,7 +191,7 @@ OC.L10N.register(
     "Could not rename the page" : "بۇ بەتنىڭ نامىنى ئۆزگەرتەلمىدى",
     "Delete page" : "بەتنى ئۆچۈرۈڭ",
     "Could not delete the page" : "بۇ بەتنى ئۆچۈرەلمىدى",
-    "Board name" : "مۇدىرىيەت ئىسمى",
+    "Delete resource" : "مەنبەنى ئۆچۈرۈڭ",
     "Please select a valid png or jpg file" : "ئىناۋەتلىك png ياكى jpg ھۆججىتىنى تاللاڭ",
     "name" : "ئىسمى",
     "description" : "چۈشەندۈرۈش",
@@ -215,6 +215,7 @@ OC.L10N.register(
     "No teams found" : "ھېچقانداق كوماندا تېپىلمىدى",
     "Loading" : "يۈكلەۋاتىدۇ",
     "Go back" : "قايتىڭ",
+    "Open {name}" : "{name} نى ئېچىڭ",
     "Group folders" : "گۇرۇپپا ھۆججەت قىسقۇچلىرى",
     "Join or create teams to see them here." : "بۇ يەردە كۆرۈش ئۈچۈن ئەتىرەتكە قېتىلىڭ ياكى قۇرۇڭ",
     "Failed to load teams" : "ئەتىرەتلەرنى يۈكلىگىلى بولمىدى",
@@ -247,6 +248,7 @@ OC.L10N.register(
     "Password to access files" : "ھۆججەتلەرنى زىيارەت قىلىدىغان پارول",
     "Circles App Initialization" : "چەمبەر ئەپلىرىنى قوزغىتىش",
     "Select default quota" : "سۈكۈتتىكى نورمىنى تاللاڭ",
-    "Saving…" : "ساقلاۋاتىدۇ…"
+    "Saving…" : "ساقلاۋاتىدۇ…",
+    "Board name" : "مۇدىرىيەت ئىسمى"
 },
 "nplurals=2; plural=(n != 1);");

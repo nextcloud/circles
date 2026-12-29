@@ -75,6 +75,7 @@ OC.L10N.register(
     "Everyone" : "Todos",
     "Group" : "Grupo",
     "{used} of {total} used" : "{used} de {total} usado",
+    "{size} used" : "{size} usado",
     "Cancel" : "Cancel",
     "Delete" : "Delete",
     "Add" : "Guardar",

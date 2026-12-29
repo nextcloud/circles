@@ -92,6 +92,7 @@ OC.L10N.register(
     "No teams found" : "Netika atrasta neviena komanda",
     "Loading" : "Ielādē",
     "Go back" : "Atpakaļ",
+    "Open {name}" : "Atvērt {name}",
     "Group folders" : "Grupu mapes",
     "Loading…" : "Ielādē…",
     "User" : "Lietotājs",
