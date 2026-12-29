@@ -179,7 +179,7 @@ OC.L10N.register(
     "Unknown date" : "Unknown date",
     "Home" : "ໜ້າຫຼັກ",
     "Team folder" : "Team folder",
-    "Board name" : "ຊື່ກະດານ",
+    "Delete resource" : "ລຶບຊັບພະຍາກອນ",
     "Please select a valid png or jpg file" : "Please select a valid png or jpg file",
     "name" : "ຊື່",
     "Description" : "ລາຍລະອຽດ",
@@ -202,6 +202,7 @@ OC.L10N.register(
     "No teams found" : "No teams found",
     "Loading" : "ກຳລັງໂຫຼດ",
     "Go back" : "ກັບຄືນ",
+    "Open {name}" : "ເປີດ {name}",
     "Group folders" : "Group folders",
     "Join or create teams to see them here." : "Join or create teams to see them here.",
     "Failed to load teams" : "Failed to load teams",
@@ -233,6 +234,7 @@ OC.L10N.register(
     "Password to access files" : "Password to access files",
     "Circles App Initialization" : "Circles App Initialization",
     "Select default quota" : "Select default quota",
-    "Saving…" : "ກຳລັງບັນທຶກ…"
+    "Saving…" : "ກຳລັງບັນທຶກ…",
+    "Board name" : "ຊື່ກະດານ"
 },
 "nplurals=1; plural=0;");

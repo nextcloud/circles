@@ -198,7 +198,6 @@ OC.L10N.register(
     "Could not rename the page" : "Haikuweza kubadilisha jina la ukurasa",
     "Delete page" : "Futa ukurasa",
     "Could not delete the page" : "Haikuweza kufuta ukurasa",
-    "Board name" : "Jina la bodi",
     "description" : "maelezo",
     "Description" : "Maelezo",
     "Save" : "Hifadhi",
@@ -220,6 +219,7 @@ OC.L10N.register(
     "No teams found" : "Hakuna timu zilizopatikana",
     "Loading" : "Inapakia",
     "Go back" : "Rudi nyuma",
+    "Open {name}" : "Fungua {name}",
     "Group folders" : "Folda za kundi",
     "Join or create teams to see them here." : "Jiunge au uunde timu ili kuziona hapa.",
     "Failed to load teams" : "Imeshindwa kupakia timu",
@@ -251,6 +251,7 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Nenosiri la kufikia faili zilizoshirikiwa kwako na %1$s",
     "Password to access files" : " Nenosiri la kufikia faili",
     "Circles App Initialization" : "Uanzishaji wa Programu ya Miduara",
-    "Saving…" : "Inahifadhi..."
+    "Saving…" : "Inahifadhi...",
+    "Board name" : "Jina la bodi"
 },
 "nplurals=2; plural=(n != 1);");

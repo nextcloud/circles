@@ -104,8 +104,6 @@ OC.L10N.register(
     "Size" : "גודל",
     "Modified" : "מועד שינוי",
     "Home" : "בית",
-    "Board name" : "שם הלוח",
-    "Create board" : "יצירת לוח",
     "name" : "שם",
     "Description" : "תיאור",
     "Save" : "Save",
@@ -123,6 +121,7 @@ OC.L10N.register(
     "Favorites" : "מועדפים",
     "Loading" : "בטעינה",
     "Go back" : "חזרה",
+    "Open {name}" : "פתיחה (שם קובץ)",
     "Group folders" : "תיקיות קבוצתיות",
     "Loading…" : "בטעינה…",
     "Not grouped" : "לא מקובצים",
@@ -140,6 +139,8 @@ OC.L10N.register(
     "Click the button below to open it." : "יש ללחוץ על הכפתור להלן כדי לפתוח אותו.",
     "Password to access files" : "ססמה לגשת לקבצים",
     "Select default quota" : "בחירת מכסת בררת מחדל",
-    "Saving…" : "מתבצעת שמירה…"
+    "Saving…" : "מתבצעת שמירה…",
+    "Board name" : "שם הלוח",
+    "Create board" : "יצירת לוח"
 },
 "nplurals=3; plural=(n == 1 && n % 1 == 0) ? 0 : (n == 2 && n % 1 == 0) ? 1: 2;");

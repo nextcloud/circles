@@ -28,6 +28,7 @@ OC.L10N.register(
     "Copy link" : "ចម្លងតំណ",
     "Pending" : "កំពុង​រង់ចាំ",
     "Favorites" : "Favorites",
+    "Open {name}" : "បើក {name}",
     "User" : "User",
     "Email" : "អ៊ីមែល",
     "Users" : "អ្នកប្រើ",

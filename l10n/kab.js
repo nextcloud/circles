@@ -71,6 +71,7 @@ OC.L10N.register(
     "Favorites" : "Imenyafen",
     "Loading" : "Yessalay-d",
     "Go back" : "Tuɣalin",
+    "Open {name}" : "Ldi {name}",
     "Loading…" : "Asali...",
     "User" : "Aseqdac",
     "Email" : "Imayl",

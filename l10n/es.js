@@ -246,9 +246,8 @@ OC.L10N.register(
     "Could not rename the page" : "No se pudo renombrar la página",
     "Delete page" : "Eliminar página",
     "Could not delete the page" : "No se pudo eliminar la página",
+    "Delete resource" : "Borrar recurso",
     "Rename page" : "Renombrar página",
-    "Board name" : "Nombre del tablero",
-    "Create board" : "Crear tablero",
     "Please select a valid png or jpg file" : "Por favor, seleccione un archivo png o jpg válido",
     "name" : "nombre",
     "description" : "descripción",
@@ -275,6 +274,7 @@ OC.L10N.register(
     "No teams found" : "No se encontraron equipos",
     "Loading" : "Cargando",
     "Go back" : "Ir atrás",
+    "Open {name}" : "Abrir {name}",
     "Group folders" : "Carpetas de grupo",
     "Join or create teams to see them here." : "Únase o cree equipos para verlos aquí.",
     "Failed to load teams" : "Fallo al cargar equipos",
@@ -309,6 +309,8 @@ OC.L10N.register(
     "Select default quota" : "Seleccionar cuota predeterminada",
     "Saving…" : "Guardando…",
     "Default storage quota applied to each auto-created team folder. Use 0 for unlimited storage." : "Cuota por defecto aplicada a cada carpeta de equipo creada automáticamente. Usa 0 para almacenamiento ilimitado.",
-    "No team folders found." : "No se han encontrado carpetas de equipo."
+    "No team folders found." : "No se han encontrado carpetas de equipo.",
+    "Board name" : "Nombre del tablero",
+    "Create board" : "Crear tablero"
 },
 "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

@@ -200,8 +200,6 @@ OC.L10N.register(
     "Could not rename the page" : "Nije moguće preimenovati stranicu",
     "Delete page" : "Izbriši stranicu",
     "Could not delete the page" : "Nije moguće izbrisati stranicu",
-    "Board name" : "Naziv ploče",
-    "Create board" : "Stvori ploču",
     "Please select a valid png or jpg file" : "Odaberite valjanu PNG ili JPG datoteku",
     "name" : "naziv",
     "Description" : "Opis",
@@ -224,6 +222,7 @@ OC.L10N.register(
     "No teams found" : "Nema pronađenih timova",
     "Loading" : "Učitavanje",
     "Go back" : "Natrag",
+    "Open {name}" : "Otvori {name}",
     "Group folders" : "Mape grupe",
     "Join or create teams to see them here." : "Pridružite se ili stvorite timove da biste ih vidjeli ovdje.",
     "Failed to load teams" : "Učitavanje timova nije uspjelo",
@@ -255,6 +254,8 @@ OC.L10N.register(
     "Password to access files" : "Zaporka za pristupanje datotekama",
     "Circles App Initialization" : "Inicijalizacija aplikacije Krugovi",
     "Select default quota" : "Odaberi zadanu kvotu",
-    "Saving…" : "Spremanje..."
+    "Saving…" : "Spremanje...",
+    "Board name" : "Naziv ploče",
+    "Create board" : "Stvori ploču"
 },
 "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;");

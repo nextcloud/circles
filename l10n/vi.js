@@ -139,7 +139,6 @@ OC.L10N.register(
     "Size" : "Kích cỡ",
     "Modified" : "Thay đổi",
     "Home" : "Trang nhà",
-    "Board name" : "Tên bảng",
     "Please select a valid png or jpg file" : "Vui lòng chọn tệp png hoặc jpg hợp lệ",
     "Description" : "Mô tả",
     "Save" : "Save",
@@ -157,6 +156,7 @@ OC.L10N.register(
     "Favorites" : "Ưa thích",
     "Loading" : "Đang tải",
     "Go back" : "Quay lại",
+    "Open {name}" : "Mở trong {name}",
     "Loading…" : "Đang tải…",
     "User" : "Người dùng",
     "Email" : "Thư điện tử",
@@ -181,6 +181,7 @@ OC.L10N.register(
     "Password to access files" : "Mật khẩu để truy cập các tệp",
     "Circles App Initialization" : "Khởi tạo Ứng dụng vòng kết nối",
     "Select default quota" : "Chọn hạn ngạch mặc định",
-    "Saving…" : "Đang lưu..."
+    "Saving…" : "Đang lưu...",
+    "Board name" : "Tên bảng"
 },
 "nplurals=1; plural=0;");

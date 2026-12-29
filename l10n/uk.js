@@ -198,13 +198,13 @@ OC.L10N.register(
     "Show members" : "Показати учасників",
     "Home" : "Домівка",
     "Team folder" : "Каталог команди",
-    "Create team folder" : "Створити каталог команди",
     "New page" : "Нова сторінка",
+    "Create team folder" : "Створити каталог команди",
     "Could not create the page" : "Не вдалося створити сторінку",
     "Could not rename the page" : "Не вдалося перейменувати сторінку",
     "Delete page" : "Вилучити сторінку",
     "Could not delete the page" : "Не вдалося вилучити сторінку",
-    "Board name" : "Назва дошки",
+    "Delete resource" : "Вилучення",
     "Please select a valid png or jpg file" : "Виберіть дійсний файл png або jpg",
     "name" : "ім'я",
     "description" : "опис",
@@ -232,6 +232,7 @@ OC.L10N.register(
     "No teams found" : "Жодної команди не знайдено",
     "Loading" : "Завантаження",
     "Go back" : "Повернутися назад",
+    "Open {name}" : "Відкрити {name}",
     "Group folders" : "Групові каталоги",
     "Join or create teams to see them here." : "Приєднуйте або створюйте команди, щоби побачитии їх тут.",
     "Failed to load teams" : "Не вдалося завантажити команди",
@@ -264,6 +265,7 @@ OC.L10N.register(
     "Password to access files" : "Пароль для доступу до файлів",
     "Circles App Initialization" : "Ініціалізація застосунка \"Кола\"",
     "Select default quota" : "Встановити типову квоту",
-    "Saving…" : "Збереження..."
+    "Saving…" : "Збереження...",
+    "Board name" : "Назва дошки"
 },
 "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);");
