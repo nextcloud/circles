@@ -15,6 +15,8 @@ use OCA\Circles\Repository\ShareTokenRepository;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use OCP\Server;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use Test\TestCase;
 
@@ -78,5 +80,27 @@ class ShareTokenRepositoryTest extends TestCase {
 
 	public function testEntityClassPointsToShareTokenEntity(): void {
 		$this->assertSame(ShareToken::class, ShareTokenRepository::entityClass);
+	}
+
+	#[Group('DB')]
+	public function testIsTokenInUse(): void {
+		$connection = Server::get(IDBConnection::class);
+		$repository = Server::get(ShareTokenRepository::class);
+		$connection->beginTransaction();
+
+		try {
+			$memberToken = new ShareToken();
+			$memberToken->circleId = 'circleId';
+			$memberToken->singleId = 'singleId';
+			$memberToken->memberId = 'memberId';
+			$memberToken->token = 'usedByMember';
+			$memberToken->password = 'hashedPassword';
+			$repository->insert($memberToken);
+
+			$this->assertTrue($repository->isTokenInUse('usedByMember'));
+			$this->assertFalse($repository->isTokenInUse('freeToken'));
+		} finally {
+			$connection->rollBack();
+		}
 	}
 }
