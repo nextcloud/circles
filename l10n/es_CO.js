@@ -113,6 +113,7 @@ OC.L10N.register(
     "Try again" : "Reintentar",
     "Favorites" : "Favoritos",
     "Go back" : "Regresar",
+    "Open {name}" : "Abrir {Nombre_de_archivo}",
     "Group folders" : "Carpetas de grupo",
     "Loading…" : "Cargando",
     "User" : "Usuario",

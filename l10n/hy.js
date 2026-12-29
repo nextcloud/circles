@@ -24,6 +24,7 @@ OC.L10N.register(
     "Save" : "Save",
     "Copy link" : "Պատճենել հղումը",
     "Favorites" : "Սիրվածներ",
+    "Open {name}" : "Բացել {նիշքիանուն}",
     "User" : "User",
     "Email" : "Էլ․փոստ",
     "Groups" : "Խմբեր",

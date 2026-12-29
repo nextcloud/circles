@@ -143,7 +143,6 @@ OC.L10N.register(
     "Could not rename the page" : "No se pudo cambiar el nombre de la página",
     "Delete page" : "Eliminar página",
     "Could not delete the page" : "No se pudo eliminar la página",
-    "Board name" : "Nombre del tablero",
     "Please select a valid png or jpg file" : "Selecciona un archivo válido PNG o JPG",
     "name" : "nombre",
     "Description" : "Descripción",
@@ -162,6 +161,7 @@ OC.L10N.register(
     "Favorites" : "Favoritos",
     "Loading" : "Cargando",
     "Go back" : "Regresar",
+    "Open {name}" : "Abrir {name}",
     "Group folders" : "Carpetas de grupo",
     "Loading…" : "Cargando",
     "Recently contacted" : "Recientemente contactado",
@@ -187,6 +187,7 @@ OC.L10N.register(
     "Password to access files" : "Contraseña para acceder a los archivos",
     "Circles App Initialization" : "Inicialización de la aplicación Círculos",
     "Select default quota" : "Seleccionar cuota predeterminada",
-    "Saving…" : "Guardando..."
+    "Saving…" : "Guardando...",
+    "Board name" : "Nombre del tablero"
 },
 "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

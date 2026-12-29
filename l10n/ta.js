@@ -31,6 +31,7 @@ OC.L10N.register(
     "Pending" : "நிலுவையிலுள்ள",
     "Favorites" : "விருப்பங்கள்",
     "Loading" : "Loading",
+    "Open {name}" : "திற {கோப்பின் பெயர்}",
     "User" : "User",
     "Email" : "மின்னஞ்சல்",
     "Users" : "பயனாளர்",

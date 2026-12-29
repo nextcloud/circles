@@ -151,10 +151,6 @@ OC.L10N.register(
     "New team" : "Uusi tiimi",
     "Team folder" : "Tiimikansio",
     "New page" : "Uusi sivu",
-    "New Deck board" : "Uusi Pakka-taulu",
-    "Could not create the Deck board" : "Pakka-taulun luomista ei voitu suorittaa",
-    "Board name" : "Taulun nimi",
-    "Create board" : "Luo taulu",
     "Please select a valid png or jpg file" : "Valitse kelvollinen png- tai jpg-tiedosto",
     "name" : "nimi",
     "Choose from Nextcloud Files" : "Valitse Nextcloud Tiedostoista",
@@ -183,6 +179,7 @@ OC.L10N.register(
     "No teams found" : "Tiimejä ei löytynyt",
     "Loading" : "Ladataan",
     "Go back" : "Mene takaisin",
+    "Open {name}" : "Avaa {name}",
     "Group folders" : "Ryhmäkansiot",
     "Join or create teams to see them here." : "Liity tiimiin tai luo tiimi nähdäksesi ne täällä.",
     "Failed to load teams" : "Tiimien lataaminen epäonnistui",
@@ -207,6 +204,10 @@ OC.L10N.register(
     "Password to access files shared to you by %1$s" : "Salasana jäsenen %1$s kanssasi jakamiin tiedostoihin",
     "Password to access files" : "Salasana tiedostoihin",
     "Select default quota" : "Valitse oletuskiintiö",
-    "Saving…" : "Tallennetaan…"
+    "Saving…" : "Tallennetaan…",
+    "New Deck board" : "Uusi Pakka-taulu",
+    "Could not create the Deck board" : "Pakka-taulun luomista ei voitu suorittaa",
+    "Board name" : "Taulun nimi",
+    "Create board" : "Luo taulu"
 },
 "nplurals=2; plural=(n != 1);");

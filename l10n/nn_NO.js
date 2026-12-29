@@ -61,6 +61,7 @@ OC.L10N.register(
     "Add to {team}" : "Legg til {team}",
     "Favorites" : "Favorittar",
     "Loading" : "Lastar inn",
+    "Open {name}" : "Opne{filnamn}",
     "Group folders" : "Gruppemapper",
     "Loading…" : "Lastar...",
     "User" : "Bruker",

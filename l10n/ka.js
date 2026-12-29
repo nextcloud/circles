@@ -136,7 +136,6 @@ OC.L10N.register(
     "Size" : "Size",
     "Modified" : "Modified",
     "Home" : "მთავარი",
-    "Board name" : "Board name",
     "Please select a valid png or jpg file" : "Please select a valid png or jpg file",
     "Description" : "Description",
     "Save" : "Save",
@@ -151,6 +150,7 @@ OC.L10N.register(
     "Favorites" : "ფავორიტები",
     "Loading" : "ითვირთება",
     "Go back" : "Go back",
+    "Open {name}" : "გახსნა {name}",
     "Group folders" : "Group folders",
     "Loading…" : "Loading…",
     "Not grouped" : "Not grouped",
@@ -177,6 +177,7 @@ OC.L10N.register(
     "Password to access files" : "Password to access files",
     "Circles App Initialization" : "Circles App Initialization",
     "Select default quota" : "Select default quota",
-    "Saving…" : "Saving…"
+    "Saving…" : "Saving…",
+    "Board name" : "Board name"
 },
 "nplurals=2; plural=(n!=1);");
