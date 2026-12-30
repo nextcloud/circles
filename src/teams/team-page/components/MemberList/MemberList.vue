@@ -76,6 +76,7 @@
 			:confirm-label="t('circles', 'Add to {team}', { team: decodedTeamName })"
 			:title-label="t('circles', 'Invite members to {team}', { team: decodedTeamName })"
 			:data-types="pickerTypes"
+			:search-placeholder="t('circles', 'Search users, groups, federated users, teams, email addresses or contacts…')"
 			:data-set="filteredPickerData"
 			:internal-search="false"
 			:loading="pickerLoading"
