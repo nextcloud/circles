@@ -11,6 +11,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import NcButton from '@nextcloud/vue/components/NcButton'
+import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import NcIconSvgWrapper from '@nextcloud/vue/components/NcIconSvgWrapper'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
@@ -54,8 +55,14 @@ onBeforeUnmount(() => {
 async function loadCircle(): Promise<void> {
 	loading.value = true
 	try {
-		await store.dispatch('getCircle', props.teamId)
-		await store.dispatch('getCircleMembers', { circleId: props.teamId })
+		if (!isMember.value) {
+			// The details endpoint is restricted to members, unlike the directory.
+			await store.dispatch('getCircles')
+		}
+		if (isMember.value) {
+			await store.dispatch('getCircle', props.teamId)
+			await store.dispatch('getCircleMembers', { circleId: props.teamId })
+		}
 	} catch (error) {
 		logger.error('Could not load the team', { error })
 		showError(t('circles', 'Could not load the team'))
@@ -70,6 +77,9 @@ const joining = ref(false)
 
 /** Request to join the team; open teams grant membership right away. */
 async function onRequestJoin(): Promise<void> {
+	if (joining.value) {
+		return
+	}
 	joining.value = true
 	try {
 		await joinCircle(props.teamId)
@@ -102,6 +112,13 @@ async function loadResources(id: string, refresh: boolean): Promise<void> {
 			},
 		}),
 	])
+}
+
+/** Return to the overview without interrupting a join request. */
+function onCancelJoin(): void {
+	if (!joining.value) {
+		router.push({ name: 'home' })
+	}
 }
 </script>
 
@@ -137,17 +154,30 @@ async function loadResources(id: string, refresh: boolean): Promise<void> {
 			<template #icon>
 				<NcIconSvgWrapper :path="mdiAccountGroupOutline" />
 			</template>
-			<template v-if="circle.canJoin" #action>
-				<NcButton
-					variant="primary"
-					:disabled="joining"
-					@click="onRequestJoin">
-					{{ t('circles', 'Request to join') }}
-				</NcButton>
-			</template>
 		</NcEmptyContent>
 
-		<template v-else>
+		<NcDialog
+			v-if="circle && !circle.isMember && !circle.isPendingMember && circle.canJoin"
+			:open="true"
+			:name="t('circles', 'Join team')"
+			:noClose="joining"
+			size="small"
+			@update:open="onCancelJoin">
+			<p>{{ t('circles', 'You are not a member of {circle}. Would you like to join?', { circle: circle.displayName }) }}</p>
+			<template #actions>
+				<NcButton :disabled="joining" @click="onCancelJoin">
+					{{ t('circles', 'Cancel') }}
+				</NcButton>
+				<NcButton variant="primary" :disabled="joining" @click="onRequestJoin">
+					<template v-if="joining" #icon>
+						<NcLoadingIcon :size="20" />
+					</template>
+					{{ t('circles', 'Join') }}
+				</NcButton>
+			</template>
+		</NcDialog>
+
+		<template v-if="circle?.isMember">
 			<div class="team-page__content">
 				<!-- Keyed so a param change (e.g. another page's fileId) mounts a
 					fresh view instead of reusing the instance with new props. -->
