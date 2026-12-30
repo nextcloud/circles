@@ -806,7 +806,7 @@ class CircleService {
 
 		if ($circle->hasOwner()) {
 			return $this->l10n->t(
-				'%s owned by %s',
+				'%1$s owned by %2$s',
 				[
 					$source,
 					$this->configService->displayFederatedUser($circle->getOwner(), true)

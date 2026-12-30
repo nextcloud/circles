@@ -468,7 +468,7 @@ class ShareWrapper extends ManagedModel implements IDeserializable, IQueryRow, J
 		$display = $circle->getDisplayName();
 		if ($circle->getSource() === Member::TYPE_CIRCLE) {
 			$l10n = Server::get(IFactory::class)->get('circles');
-			$display = $l10n->t('%s (Team owned by %s)', [$display, $circle->getOwner()->getDisplayName()]);
+			$display = $l10n->t('%1$s (Team owned by %2$s)', [$display, $circle->getOwner()->getDisplayName()]);
 		} else {
 			$display .= ' (' . Circle::$DEF_SOURCE[$circle->getSource()] . ')';
 		}

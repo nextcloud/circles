@@ -120,9 +120,9 @@ class SendMailService {
 		$emailTemplate->addHeader();
 
 		if ($multiple) {
-			$text = $this->l10n->t('%s shared multiple files with "%s".', [$author, $circleName]);
+			$text = $this->l10n->t('%1$s shared multiple files with "%2$s".', [$author, $circleName]);
 		} else {
-			$text = $this->l10n->t('%s shared a file with "%s".', [$author, $circleName]);
+			$text = $this->l10n->t('%1$s shared a file with "%2$s".', [$author, $circleName]);
 		}
 
 		$emailTemplate->addBodyText(htmlspecialchars($text), $text);
@@ -163,7 +163,7 @@ class SendMailService {
 		}
 
 		$instanceName = $this->defaults->getName();
-		$senderName = $this->l10n->t('%s on %s', [$author, $instanceName]);
+		$senderName = $this->l10n->t('%1$s on %2$s', [$author, $instanceName]);
 
 		$message = $this->mailer->createMessage();
 
