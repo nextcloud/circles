@@ -164,6 +164,7 @@ OC.L10N.register(
     "Favorites" : "Любими",
     "Loading" : "Зареждане",
     "Go back" : "Назад",
+    "Open {name}" : "Отваряне на {name}",
     "Group folders" : "Споделени папки",
     "Loading…" : "Зареждане…",
     "Recently contacted" : "Наскоро влезли в контакт",
