@@ -36,6 +36,7 @@ OC.L10N.register(
     "Pending" : "মুলতুবি",
     "Favorites" : "প্রিয়জন",
     "Go back" : "ফিরে যাও",
+    "Open {name}" : "Open {name}",
     "User" : "User",
     "Email" : "ইমেইল",
     "Users" : "ব্যবহারকারী",

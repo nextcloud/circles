@@ -184,6 +184,7 @@ OC.L10N.register(
     "No teams found" : "Nun s'atopó nengún equipu",
     "Loading" : "Cargando",
     "Go back" : "Dir p'atrás",
+    "Open {name}" : "Abrir «{name}»",
     "Loading…" : "Cargando…",
     "Recently contacted" : "Contautos de recién",
     "User" : "Usuariu",

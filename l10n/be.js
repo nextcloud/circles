@@ -122,6 +122,7 @@ OC.L10N.register(
     "No teams found" : "Каманд не знойдзена",
     "Loading" : "Загрузка",
     "Go back" : "Назад",
+    "Open {name}" : "Адкрыць {name}",
     "Failed to load teams" : "Не ўдалося загрузіць каманды",
     "Loading…" : "Загрузка…",
     "All contacts" : "Усе кантакты",
