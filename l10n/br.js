@@ -52,6 +52,7 @@ OC.L10N.register(
     "Add to {team}" : "Ouzhpennañ da {team}",
     "Favorites" : "Penndibaboù",
     "Loading" : "Kargañ",
+    "Open {name}" : "Digeriñ {name}",
     "Loading…" : "O kargañ...",
     "User" : "Implijer",
     "Email" : "Postel",

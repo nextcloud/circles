@@ -22,6 +22,7 @@ OC.L10N.register(
     "Save" : "Save",
     "Pending" : "Pendient",
     "Favorites" : "Favoritos",
+    "Open {name}" : "Ubrir {name}",
     "Group folders" : "Carpetas de grupo",
     "Loading…" : "Cargando...",
     "Email" : "Correu electronico",
