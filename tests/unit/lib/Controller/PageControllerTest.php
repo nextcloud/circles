@@ -18,6 +18,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Events\LoadFilesApp;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -151,6 +152,20 @@ final class PageControllerTest extends TestCase {
 		$this->assertFalse($provided['teamFolderProviderAvailable']);
 		$this->assertFalse($provided['teamFolderProvisioningEnabled']);
 		$this->assertFalse($provided['canCreateTeam']);
+	}
+
+	public function testIndexLoadsFilesForTeamFolderProvider(): void {
+		$this->configService->method('getAppValueBool')->willReturn(true);
+		$this->teamManager->method('getTeamFolderProvider')->willReturn($this->createMock(ITeamFolderProvider::class));
+		$events = [];
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(static function ($event) use (&$events): void {
+			$events[] = $event;
+		});
+
+		$result = $this->pageController->index();
+
+		$this->assertInstanceOf(LoadFilesApp::class, $events[0]);
+		$this->assertInstanceOf(TemplateResponse::class, $result);
 	}
 
 	/**

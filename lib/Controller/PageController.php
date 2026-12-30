@@ -23,6 +23,7 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Collaboration\Reference\RenderReferenceEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Events\LoadFilesApp;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Teams\ITeamManager;
@@ -55,8 +56,8 @@ class PageController extends Controller {
 			return new NotFoundResponse();
 		}
 
-		$providerAvailable = $this->teamManager->getTeamFolderProvider() !== null;
-		$this->initialState->provideInitialState('teamFolderProviderAvailable', $providerAvailable);
+		$folderProviderAvailable = $this->teamManager->getTeamFolderProvider() !== null;
+		$this->initialState->provideInitialState('teamFolderProviderAvailable', $folderProviderAvailable);
 		$this->initialState->provideInitialState(
 			'teamFolderProvisioningEnabled',
 			$this->teamFolderPolicy->isTeamFolderProvisioningEnabled(),
@@ -68,6 +69,9 @@ class PageController extends Controller {
 			),
 		);
 
+		if ($folderProviderAvailable) {
+			$this->eventDispatcher->dispatchTyped(new LoadFilesApp());
+		}
 		Util::addScript(Application::APP_ID, 'teams-main');
 		Util::addStyle(Application::APP_ID, 'teams-main');
 
@@ -79,7 +83,9 @@ class PageController extends Controller {
 			$this->eventDispatcher->dispatchTyped(new LoadEditor());
 		}
 
-		return new TemplateResponse(Application::APP_ID, 'main');
+		$response = new TemplateResponse(Application::APP_ID, 'main');
+
+		return $response;
 	}
 
 	/**
