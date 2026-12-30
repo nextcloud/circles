@@ -53,6 +53,7 @@ OC.L10N.register(
     "Add to {team}" : "Voeg by {team}",
     "Favorites" : "Gunstelinge",
     "Go back" : "Gaan terug",
+    "Open {name}" : "Open {name}",
     "Group folders" : "Groepvouers",
     "Loading…" : "Laai…",
     "User" : "Gebruiker",

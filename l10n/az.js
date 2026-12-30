@@ -38,6 +38,7 @@ OC.L10N.register(
     "No results" : "Nəticə yoxdur",
     "Pending" : "Gözləmə",
     "Favorites" : "Sevimlilər",
+    "Open {name}" : "{name} faylını açın",
     "User" : "User",
     "Email" : "Email",
     "Users" : "İstifadəçilər",
