@@ -126,6 +126,7 @@ OC.L10N.register(
     "Add to {team}" : "Ychwanegu at {team}",
     "Favorites" : "Ffefrynnau",
     "Go back" : "Nôl",
+    "Open {name}" : "Agor {name}",
     "Loading…" : "Yn llwytho…",
     "User" : "Defnyddwyr",
     "Email" : "E-bost",

@@ -400,7 +400,6 @@ OC.L10N.register(
     "Could not load the team" : "Неможе да се вчита тимот",
     "Team not found" : "Тимот не е пронајден",
     "This team may have been removed." : "Овој тим може да е избришан.",
-    "Request to join" : "Барање за приклучување",
     "Join or create teams to see them here." : "Приклучи се или создај тимови за да ги видиш овде.",
     "Failed to load teams" : "Неуспешно вчитување на тимовите",
     "Loading…" : "Се вчитува…",
@@ -477,6 +476,7 @@ OC.L10N.register(
     "Add to team" : "Додај на тим",
     "Board name" : "Име на табла",
     "Create board" : "Креирај табла",
-    "Enter a description for the team" : "Внеси опис за тимот"
+    "Enter a description for the team" : "Внеси опис за тимот",
+    "Request to join" : "Барање за приклучување"
 },
 "nplurals=2; plural=(n % 10 == 1 && n % 100 != 11) ? 0 : 1;");

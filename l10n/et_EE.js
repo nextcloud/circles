@@ -402,7 +402,7 @@ OC.L10N.register(
     "Could not load the team" : "Tiimi laadimine ei õnnestunud",
     "Team not found" : "Tiimi ei leidu",
     "This team may have been removed." : "See tiim võib olla eemaldatud.",
-    "Request to join" : "Palu võimalust liituda",
+    "Join team" : "Liitu tiimiga",
     "Join or create teams to see them here." : "Nägemaks siin tiime, koosta oma tiim või liitu mõnega.",
     "Failed to load teams" : "Tiimide laadimine ei õnnestunud",
     "Loading…" : "Andmed on laadimisel…",
@@ -479,6 +479,7 @@ OC.L10N.register(
     "Add to team" : "Lisa tiimile",
     "Board name" : "Tahvli nimi",
     "Create board" : "Lisa tahvel",
-    "Enter a description for the team" : "Lisa tiimi kirjeldus"
+    "Enter a description for the team" : "Lisa tiimi kirjeldus",
+    "Request to join" : "Palu võimalust liituda"
 },
 "nplurals=2; plural=(n != 1);");

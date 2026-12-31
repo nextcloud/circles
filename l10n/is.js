@@ -378,7 +378,7 @@ OC.L10N.register(
     "Could not load the team" : "Tókst ekki að hlaða inn teyminu",
     "Team not found" : "Teymi fannst ekki",
     "This team may have been removed." : "Þetta teymi gæti hafa verið fjarlægt.",
-    "Request to join" : "Beiðni um þátttöku",
+    "Join team" : "Taka þátt í teymi",
     "Join or create teams to see them here." : "Útbúðu eða gakktu til liðs við teymi til að sjá þau hér.",
     "Failed to load teams" : "Mistókst að hlaða inn teymum",
     "Loading…" : "Hleð inn…",
@@ -452,6 +452,7 @@ OC.L10N.register(
     "Add to team" : "Bæta í teymi",
     "Board name" : "Heiti borðs",
     "Create board" : "Búa til borð",
-    "Enter a description for the team" : "Settu inn lýsingu á teyminu"
+    "Enter a description for the team" : "Settu inn lýsingu á teyminu",
+    "Request to join" : "Beiðni um þátttöku"
 },
 "nplurals=2; plural=(n % 10 != 1 || n % 100 == 11);");

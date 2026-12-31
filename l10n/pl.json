@@ -398,7 +398,7 @@
     "Could not load the team" : "Nie udało się wczytać zespołu",
     "Team not found" : "Nie znaleziono zespołu",
     "This team may have been removed." : "Ten zespół mógł zostać usunięty",
-    "Request to join" : "Poproś o dołączenie",
+    "Join team" : "Dołącz do zespołu",
     "Join or create teams to see them here." : "Dołącz lub utwórz zespoły, aby je tutaj zobaczyć.",
     "Failed to load teams" : "Nie udało się wczytać zespołów",
     "Loading…" : "Wczytywanie…",
@@ -475,6 +475,7 @@
     "Add to team" : "Dodaj do zespołu",
     "Board name" : "Nazwa tablicy",
     "Create board" : "Utwórz tablicę",
-    "Enter a description for the team" : "Wprowadź opis zespołu"
+    "Enter a description for the team" : "Wprowadź opis zespołu",
+    "Request to join" : "Poproś o dołączenie"
 },"pluralForm" :"nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 }
