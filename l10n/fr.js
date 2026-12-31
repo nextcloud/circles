@@ -406,7 +406,7 @@ OC.L10N.register(
     "Could not load the team" : "Impossible de charger l'équipe",
     "Team not found" : "Équipe introuvable",
     "This team may have been removed." : "Cette équipe a peut-être été supprimée.",
-    "Request to join" : "Demander à rejoindre",
+    "Join team" : "Rejoindre l'équipe",
     "Join or create teams to see them here." : "Rejoignez ou créez des équipes pour les voir ici.",
     "Failed to load teams" : "Impossible de charger les équipes",
     "Loading…" : "Chargement…",
@@ -483,6 +483,7 @@ OC.L10N.register(
     "Add to team" : "Ajouter à l'équipe",
     "Board name" : "Nom du tableau",
     "Create board" : "Créer un tableau",
-    "Enter a description for the team" : "Saisissez une description pour l’équipe"
+    "Enter a description for the team" : "Saisissez une description pour l’équipe",
+    "Request to join" : "Demander à rejoindre"
 },
 "nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;");

@@ -424,7 +424,6 @@ OC.L10N.register(
     "Could not load the team" : "Tidak dapat memuat tim",
     "Team not found" : "Tim tidak ditemukan",
     "This team may have been removed." : "Tim ini mungkin telah dihapus.",
-    "Request to join" : "Permintaan bergabung",
     "Join or create teams to see them here." : "Bergabung atau buat tim untuk melihatnya di sini.",
     "Failed to load teams" : "Gagal memuat tim",
     "Loading…" : "Memuat…",
@@ -501,6 +500,7 @@ OC.L10N.register(
     "Add to team" : "Tambahkan ke tim",
     "Board name" : "Nama papan",
     "Create board" : "Buat papan",
-    "Enter a description for the team" : "Masukkan deskripsi untuk tim"
+    "Enter a description for the team" : "Masukkan deskripsi untuk tim",
+    "Request to join" : "Permintaan bergabung"
 },
 "nplurals=1; plural=0;");

@@ -286,8 +286,8 @@ OC.L10N.register(
     "Other teams" : "Ostatní týmy",
     "Loading" : "Načítání",
     "Go back" : "Jít zpět",
+    "Open {name}" : "Otevřít {name}",
     "Group folders" : "Skupinové složky",
-    "Request to join" : "Požádat o přidání",
     "Join or create teams to see them here." : "Aby se zde zobrazily, připojte se k týmům (nebo nějaké vytvořte).",
     "Failed to load teams" : "Týmy se nepodařilo načíst",
     "Loading…" : "Načítání …",
@@ -343,6 +343,7 @@ OC.L10N.register(
     "Could not create the Deck board" : "Nepodařilo se vytvořit tabuli v aplikaci Deck",
     "Add to team" : "Přidat do týmu",
     "Board name" : "Název tabule",
-    "Create board" : "Vytvořit tabuli"
+    "Create board" : "Vytvořit tabuli",
+    "Request to join" : "Požádat o přidání"
 },
 "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;");

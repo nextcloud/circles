@@ -324,7 +324,7 @@
     "Could not load the team" : "Nepavyko įkelti komandos",
     "Team not found" : "Komanda nerasta",
     "This team may have been removed." : "Ši komanda galėjo būti pašalinta.",
-    "Request to join" : "Prašyti prisijungti",
+    "Join team" : "Prisijungti prie komandos",
     "Join or create teams to see them here." : "Prisijunkite prie komandų arba sukurkite jas čia, kad pamatytumėte jas.",
     "Failed to load teams" : "Nepavyko įkelti komandų",
     "Loading…" : "Įkeliama…",
@@ -388,6 +388,7 @@
     "Collective" : "Kolektyvinis",
     "Board name" : "Lentos pavadinimas",
     "Create board" : "Sukurti plokštę",
-    "Enter a description for the team" : "Įveskite komandos aprašą"
+    "Enter a description for the team" : "Įveskite komandos aprašą",
+    "Request to join" : "Prašyti prisijungti"
 },"pluralForm" :"nplurals=4; plural=(n % 10 == 1 && (n % 100 > 19 || n % 100 < 11) ? 0 : (n % 10 >= 2 && n % 10 <=9) && (n % 100 > 19 || n % 100 < 11) ? 1 : n % 1 != 0 ? 2: 3);"
 }

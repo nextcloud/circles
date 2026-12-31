@@ -391,7 +391,6 @@ OC.L10N.register(
     "Could not load the team" : "Kunne ikke laste inn laget",
     "Team not found" : "Laget ble ikke funnet",
     "This team may have been removed." : "Dette laget kan ha blitt fjernet.",
-    "Request to join" : "Be om å bli med",
     "Join or create teams to see them here." : "Bli med eller opprett lag for å se dem her.",
     "Failed to load teams" : "Kunne ikke laste inn lag",
     "Loading…" : "Laster...",
@@ -462,6 +461,7 @@ OC.L10N.register(
     "Add to team" : "Legg til i lag",
     "Board name" : "Navn på tavle",
     "Create board" : "Opprett tavle",
-    "Enter a description for the team" : "Skriv inn en beskrivelse for laget"
+    "Enter a description for the team" : "Skriv inn en beskrivelse for laget",
+    "Request to join" : "Be om å bli med"
 },
 "nplurals=2; plural=(n != 1);");

@@ -429,7 +429,7 @@ OC.L10N.register(
     "Could not load the team" : "Das Team konnte nicht geladen werden",
     "Team not found" : "Team nicht gefunden",
     "This team may have been removed." : "Dieses Team wurde vielleicht entfernt",
-    "Request to join" : "Beitritt anfragen",
+    "Join team" : "Team beitreten",
     "Join or create teams to see them here." : "Trete Teams bei oder erstelle welche, um sie hier angezeigt zu bekommen",
     "Failed to load teams" : "Teams konnten nicht geladen werden",
     "Loading…" : "Lade …",
@@ -507,6 +507,7 @@ OC.L10N.register(
     "Add to team" : "Zum Team hinzufügen",
     "Board name" : "Boardname",
     "Create board" : "Board erstellen",
-    "Enter a description for the team" : "Beschreibung für das Team eingeben"
+    "Enter a description for the team" : "Beschreibung für das Team eingeben",
+    "Request to join" : "Beitritt anfragen"
 },
 "nplurals=2; plural=(n != 1);");

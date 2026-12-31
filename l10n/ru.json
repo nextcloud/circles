@@ -427,7 +427,7 @@
     "Could not load the team" : "Не удалось загрузить команду",
     "Team not found" : "Команда не найдена",
     "This team may have been removed." : "Возможно, команда была удалена.",
-    "Request to join" : "Запросить вступление",
+    "Join team" : "Присоединиться к команде",
     "Join or create teams to see them here." : "Присоединитесь к командам или создайте новые, чтобы увидеть их здесь.",
     "Failed to load teams" : "Не удалось загрузить команды",
     "Loading…" : "Загрузка…",
@@ -505,6 +505,7 @@
     "Add to team" : "Добавить в команду",
     "Board name" : "Название доски",
     "Create board" : "Создать доску",
-    "Enter a description for the team" : "Введите описание команды"
+    "Enter a description for the team" : "Введите описание команды",
+    "Request to join" : "Запросить вступление"
 },"pluralForm" :"nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 }

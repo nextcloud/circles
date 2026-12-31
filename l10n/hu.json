@@ -386,7 +386,6 @@
     "Could not load the team" : "Nem sikerült a csapat betöltése",
     "Team not found" : "Nem található csapat",
     "This team may have been removed." : "Ez a csapat már el lett távolítva.",
-    "Request to join" : "Csatlakozás kérése",
     "Join or create teams to see them here." : "Csatlakozzon vagy hozzon létre csapatokat, hogy itt lássa őket.",
     "Failed to load teams" : "A csapatok betöltése sikertelen",
     "Loading…" : "Betöltés…",
@@ -462,6 +461,7 @@
     "Add to team" : "Hozzáadás csapathoz",
     "Board name" : "Tábla neve",
     "Create board" : "Tábla létrehozása",
-    "Enter a description for the team" : "Adja meg a csapat leírását"
+    "Enter a description for the team" : "Adja meg a csapat leírását",
+    "Request to join" : "Csatlakozás kérése"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }
