@@ -138,7 +138,10 @@ const mutations = {
 	 * @param {number} data.populationInherited the inherited population count
 	 */
 	updateCirclePopulationCount(state, { circleId, populationInherited }) {
-		state.circles[circleId]._data.populationInherited = populationInherited
+		const circle = state.circles[circleId]
+		if (circle) {
+			circle._data.populationInherited = populationInherited
+		}
 	},
 }
 
