@@ -401,7 +401,7 @@ OC.L10N.register(
     "Could not load the team" : "Takım yüklenemedi",
     "Team not found" : "Takım bulunamadı",
     "This team may have been removed." : "Bu takım kaldırılmış olabilir.",
-    "Request to join" : "Girme isteğinde bulun",
+    "Join team" : "Takıma gir",
     "Join or create teams to see them here." : "Girdiğiniz ve oluşturduğunuz takımlar burada görüntülenir",
     "Failed to load teams" : "Takımlar yüklenemedi",
     "Loading…" : "Yükleniyor…",
@@ -478,6 +478,7 @@ OC.L10N.register(
     "Add to team" : "Takıma ekle",
     "Board name" : "Pano adı",
     "Create board" : "Pano ekle",
-    "Enter a description for the team" : "Takım için bir açıklama yazın"
+    "Enter a description for the team" : "Takım için bir açıklama yazın",
+    "Request to join" : "Girme isteğinde bulun"
 },
 "nplurals=2; plural=(n > 1);");

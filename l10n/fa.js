@@ -424,7 +424,6 @@ OC.L10N.register(
     "Could not load the team" : "بارگذاری تیم ممکن نشد",
     "Team not found" : "تیم یافت نشد",
     "This team may have been removed." : "ممکن است این تیم حذف شده باشد.",
-    "Request to join" : "درخواست پیوستن",
     "Join or create teams to see them here." : "برای دیدن تیم‌ها در اینجا، عضو شوید یا تیم ایجاد کنید.",
     "Failed to load teams" : "بارگذاری تیم‌ها انجام نشد",
     "Loading…" : "در حال بارگذاری…",
@@ -501,6 +500,7 @@ OC.L10N.register(
     "Add to team" : "افزودن به تیم",
     "Board name" : "نام تخته",
     "Create board" : "ایجاد برد",
-    "Enter a description for the team" : "توضیحاتی برای تیم وارد کنید"
+    "Enter a description for the team" : "توضیحاتی برای تیم وارد کنید",
+    "Request to join" : "درخواست پیوستن"
 },
 "nplurals=2; plural=(n > 1);");

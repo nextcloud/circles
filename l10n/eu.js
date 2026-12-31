@@ -429,7 +429,6 @@ OC.L10N.register(
     "Could not load the team" : "Ezin izan da lantaldea kargatu",
     "Team not found" : "Ez da lantaldea aurkitu",
     "This team may have been removed." : "Baliteke lantalde hau kendu izana.",
-    "Request to join" : "Eskatu batzea",
     "Join or create teams to see them here." : "Elkartu edo lantaldeak sortu, hemen ikusteko.",
     "Failed to load teams" : "Lantaldeak kargatzeak huts egin du",
     "Loading…" : "Kargatzen…",
@@ -507,6 +506,7 @@ OC.L10N.register(
     "Add to team" : "Gehitu lantaldera",
     "Board name" : "Taularen izena",
     "Create board" : "Sortu taula",
-    "Enter a description for the team" : "Sartu lantaldearen deskribapena"
+    "Enter a description for the team" : "Sartu lantaldearen deskribapena",
+    "Request to join" : "Eskatu batzea"
 },
 "nplurals=2; plural=(n != 1);");

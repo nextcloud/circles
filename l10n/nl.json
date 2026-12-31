@@ -335,7 +335,7 @@
     "Password protection" : "Wachtwoordbeveiliging",
     "Edit team picture" : "Teamafbeelding bewerken",
     "Apply" : "Toepassen",
-    "An error happened during the config change" : "Er is een fout opgetreden tijdens het aanpassen van de configuratie",
+    "An error happened during the config change" : "Er is een fout opgetreden bij het wijzigen van de configuratie",
     "Confirm enabling federation" : "Inschakelen van federatie bevestigen",
     "Enabling this will prevent {circle} from being a member of other teams.\nAre you sure?" : "Als je dit inschakelt, kan {circle} geen lid meer zijn van andere teams.\nWeet je het zeker?",
     "Enable federation" : "Federatie inschakelen",
@@ -359,7 +359,7 @@
     "No results" : "Geen resultaten",
     "Add {type}" : "{type} toevoegen",
     "Promote as sole owner" : "Promoveren naar enige eigenaar",
-    "Promote to {level}" : "Promoveren naar {level}",
+    "Promote to {level}" : "Bevorderen tot {level}",
     "Demote to {level}" : "Degraderen naar {level}",
     "Are you sure you want to leave this team? This action cannot be undone." : "Weet je zeker dat je dit team wilt verlaten? Dit kan niet ongedaan gemaakt worden.",
     "Leave team failed." : "Team verlaten mislukt.",
@@ -427,13 +427,13 @@
     "Could not load the team" : "Het team kon niet worden geladen",
     "Team not found" : "Team niet gevonden",
     "This team may have been removed." : "Mogelijk is dit team verwijderd.",
-    "Request to join" : "Verzoeken om deel te nemen",
+    "Join team" : "Lid worden van team",
     "Join or create teams to see them here." : "Word lid van teams of maak er zelf een om ze hier te zien.",
     "Failed to load teams" : "Teams laden is mislukt",
     "Loading…" : "Laden…",
     "More teams" : "Meer teams",
     "Link copied to the clipboard" : "Link gekopieerd naar klembord",
-    "Could not copy link to the clipboard" : "Kon link niet kopiëren naar klembord",
+    "Could not copy link to the clipboard" : "Kan de link niet naar het klembord kopiëren",
     "Are you sure you want to leave {team}?" : "Weet je zeker dat je team {team} wilt verlaten?",
     "Could not leave the team" : "Kon team niet verlaten",
     "Could not delete the team" : "Het team kon niet worden verwijderd",
@@ -505,6 +505,7 @@
     "Add to team" : "Toevoegen aan team",
     "Board name" : "Bordnaam",
     "Create board" : "Bord maken",
-    "Enter a description for the team" : "Beschrijving voor het team invoeren"
+    "Enter a description for the team" : "Beschrijving voor het team invoeren",
+    "Request to join" : "Verzoeken om deel te nemen"
 },"pluralForm" :"nplurals=2; plural=(n != 1);"
 }

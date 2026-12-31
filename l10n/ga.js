@@ -402,7 +402,7 @@ OC.L10N.register(
     "Could not load the team" : "Níorbh fhéidir an fhoireann a lódáil",
     "Team not found" : "Níor aimsíodh an fhoireann",
     "This team may have been removed." : "B’fhéidir gur baineadh an fhoireann seo.",
-    "Request to join" : "Iarratas chun páirt a ghlacadh",
+    "Join team" : "Bígí páirteach san fhoireann",
     "Join or create teams to see them here." : "Bígí páirteach nó cruthaigh foirne chun iad a fheiceáil anseo.",
     "Failed to load teams" : "Theip ar fhoirne a lódáil",
     "Loading…" : "Á lódáil…",
@@ -479,6 +479,7 @@ OC.L10N.register(
     "Add to team" : "Cuir leis an bhfoireann",
     "Board name" : "Ainm an bhoird",
     "Create board" : "Cruthaigh bord",
-    "Enter a description for the team" : "Cuir isteach cur síos don fhoireann"
+    "Enter a description for the team" : "Cuir isteach cur síos don fhoireann",
+    "Request to join" : "Iarratas chun páirt a ghlacadh"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);");

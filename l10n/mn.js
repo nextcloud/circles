@@ -397,7 +397,6 @@ OC.L10N.register(
     "Could not load the team" : "Багийг ачаалж чадсангүй",
     "Team not found" : "Баг олдсонгүй",
     "This team may have been removed." : "Энэ баг устгагдсан байж магадгүй.",
-    "Request to join" : "Нэгдэх хүсэлт гаргах",
     "Join or create teams to see them here." : "Багуудыг энд харахын тулд нэгдэх эсвэл үүсгэнэ үү.",
     "Failed to load teams" : "Багуудыг ачаалж чадсангүй",
     "Loading…" : "уншиж байна",
@@ -474,6 +473,7 @@ OC.L10N.register(
     "Add to team" : "Багт нэмэх",
     "Board name" : "Самбарын нэр",
     "Create board" : "Самбар үүсгэх",
-    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу"
+    "Enter a description for the team" : "Багт зориулж тодорхойлолт оруулна уу",
+    "Request to join" : "Нэгдэх хүсэлт гаргах"
 },
 "nplurals=2; plural=(n != 1);");
