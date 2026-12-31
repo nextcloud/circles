@@ -429,7 +429,7 @@ OC.L10N.register(
     "Could not load the team" : "無法載入團隊",
     "Team not found" : "找不到團隊",
     "This team may have been removed." : "此團隊可能已移除",
-    "Request to join" : "要求加入",
+    "Join team" : "加入團隊",
     "Join or create teams to see them here." : "加入或建立團隊即可在此檢視。",
     "Failed to load teams" : "載入團隊失敗",
     "Loading…" : "正在載入……",
@@ -507,6 +507,7 @@ OC.L10N.register(
     "Add to team" : "新增至團隊",
     "Board name" : "佈告欄名稱",
     "Create board" : "建立專案",
-    "Enter a description for the team" : "輸入團隊的描述"
+    "Enter a description for the team" : "輸入團隊的描述",
+    "Request to join" : "要求加入"
 },
 "nplurals=1; plural=0;");

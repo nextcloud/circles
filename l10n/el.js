@@ -290,7 +290,7 @@ OC.L10N.register(
     "Could not load the team" : "Αδυναμία φόρτωσης της ομάδας",
     "Team not found" : "Η ομάδα δεν βρέθηκε",
     "This team may have been removed." : "Αυτή η ομάδα ενδέχεται να έχει αφαιρεθεί.",
-    "Request to join" : "Αίτημα συμμετοχής",
+    "Join team" : "Συμμετοχή στην ομάδα",
     "Join or create teams to see them here." : "Γίνετε μέλος ή δημιουργήστε ομάδες για να τις δείτε εδώ.",
     "Failed to load teams" : "Αποτυχία φόρτωσης ομάδων",
     "Loading…" : "Γίνεται φόρτωση…",
@@ -351,6 +351,7 @@ OC.L10N.register(
     "Collective" : "Συλλογικότητα",
     "Board name" : "Όνομα πίνακα",
     "Create board" : "Δημιουργία πίνακα",
-    "Enter a description for the team" : "Εισαγάγετε μια περιγραφή για την ομάδα"
+    "Enter a description for the team" : "Εισαγάγετε μια περιγραφή για την ομάδα",
+    "Request to join" : "Αίτημα συμμετοχής"
 },
 "nplurals=2; plural=(n != 1);");

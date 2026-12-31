@@ -424,7 +424,6 @@ OC.L10N.register(
     "Could not load the team" : "تعذّر تحميل الفريق",
     "Team not found" : "لم يتم العثور على الفريق",
     "This team may have been removed." : "ربما تمت إزالة هذا الفريق.",
-    "Request to join" : "طلب الانضمام",
     "Join or create teams to see them here." : "انضم إلى فرق أو أنشئها لتظهر هنا.",
     "Failed to load teams" : "تعذّر تحميل الفرق",
     "Loading…" : "التحميل جارٍ ...",
@@ -501,6 +500,7 @@ OC.L10N.register(
     "Add to team" : "إضافة إلى الفريق",
     "Board name" : "اسم اللوح",
     "Create board" : "إنشاء لوحة",
-    "Enter a description for the team" : "أدخل وصفًا للفريق"
+    "Enter a description for the team" : "أدخل وصفًا للفريق",
+    "Request to join" : "طلب الانضمام"
 },
 "nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;");

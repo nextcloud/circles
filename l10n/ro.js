@@ -401,7 +401,6 @@ OC.L10N.register(
     "Could not load the team" : "Echipa nu a putut fi încărcată",
     "Team not found" : "Echipa nu a fost găsită",
     "This team may have been removed." : "Este posibil ca această echipă să fi fost eliminată.",
-    "Request to join" : "Cere alăturarea",
     "Join or create teams to see them here." : "Alătură-te unor echipe sau creează unele pentru a le vedea aici.",
     "Failed to load teams" : "Încărcarea echipelor a eșuat",
     "Loading…" : "Se încarcă…",
@@ -478,6 +477,7 @@ OC.L10N.register(
     "Add to team" : "Adaugă în echipă",
     "Board name" : "Numele panoului",
     "Create board" : "Creează panoul",
-    "Enter a description for the team" : "Introdu o descriere pentru echipă"
+    "Enter a description for the team" : "Introdu o descriere pentru echipă",
+    "Request to join" : "Cere alăturarea"
 },
 "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));");

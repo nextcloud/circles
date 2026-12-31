@@ -424,7 +424,7 @@ OC.L10N.register(
     "Could not load the team" : "チームを読み込めませんでした",
     "Team not found" : "チームが見つかりません",
     "This team may have been removed." : "このチームは削除された可能性があります。",
-    "Request to join" : "参加リクエスト",
+    "Join team" : "チームに参加する",
     "Join or create teams to see them here." : "チームに参加するか作成してここで確認してください。",
     "Failed to load teams" : "チームの読込に失敗しました",
     "Loading…" : "読み込み中…",
@@ -501,6 +501,7 @@ OC.L10N.register(
     "Add to team" : "チームに追加",
     "Board name" : "ボード名",
     "Create board" : "ボードを作成",
-    "Enter a description for the team" : "チームの説明を入力します"
+    "Enter a description for the team" : "チームの説明を入力します",
+    "Request to join" : "参加リクエスト"
 },
 "nplurals=1; plural=0;");

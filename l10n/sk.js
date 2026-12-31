@@ -429,7 +429,6 @@ OC.L10N.register(
     "Could not load the team" : "Tím sa nepodarilo načítať",
     "Team not found" : "Tím sa nepodarilo nájsť",
     "This team may have been removed." : "Tím mohol byť odstránený.",
-    "Request to join" : "Požiadať o pripojenie",
     "Join or create teams to see them here." : "Pripojte sa k tímom alebo si vytvorte vlastný, aby ste ich videli tu.",
     "Failed to load teams" : "Nepodarilo sa načítať tímy",
     "Loading…" : "Načítava sa…",
@@ -507,6 +506,7 @@ OC.L10N.register(
     "Add to team" : "Pridať do tímu",
     "Board name" : "Názov nástenky",
     "Create board" : "Vytvoriť nástenku",
-    "Enter a description for the team" : "Zadajte popis tímu"
+    "Enter a description for the team" : "Zadajte popis tímu",
+    "Request to join" : "Požiadať o pripojenie"
 },
 "nplurals=4; plural=(n % 1 == 0 && n == 1 ? 0 : n % 1 == 0 && n >= 2 && n <= 4 ? 1 : n % 1 != 0 ? 2: 3);");

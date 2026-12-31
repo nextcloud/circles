@@ -107,6 +107,7 @@ OC.L10N.register(
     "Create link" : "Crear enlace",
     "Copy link" : "Copiar enlace",
     "Search {types}" : "Buscar {types}",
+    "Loading …" : "Cargando …",
     "No results" : "No hay resultados",
     "Pending" : "Pendiente",
     "Add to {team}" : "Agregar a {team}",

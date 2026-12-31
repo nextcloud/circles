@@ -429,7 +429,6 @@ OC.L10N.register(
     "Could not load the team" : "No s'ha pogut carregar l'equip",
     "Team not found" : "No s'ha trobat l'equip",
     "This team may have been removed." : "És possible que aquest equip s'hagi suprimit.",
-    "Request to join" : "Sol·licita unir-m'hi",
     "Join or create teams to see them here." : "Uniu-vos a equips o creeu-ne per a veure'ls aquí.",
     "Failed to load teams" : "No s'han pogut carregar els equips",
     "Loading…" : "S'està carregant…",
@@ -507,6 +506,7 @@ OC.L10N.register(
     "Add to team" : "Afegeix a l'equip",
     "Board name" : "Nom del tauler",
     "Create board" : "Crea un tauler",
-    "Enter a description for the team" : "Introduïu una descripció per a l'equip"
+    "Enter a description for the team" : "Introduïu una descripció per a l'equip",
+    "Request to join" : "Sol·licita unir-m'hi"
 },
 "nplurals=2; plural=(n != 1);");
