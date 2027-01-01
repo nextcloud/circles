@@ -204,6 +204,8 @@ OC.L10N.register(
     "Please select a valid png or jpg file" : "Seleccione un ficheiro png ou jpg válido",
     "name" : "nome",
     "description" : "descrición",
+    "Choose from Nextcloud Files" : "Escoller desde Nextcloud Files",
+    "Delete picture" : "Eliminar a imaxe",
     "Description" : "Descrición",
     "Save" : "Gardar",
     "Apply" : "Aplicar",

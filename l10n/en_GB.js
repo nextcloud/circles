@@ -430,6 +430,7 @@ OC.L10N.register(
     "Team not found" : "Team not found",
     "This team may have been removed." : "This team may have been removed.",
     "Join team" : "Join team",
+    "You are not a member of {circle}. Would you like to join?" : "You are not a member of {circle}. Would you like to join?",
     "Join or create teams to see them here." : "Join or create teams to see them here.",
     "Failed to load teams" : "Failed to load teams",
     "Loading…" : "Loading…",

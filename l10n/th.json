@@ -427,6 +427,8 @@
     "Could not load the team" : "ไม่สามารถโหลดทีมได้",
     "Team not found" : "ไม่พบทีม",
     "This team may have been removed." : "ทีมนี้อาจถูกนำออกแล้ว",
+    "Join team" : "เข้าร่วมทีม",
+    "You are not a member of {circle}. Would you like to join?" : "คุณไม่ได้เป็นสมาชิกของ {circle} คุณต้องการเข้าร่วมหรือไม่",
     "Join or create teams to see them here." : "เข้าร่วมหรือสร้างทีมเพื่อให้แสดงที่นี่",
     "Failed to load teams" : "โหลดทีมไม่สำเร็จ",
     "Loading…" : "กำลังโหลด…",
