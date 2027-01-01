@@ -430,6 +430,7 @@ OC.L10N.register(
     "Team not found" : "找不到團隊",
     "This team may have been removed." : "此團隊可能已被移除。",
     "Join team" : "加入團隊",
+    "You are not a member of {circle}. Would you like to join?" : "您不是 {circle} 的成員。您想要加入嗎？",
     "Join or create teams to see them here." : "加入或建立團隊即可在此檢視。",
     "Failed to load teams" : "載入團隊失敗",
     "Loading…" : "加載中…",

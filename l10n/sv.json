@@ -428,6 +428,7 @@
     "Team not found" : "Teamet hittades inte",
     "This team may have been removed." : "Teamet kan ha tagits bort.",
     "Join team" : "Gå med i team",
+    "You are not a member of {circle}. Would you like to join?" : "Du är inte medlem i {circle}. Vill du gå med?",
     "Join or create teams to see them here." : "Gå med i eller skapa team för att se dem här.",
     "Failed to load teams" : "Det gick inte att läsa in team",
     "Loading…" : "Laddar…",
