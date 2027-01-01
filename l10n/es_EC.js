@@ -152,6 +152,7 @@ OC.L10N.register(
     "Copy link" : "Copiar liga",
     "Remove {type}" : "Eliminar {type}",
     "Search {types}" : "Buscar {types}",
+    "Loading …" : "Cargando …",
     "No results" : "No hay resultados",
     "Add {type}" : "Añadir {type}",
     "Pending" : "Pendiente",

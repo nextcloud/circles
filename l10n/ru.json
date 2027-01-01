@@ -428,6 +428,7 @@
     "Team not found" : "Команда не найдена",
     "This team may have been removed." : "Возможно, команда была удалена.",
     "Join team" : "Присоединиться к команде",
+    "You are not a member of {circle}. Would you like to join?" : "Вы не являетесь участником команды {circle}. Присоединиться?",
     "Join or create teams to see them here." : "Присоединитесь к командам или создайте новые, чтобы увидеть их здесь.",
     "Failed to load teams" : "Не удалось загрузить команды",
     "Loading…" : "Загрузка…",
