@@ -22,11 +22,10 @@ const upgradeTeamFolder = vi.hoisted(() => vi.fn<(teamId: string) => Promise<Tea
 const showError = vi.hoisted(() => vi.fn())
 const busEmit = vi.hoisted(() => vi.fn())
 const getCircle = vi.hoisted(() => vi.fn())
+const getCurrentUser = vi.hoisted(() => vi.fn())
 
 vi.mock('@nextcloud/initial-state', () => ({ loadState }))
-vi.mock('@nextcloud/auth', () => ({
-	getCurrentUser: () => ({ uid: 'owner-1', isAdmin: false }),
-}))
+vi.mock('@nextcloud/auth', () => ({ getCurrentUser }))
 vi.mock('@nextcloud/dialogs', () => ({ showError }))
 vi.mock('@nextcloud/event-bus', () => ({
 	emit: busEmit,
@@ -66,11 +65,13 @@ const MEMBER_CIRCLE = { isOwner: false, isAdmin: false, isPersonal: false }
 /**
  * Mount the view with explicit permission and feature flags.
  *
- * @param flags - circle permissions, provider availability, linked folder
+ * @param flags - circle permissions, server admin, provider availability, provisioning, linked folder
  */
 function mountView(flags: {
 	circle?: Record<string, unknown> | null
+	serverAdmin?: boolean
 	providerAvailable?: boolean
+	provisioningEnabled?: boolean
 	folder?: TeamFolder | null
 } = {}) {
 	loadState.mockImplementation((app: string, key: string, fallback: unknown) => {
@@ -80,8 +81,12 @@ function mountView(flags: {
 		if (key === 'teamFolderProviderAvailable') {
 			return flags.providerAvailable ?? true
 		}
+		if (key === 'teamFolderProvisioningEnabled') {
+			return flags.provisioningEnabled ?? true
+		}
 		return fallback
 	})
+	getCurrentUser.mockReturnValue({ uid: 'user-1', isAdmin: flags.serverAdmin ?? false })
 	getTeamFolder.mockImplementation(async () => flags.folder ?? null)
 	getCircle.mockImplementation(() => ('circle' in flags ? flags.circle : OWNER_CIRCLE))
 
@@ -152,6 +157,27 @@ describe('TeamFolderView empty state (team folder upgrade)', () => {
 		const html = wrapper.html()
 		expect(html).toContain('Ask your administrator to enable the Team Folders app.')
 		expect(html).not.toContain('Create team folder')
+	})
+
+	it.each([
+		['owners', OWNER_CIRCLE],
+		['plain members', MEMBER_CIRCLE],
+	])('shows the "ask admin" hint to %s when provisioning is disabled', async (role, circle) => {
+		const wrapper = mountView({ circle, provisioningEnabled: false })
+		await flushPromises()
+
+		const html = wrapper.html()
+		expect(html).toContain('Ask your administrator to create one.')
+		expect(html).not.toContain('Create team folder')
+	})
+
+	it('still offers creating the folder to server admins when provisioning is disabled', async () => {
+		const wrapper = mountView({ circle: MEMBER_CIRCLE, serverAdmin: true, provisioningEnabled: false })
+		await flushPromises()
+
+		const html = wrapper.html()
+		expect(html).toContain('Create one to share files with the whole team.')
+		expect(html).toContain('Create team folder')
 	})
 
 	it('shows the folder widget instead of the empty state when a folder is linked', async () => {

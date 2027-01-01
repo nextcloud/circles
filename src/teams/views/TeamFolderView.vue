@@ -40,6 +40,8 @@ const creating = ref(false)
 // Provided by the server: whether a team folder backend (the Team Folders
 // app) is available at all.
 const teamFolderProviderAvailable = Boolean(loadState('circles', 'teamFolderProviderAvailable', true))
+// Whether team owners may create team folders; server admins always can.
+const teamFolderProvisioningEnabled = Boolean(loadState('circles', 'teamFolderProvisioningEnabled', true))
 
 const canCreate = computed(() => canCreateTeamFolder(circle.value))
 
@@ -49,6 +51,9 @@ const emptyDescription = computed(() => {
 	}
 	if (canCreate.value) {
 		return t('circles', 'This team does not have a team folder yet. Create one to share files with the whole team.')
+	}
+	if (!teamFolderProvisioningEnabled) {
+		return t('circles', 'This team does not have a team folder yet. Ask your administrator to create one.')
 	}
 	return t('circles', 'This team does not have a team folder yet. Ask a team owner to create one.')
 })

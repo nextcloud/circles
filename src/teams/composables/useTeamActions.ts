@@ -8,6 +8,7 @@ import type { Team } from '../types.ts'
 
 import { getCurrentUser } from '@nextcloud/auth'
 import { showConfirmation, showError, showSuccess } from '@nextcloud/dialogs'
+import { loadState } from '@nextcloud/initial-state'
 import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -17,7 +18,8 @@ import { useTeamsStore } from '../store.ts'
 /**
  * Whether the user may create the team folder. Creating it is an owner-level
  * act — the server accepts only the team owner or a server admin — and
- * personal teams have no team folder.
+ * personal teams have no team folder. While team folder provisioning is
+ * disabled, the server accepts only server admins.
  *
  * @param circle - The team's circle model (may be undefined while loading)
  */
@@ -25,7 +27,8 @@ export function canCreateTeamFolder(circle: Circle | null | undefined): boolean 
 	if (!circle) {
 		return false
 	}
-	return (circle.isOwner && !circle.isPersonal) || Boolean(getCurrentUser()?.isAdmin)
+	const provisioningEnabled = Boolean(loadState('circles', 'teamFolderProvisioningEnabled', true))
+	return (provisioningEnabled && circle.isOwner && !circle.isPersonal) || Boolean(getCurrentUser()?.isAdmin)
 }
 
 /**
