@@ -429,6 +429,8 @@ OC.L10N.register(
     "Could not load the team" : "No s'ha pogut carregar l'equip",
     "Team not found" : "No s'ha trobat l'equip",
     "This team may have been removed." : "És possible que aquest equip s'hagi suprimit.",
+    "Join team" : "Vull unir-me a l'equip",
+    "You are not a member of {circle}. Would you like to join?" : "No sou membre de {circle}. Voleu unir-vos-hi?",
     "Join or create teams to see them here." : "Uniu-vos a equips o creeu-ne per a veure'ls aquí.",
     "Failed to load teams" : "No s'han pogut carregar els equips",
     "Loading…" : "S'està carregant…",

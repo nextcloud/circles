@@ -428,6 +428,7 @@
     "Team not found" : "Team nicht gefunden",
     "This team may have been removed." : "Dieses Team wurde vielleicht entfernt",
     "Join team" : "Team beitreten",
+    "You are not a member of {circle}. Would you like to join?" : "Sie sind kein Mitglied von {circle}. Möchten Sie beitreten?",
     "Join or create teams to see them here." : "Teams beitreten oder erstellen Sie welche, um sie hier angezeigt zu bekommen",
     "Failed to load teams" : "Teams konnten nicht geladen werden",
     "Loading…" : "Lade …",

@@ -429,6 +429,8 @@ OC.L10N.register(
     "Could not load the team" : "Tím sa nepodarilo načítať",
     "Team not found" : "Tím sa nepodarilo nájsť",
     "This team may have been removed." : "Tím mohol byť odstránený.",
+    "Join team" : "Pripojiť sa k tímu",
+    "You are not a member of {circle}. Would you like to join?" : "Nie ste členom kruhu {circle}. Chcete sa pripojiť?",
     "Join or create teams to see them here." : "Pripojte sa k tímom alebo si vytvorte vlastný, aby ste ich videli tu.",
     "Failed to load teams" : "Nepodarilo sa načítať tímy",
     "Loading…" : "Načítava sa…",
