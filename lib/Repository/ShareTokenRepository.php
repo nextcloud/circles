@@ -26,4 +26,17 @@ class ShareTokenRepository extends Repository {
 
 		$qb->executeStatement();
 	}
+
+	public function isTokenInUse(string $token): bool {
+		$qb = $this->connection->getQueryBuilder();
+		$result = $qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)))
+			->setMaxResults(1)
+			->executeQuery();
+		$inUse = $result->fetchOne() !== false;
+		$result->closeCursor();
+
+		return $inUse;
+	}
 }

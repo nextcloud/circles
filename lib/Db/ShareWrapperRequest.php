@@ -360,6 +360,20 @@ class ShareWrapperRequest extends ShareWrapperRequestBuilder {
 		return $targets;
 	}
 
+	public function isTokenInUse(string $token): bool {
+		$qb = $this->getQueryBuilder();
+		$qb->select('id')
+			->from(self::TABLE_SHARE)
+			->where($qb->expr()->eq('token', $qb->createNamedParameter($token)))
+			->setMaxResults(1);
+
+		$result = $qb->executeQuery();
+		$inUse = $result->fetchOne() !== false;
+		$result->closeCursor();
+
+		return $inUse;
+	}
+
 	/**
 	 * @param FederatedUser $federatedUser
 	 * @param int $nodeId

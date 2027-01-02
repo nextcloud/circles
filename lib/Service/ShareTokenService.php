@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\Circles\Service;
 
+use OCA\Circles\Db\ShareWrapperRequest;
 use OCA\Circles\Entity\ShareToken;
 use OCA\Circles\Exceptions\ShareTokenAlreadyExistException;
 use OCA\Circles\Exceptions\ShareTokenNotFoundException;
@@ -34,11 +35,13 @@ class ShareTokenService {
 	 * @param IURLGenerator $urlGenerator
 	 * @param ShareTokenRepository $shareTokenRepository
 	 * @param ConfigService $configService
+	 * @param ShareWrapperRequest $shareWrapperRequest
 	 */
 	public function __construct(
 		private IURLGenerator $urlGenerator,
 		private ShareTokenRepository $shareTokenRepository,
 		private ConfigService $configService,
+		private ShareWrapperRequest $shareWrapperRequest,
 	) {
 	}
 
@@ -71,12 +74,29 @@ class ShareTokenService {
 		} catch (DoesNotExistException) {
 		}
 
+		// Like core's OCP\Share\IManager::generateToken(), make sure the token is not in use yet,
+		// neither in the `circles_token` table nor in the core `share` table.
+		// A collision is very unlikely with 19 characters, so 3 attempts are plenty.
+		$token = null;
+		for ($i = 0; $i < 3; $i++) {
+			$candidate = $this->token(19);
+			if (!$this->shareTokenRepository->isTokenInUse($candidate)
+				&& !$this->shareWrapperRequest->isTokenInUse($candidate)) {
+				$token = $candidate;
+				break;
+			}
+		}
+
+		if ($token === null) {
+			throw new ShareTokenAlreadyExistException();
+		}
+
 		$entity = new ShareToken();
 		$entity->shareId = (int)$share->getId();
 		$entity->circleId = $share->getSharedWith();
 		$entity->singleId = $member->getSingleId();
 		$entity->memberId = $member->getId();
-		$entity->token = $this->token(19);
+		$entity->token = $token;
 		$entity->password = $hashedPassword;
 		$entity->accepted = IShare::STATUS_ACCEPTED;
 
